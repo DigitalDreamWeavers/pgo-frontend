@@ -10,4 +10,8 @@ export default defineSchema({
   numbers: defineTable({
     value: v.number(),
   }),
+  userRoles: defineTable({
+    userId: v.id("users"),
+    role: v.union(v.literal("admin"), v.literal("user"), v.literal("viewer")),
+  }).index("by_userId", ["userId"]),
 });
