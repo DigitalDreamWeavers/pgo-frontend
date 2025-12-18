@@ -1,28 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAccentColor } from "../../contexts/AccentColorContext";
 import { mockAccounts } from "./data";
 
 export default function FBPagesPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const router = useRouter();
   const { accentColorValue } = useAccentColor();
-
-  useEffect(() => {
-    const auth = localStorage.getItem("authenticated");
-    if (auth === "true") {
-      setIsAuthenticated(true);
-    } else {
-      router.push("/");
-    }
-  }, [router]);
-
-  if (!isAuthenticated) {
-    return null;
-  }
 
   return (
     <>

@@ -3,8 +3,11 @@
 import SignInLeftPanel from "@/components/auth/SignInLeftPanel";
 import SignInForm from "@/components/auth/SignInForm";
 import { FloatingBackground } from "@/components/common/FloatingIcon";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 export default function SignIn() {
+  const { accentColorValue } = useAccentColor();
+
   return (
     <main
       className="min-h-dvh flex items-center justify-center p-4 sm:p-6 md:p-8 relative overflow-hidden"
@@ -15,14 +18,25 @@ export default function SignIn() {
         backgroundRepeat: "no-repeat",
       }}
     >
-      {/* Dark overlay for better readability */}
-      <div className="absolute inset-0 bg-linear-to-br from-black/50 via-black/60 to-black/50" />
+      {/* Dark overlay for better readability with accent glow */}
+      <div className="absolute inset-0 bg-linear-to-br from-black/55 via-black/65 to-black/55" />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `radial-gradient(45% 45% at 20% 25%, ${accentColorValue}33 0%, transparent 60%), radial-gradient(35% 35% at 80% 75%, ${accentColorValue}26 0%, transparent 70%)`,
+        }}
+      />
 
       {/* Floating background icons via framer-motion */}
       <FloatingBackground />
 
       {/* Container */}
-      <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden relative z-20">
+      <div
+        className="w-full max-w-6xl mx-auto flex flex-col md:flex-row rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden relative z-20 bg-white/85 dark:bg-zinc-900/85"
+        style={{
+          boxShadow: `0 20px 70px -25px rgba(0,0,0,0.45), 0 0 0 1px ${accentColorValue}40`,
+        }}
+      >
         <SignInLeftPanel />
         <SignInForm />
       </div>

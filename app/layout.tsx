@@ -4,6 +4,7 @@ import "./globals.css";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import { ConvexClientProvider } from "@/components/auth";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { AccentColorProvider } from "@/contexts/AccentColorContext";
 
 const cinzel = Cinzel({
   subsets: ["latin"],
@@ -35,9 +36,11 @@ export default function RootLayout({
       <html lang="en">
         <body className={`${cinzel.variable} ${inter.variable} antialiased`}>
           <ConvexClientProvider>
-            <ThemeProvider>
-            {children}
-            </ThemeProvider>
+              <ThemeProvider>
+                <AccentColorProvider>
+                  {children}
+                </AccentColorProvider>
+              </ThemeProvider>
           </ConvexClientProvider>
         </body>
       </html>

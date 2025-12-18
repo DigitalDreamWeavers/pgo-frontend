@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { useRouter, useParams, notFound } from "next/navigation";
+import { useParams, notFound } from "next/navigation";
 import { useAccentColor } from "../../contexts/AccentColorContext";
 import { useBreadcrumb } from "../../contexts/BreadcrumbContext";
 import { outgoingCategories, CategoryCard } from "../data";
@@ -25,7 +25,6 @@ interface Filters {
 }
 
 export default function CategoryPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [tableSearchQuery, setTableSearchQuery] = useState("");
   const [sortField, setSortField] = useState<keyof Document | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
@@ -40,7 +39,6 @@ export default function CategoryPage() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const router = useRouter();
   const params = useParams();
   const categoryId = params.categoryId as string;
   const { accentColorValue } = useAccentColor();
@@ -48,15 +46,6 @@ export default function CategoryPage() {
 
   // Find category by ID
   const category = outgoingCategories.find((cat) => cat.id === categoryId);
-
-  useEffect(() => {
-    const auth = localStorage.getItem("authenticated");
-    if (auth === "true") {
-      setIsAuthenticated(true);
-    } else {
-      router.push("/");
-    }
-  }, [router]);
 
   // Generate mock documents for category
   const generateMockDocuments = (category: CategoryCard): Document[] => {
@@ -224,10 +213,6 @@ export default function CategoryPage() {
     setDocuments((prev) => prev.filter((doc) => doc.id !== docId));
     setDeleteConfirmId(null);
   };
-
-  if (!isAuthenticated) {
-    return null;
-  }
 
   if (!category) {
     notFound();

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 
 interface ContentSection {
@@ -12,48 +11,35 @@ interface ContentSection {
 }
 
 export default function CMSPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [sections, setSections] = useState<ContentSection[]>([]);
+  const [sections, setSections] = useState<ContentSection[]>([
+    {
+      id: "1",
+      title: "Homepage Hero Section",
+      content:
+        "Welcome to the Provincial Governor's Office of Tarlac. Building a better tomorrow, one system at a time.",
+      lastModified: "2024-01-15",
+    },
+    {
+      id: "2",
+      title: "About Us",
+      content:
+        "The Provincial Governor's Office is dedicated to serving the people of Tarlac with excellence and transparency.",
+      lastModified: "2024-01-10",
+    },
+    {
+      id: "3",
+      title: "Contact Information",
+      content:
+        "For inquiries, please contact us at contact@pgo.tarlac.gov.ph or visit our office at the Provincial Capitol.",
+      lastModified: "2024-01-08",
+    },
+  ]);
   const [selectedSection, setSelectedSection] = useState<ContentSection | null>(
     null
   );
   const [editedContent, setEditedContent] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const router = useRouter();
   const { accentColorValue } = useAccentColor();
-
-  useEffect(() => {
-    const auth = localStorage.getItem("authenticated");
-    if (auth === "true") {
-      setIsAuthenticated(true);
-      // Load mock content sections
-      setSections([
-        {
-          id: "1",
-          title: "Homepage Hero Section",
-          content:
-            "Welcome to the Provincial Governor's Office of Tarlac. Building a better tomorrow, one system at a time.",
-          lastModified: "2024-01-15",
-        },
-        {
-          id: "2",
-          title: "About Us",
-          content:
-            "The Provincial Governor's Office is dedicated to serving the people of Tarlac with excellence and transparency.",
-          lastModified: "2024-01-10",
-        },
-        {
-          id: "3",
-          title: "Contact Information",
-          content:
-            "For inquiries, please contact us at contact@pgo.tarlac.gov.ph or visit our office at the Provincial Capitol.",
-          lastModified: "2024-01-08",
-        },
-      ]);
-    } else {
-      router.push("/");
-    }
-  }, [router]);
 
   const handleSelectSection = (section: ContentSection) => {
     setSelectedSection(section);
@@ -80,10 +66,6 @@ export default function CMSPage() {
     );
     setIsSaving(false);
   };
-
-  if (!isAuthenticated) {
-    return null;
-  }
 
   return (
     <>

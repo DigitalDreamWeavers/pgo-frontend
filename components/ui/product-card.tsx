@@ -85,8 +85,8 @@ export const ProductHighlightCard = React.forwardRef<
         }}
         className={cn(
           "relative h-[350px] w-[350px] rounded-2xl shadow-xl transition-shadow duration-300 hover:shadow-2xl border border-zinc-700/30 dark:border-zinc-800/50",
-          "transition-[background-color,color,border-color] duration-800 ease-[cubic-bezier(0.4,0,0.2,1)]",
-          "bg-gradient-to-br from-amber-900/90 via-amber-800/80 to-amber-950 dark:from-amber-950 dark:via-amber-900 dark:to-amber-950",
+          "transition-[background-color,color,border-color] duration-800 ease-in-out",
+          "bg-linear-to-br from-amber-900/90 via-amber-800/80 to-amber-950 dark:from-amber-950 dark:via-amber-900 dark:to-amber-950",
           className
         )}
         {...props}
@@ -96,7 +96,7 @@ export const ProductHighlightCard = React.forwardRef<
             transform: "translateZ(20px)",
             transformStyle: "preserve-3d",
           }}
-          className="absolute inset-4 rounded-xl bg-gradient-to-br from-zinc-50 via-white to-zinc-100/50 dark:from-zinc-900/80 dark:via-zinc-950 dark:to-black shadow-inner border border-zinc-200/30 dark:border-zinc-800/30"
+          className="absolute inset-4 rounded-xl bg-linear-to-br from-zinc-50 via-white to-zinc-100/50 dark:from-zinc-900/80 dark:via-zinc-950 dark:to-black shadow-inner border border-zinc-200/30 dark:border-zinc-800/30"
         >
           {/* Diagonal line texture */}
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(99,102,241,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(168,85,247,0.03)_1px,transparent_1px)] bg-size-[32px_32px] mask-[radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)]"></div>
@@ -127,8 +127,8 @@ export const ProductHighlightCard = React.forwardRef<
             )}
 
             {/* CORRECTED THIS LINE */}
-            <div className="text-zinc-900 dark:text-zinc-50 transition-[color] duration-800 ease-[cubic-bezier(0.4,0,0.2,1)] text-center mb-4">
-              <h2 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-zinc-900 to-zinc-700 dark:from-white dark:to-zinc-300 bg-clip-text text-transparent">
+            <div className="text-zinc-900 dark:text-zinc-50 transition-[color] duration-800 ease-in-out text-center mb-4">
+              <h2 className="text-3xl font-bold tracking-tight bg-linear-to-r from-zinc-900 to-zinc-700 dark:from-white dark:to-zinc-300 bg-clip-text text-transparent">
                 {title}
               </h2>
               <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">

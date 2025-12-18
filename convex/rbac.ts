@@ -20,6 +20,35 @@ export const getRole = query({
   },
 });
 
+// Fetch the current authenticated user's profile and role
+export const getCurrentUser = query({
+  args: {},
+  returns: v.union(
+    v.null(),
+    v.object({
+      _id: v.id("users"),
+      email: v.union(v.string(), v.null()),
+      role: v.union(v.literal("admin"), v.literal("user"), v.literal("viewer"), v.null()),
+    })
+  ),
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+
+    const userDoc = await ctx.db.get(userId);
+    const roleDoc = await ctx.db
+      .query("userRoles")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .unique();
+
+    return {
+      _id: userId,
+      email: userDoc?.email ?? null,
+      role: roleDoc?.role ?? null,
+    };
+  },
+});
+
 export const assignRole = mutation({
   args: { userId: v.id("users"), role: roleValidator },
   returns: v.null(),

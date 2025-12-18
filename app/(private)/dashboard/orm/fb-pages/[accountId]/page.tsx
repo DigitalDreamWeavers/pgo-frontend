@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { useRouter, useParams, notFound } from "next/navigation";
+import { useParams, notFound } from "next/navigation";
 import { useAccentColor } from "../../../contexts/AccentColorContext";
 import { useBreadcrumb } from "../../../contexts/BreadcrumbContext";
 import { mockAccounts, FBAccount } from "../data";
@@ -91,14 +91,12 @@ const generateMockConversations = (accountId: string): Conversation[] => {
 };
 
 export default function AccountMessengerPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedConversation, setSelectedConversation] =
     useState<Conversation | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [messageInput, setMessageInput] = useState("");
   const [showConversationList, setShowConversationList] = useState(true);
-  const router = useRouter();
   const params = useParams();
   const accountId = params.accountId as string;
   const { accentColorValue } = useAccentColor();
@@ -120,15 +118,6 @@ export default function AccountMessengerPage() {
     }
   }, [account, generatedConversations]);
 
-  useEffect(() => {
-    const auth = localStorage.getItem("authenticated");
-    if (auth === "true") {
-      setIsAuthenticated(true);
-    } else {
-      router.push("/");
-    }
-  }, [router]);
-
   // Set breadcrumbs
   useEffect(() => {
     if (account) {
@@ -144,10 +133,6 @@ export default function AccountMessengerPage() {
       setCustomBreadcrumbs(null);
     };
   }, [account, setCustomBreadcrumbs]);
-
-  if (!isAuthenticated) {
-    return null;
-  }
 
   if (!account) {
     notFound();

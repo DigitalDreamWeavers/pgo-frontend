@@ -1,19 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { ThemeToggle } from "../common";
 import { useAccentColor } from "@/contexts/AccentColorContext";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { useAuthActions } from "@convex-dev/auth/react";
 
 interface HeaderProps {
   onSearchChange?: (query: string) => void;
   searchQuery?: string;
 }
 
-export function Header({ onSearchChange, searchQuery }: HeaderProps) {
-  const [userEmail, setUserEmail] = useState<string>("");
-  const [userName, setUserName] = useState<string>("");
+export function Header({ onSearchChange: _onSearchChange, searchQuery: _searchQuery }: HeaderProps) {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showAccentColors, setShowAccentColors] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -26,25 +27,31 @@ export function Header({ onSearchChange, searchQuery }: HeaderProps) {
   const { isMinimized, toggleMinimize } = useSidebar();
   const { accentColorValue, setAccentColor } = useAccentColor();
   const [hexInputValue, setHexInputValue] = useState<string>("");
+  const { signOut } = useAuthActions();
+
+  // keep props reserved for future search integrations
+  void _onSearchChange;
+  void _searchQuery;
+
+  const userInfo = useQuery(api.rbac.getCurrentUser, {});
+
+  const userEmail = userInfo?.email ?? "";
+  const userInitial = userEmail ? userEmail.charAt(0).toUpperCase() : "U";
+  const userName = useMemo(() => (userEmail ? userEmail.split("@")[0] : "User"), [userEmail]);
+  const userRole = userInfo?.role ?? null;
+  const roleLabel = useMemo(
+    () => (userRole ? `${userRole.charAt(0).toUpperCase()}${userRole.slice(1)}` : "User"),
+    [userRole]
+  );
 
   // Sync hex input with accent color value
   useEffect(() => {
     setHexInputValue(accentColorValue.toUpperCase());
   }, [accentColorValue]);
 
-  useEffect(() => {
-    const email = localStorage.getItem("userEmail");
-    if (email) {
-      setUserEmail(email);
-    }
-    // Mock user name - in production, this would come from user data/API
-    setUserName("Tarlac Administrator");
-  }, []);
-
-  function handleLogout() {
-    localStorage.removeItem("authenticated");
-    localStorage.removeItem("userEmail");
-    router.push("/");
+  async function handleLogout() {
+    await signOut();
+    router.push("/signin");
   }
 
   return (
@@ -98,85 +105,6 @@ export function Header({ onSearchChange, searchQuery }: HeaderProps) {
 
           {/* Right section - Actions */}
           <div className="flex items-center gap-3">
-            {/* Department Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => setShowDepartmentMenu(!showDepartmentMenu)}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
-                style={{
-                  borderColor: showDepartmentMenu
-                    ? accentColorValue
-                    : undefined,
-                }}
-              >
-                <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                  {selectedDepartment}
-                </span>
-                <svg
-                  className={`w-4 h-4 text-zinc-600 dark:text-zinc-400 transition-transform ${
-                    showDepartmentMenu ? "rotate-180" : ""
-                  }`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </button>
-
-              {/* Department Dropdown Menu */}
-              {showDepartmentMenu && (
-                <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setShowDepartmentMenu(false)}
-                  />
-                  <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl z-20 overflow-hidden">
-                    <div className="py-2">
-                      {[
-                        {
-                          code: "PPDO",
-                          name: "Provincial Planning and Development Office",
-                        },
-                        {
-                          code: "HRMO",
-                          name: "Human Resources Management Office",
-                        },
-                        { code: "PLO", name: "Provincial Legal Office" },
-                        { code: "TPH", name: "Tarlac Provincial Hospital" },
-                      ].map((dept) => (
-                        <button
-                          key={dept.code}
-                          onClick={() => {
-                            setSelectedDepartment(dept.code);
-                            setShowDepartmentMenu(false);
-                          }}
-                          className={`w-full text-left px-4 py-2 text-sm transition-colors ${
-                            selectedDepartment === dept.code
-                              ? "text-white"
-                              : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                          }`}
-                          style={
-                            selectedDepartment === dept.code
-                              ? { backgroundColor: accentColorValue }
-                              : {}
-                          }
-                        >
-                          <div className="font-medium">{dept.code}</div>
-                          <div className="text-xs opacity-80">{dept.name}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-
             {/* Mail Icon */}
             <div className="relative">
               <button
@@ -527,11 +455,11 @@ export function Header({ onSearchChange, searchQuery }: HeaderProps) {
                   style={{ backgroundColor: accentColorValue }}
                 >
                   <span className="text-white font-medium text-sm">
-                    {userEmail ? userEmail.charAt(0).toUpperCase() : "U"}
+                    {userInitial}
                   </span>
                 </div>
                 <span className="hidden sm:block text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                  {userEmail || "User"}
+                  {userEmail || userName}
                 </span>
                 <svg
                   className={`w-4 h-4 text-zinc-600 dark:text-zinc-400 transition-transform ${
@@ -560,10 +488,10 @@ export function Header({ onSearchChange, searchQuery }: HeaderProps) {
                   <div className="absolute right-0 mt-2 w-56 bg-[#f8f8f8] dark:bg-zinc-800 rounded-xl shadow-lg border border-zinc-200 dark:border-zinc-700 py-2 z-50">
                     <div className="px-4 py-2 border-b border-zinc-200 dark:border-zinc-700">
                       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                        {userEmail || "User"}
+                        {userEmail || userName}
                       </p>
                       <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                        Administrator
+                        {roleLabel}
                       </p>
                     </div>
 

@@ -5,7 +5,7 @@ import { Breadcrumbs, TimeLocation } from "../../../components/common";
 import { SearchProvider } from "@/contexts/SearchContext";
 import { SidebarProvider } from "@/contexts/SidebarContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
-import { AccentColorProvider } from "@/contexts/AccentColorContext";
+
 import { BreadcrumbProvider } from "@/contexts/BreadcrumbContext";
 
 
@@ -46,11 +46,9 @@ export default function DashboardLayout({
     <SearchProvider>
       <SidebarProvider>
         <ThemeProvider>
-          <AccentColorProvider>
             <BreadcrumbProvider>
               <DashboardContent>{children}</DashboardContent>
             </BreadcrumbProvider>
-          </AccentColorProvider>
         </ThemeProvider>
       </SidebarProvider>
     </SearchProvider>

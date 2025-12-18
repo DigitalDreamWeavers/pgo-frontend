@@ -1,25 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { PersonalKPICard, DetailedMetricCard } from "../../../../components/dashboard";
 
 export default function PersonalKPIPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const router = useRouter();
-
-  useEffect(() => {
-    const auth = localStorage.getItem("authenticated");
-    if (auth === "true") {
-      setIsAuthenticated(true);
-    } else {
-      router.push("/");
-    }
-  }, [router]);
-
-  if (!isAuthenticated) {
-    return null;
-  }
 
   // Mock performance metrics - replace with actual data from your API
   const metrics = [

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 
 interface SIMCard {
@@ -139,19 +138,8 @@ function getCreditColor(credit: number, status: SIMCard["status"]): string {
 }
 
 export default function ContactPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [simCards, setSimCards] = useState<SIMCard[]>(mockSIMCards);
-  const router = useRouter();
   const { accentColorValue } = useAccentColor();
-
-  useEffect(() => {
-    const auth = localStorage.getItem("authenticated");
-    if (auth === "true") {
-      setIsAuthenticated(true);
-    } else {
-      router.push("/");
-    }
-  }, [router]);
 
   // Simulate real-time updates (in production, this would come from API)
   useEffect(() => {
@@ -166,10 +154,6 @@ export default function ContactPage() {
 
     return () => clearInterval(interval);
   }, []);
-
-  if (!isAuthenticated) {
-    return null;
-  }
 
   const totalSMSCredit = simCards.reduce(
     (sum, sim) => sum + sim.smsCredit,

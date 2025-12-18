@@ -4,8 +4,9 @@ import { useState, useMemo } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useAccentColor } from "@/contexts/AccentColorContext";
+import { RoleGate } from "@/components/auth";
 
-export default function UserManagementPage() {
+function UserManagementPage() {
   const { accentColorValue } = useAccentColor();
   const [searchQuery, setSearchQuery] = useState("");
   const [filterRole, setFilterRole] = useState<"all" | "admin" | "user" | "viewer">("all");
@@ -267,5 +268,13 @@ export default function UserManagementPage() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function UserManagementPageWithRoleGate() {
+  return (
+    <RoleGate allowedRoles={["admin"]}>
+      <UserManagementPage />
+    </RoleGate>
   );
 }

@@ -4,6 +4,7 @@ import { ThemeToggle } from "@/components/common";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 export default function SignInForm() {
   const { signIn } = useAuthActions();
@@ -11,6 +12,7 @@ export default function SignInForm() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const { accentColorValue } = useAccentColor();
 
   const heading = flow === "signIn" ? "Sign In" : "Create Account";
   const subheading =
@@ -68,7 +70,13 @@ export default function SignInForm() {
               required
               autoComplete="email"
               disabled={isLoading}
-              className="w-full px-4 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full px-4 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{
+                "--tw-ring-color": accentColorValue,
+                borderColor: undefined,
+              } as React.CSSProperties & { "--tw-ring-color": string }}
+              onFocus={(e) => (e.target.style.borderColor = accentColorValue)}
+              onBlur={(e) => (e.target.style.borderColor = "")}
               placeholder="you@example.com"
             />
           </div>
@@ -86,7 +94,13 @@ export default function SignInForm() {
               minLength={8}
               autoComplete="current-password"
               disabled={isLoading}
-              className="w-full px-4 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full px-4 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{
+                "--tw-ring-color": accentColorValue,
+                borderColor: undefined,
+              } as React.CSSProperties & { "--tw-ring-color": string }}
+              onFocus={(e) => (e.target.style.borderColor = accentColorValue)}
+              onBlur={(e) => (e.target.style.borderColor = "")}
               placeholder="••••••••"
             />
             {flow === "signUp" && (
@@ -98,10 +112,21 @@ export default function SignInForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500 text-white font-medium transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden"
+            className="w-full py-3 rounded-xl text-white font-medium transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden"
+            style={{
+              backgroundColor: accentColorValue,
+              filter: isLoading ? "brightness(0.9)" : "brightness(1)",
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.filter = "brightness(0.85)")}
+            onMouseLeave={(e) => (e.currentTarget.style.filter = "brightness(1)")}
           >
             {/* Progress Bar Overlay */}
-            {isLoading && <div className="absolute bg-slate-600 dark:bg-slate-500 animate-progress-bar" />}
+            {isLoading && (
+              <div
+                className="absolute animate-progress-bar"
+                style={{ backgroundColor: `${accentColorValue}dd` }}
+              />
+            )}
             <span className="relative z-10">{isLoading ? "Authenticating..." : flow === "signIn" ? "Sign In" : "Sign Up"}</span>
           </button>
         </form>
@@ -113,7 +138,8 @@ export default function SignInForm() {
             <button
               type="button"
               onClick={() => setFlow(flow === "signIn" ? "signUp" : "signIn")}
-              className="text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 font-medium underline decoration-2 underline-offset-2 hover:no-underline cursor-pointer transition-colors"
+              className="font-medium underline decoration-2 underline-offset-2 hover:no-underline cursor-pointer transition-colors"
+              style={{ color: accentColorValue }}
             >
               {flow === "signIn" ? "Sign up" : "Sign in"}
             </button>

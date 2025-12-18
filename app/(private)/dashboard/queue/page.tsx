@@ -1,28 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAccentColor } from "../contexts/AccentColorContext";
 import { queueCategories, CategoryCard } from "./data";
 import Image from "next/image";
 
 export default function QueuePage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const router = useRouter();
   const { accentColorValue } = useAccentColor();
-
-  useEffect(() => {
-    const auth = localStorage.getItem("authenticated");
-    if (auth === "true") {
-      setIsAuthenticated(true);
-    } else {
-      router.push("/");
-    }
-  }, [router]);
-
-  if (!isAuthenticated) {
-    return null;
-  }
 
   return (
     <>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useSearch } from "../contexts/SearchContext";
@@ -8,7 +8,6 @@ import { useAccentColor } from "../contexts/AccentColorContext";
 import { outgoingCategories, CategoryCard } from "./data";
 
 export default function OutgoingPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [localCategories, setLocalCategories] =
     useState<CategoryCard[]>(outgoingCategories);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -20,15 +19,6 @@ export default function OutgoingPage() {
   const router = useRouter();
   const { searchQuery, setSearchQuery } = useSearch();
   const { accentColorValue } = useAccentColor();
-
-  useEffect(() => {
-    const auth = localStorage.getItem("authenticated");
-    if (auth === "true") {
-      setIsAuthenticated(true);
-    } else {
-      router.push("/");
-    }
-  }, [router]);
 
   // Filter categories based on search query
   const filteredCategories = localCategories.filter(
