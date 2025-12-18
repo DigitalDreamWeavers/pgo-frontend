@@ -2,9 +2,9 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useParams, notFound } from "next/navigation";
-import { useAccentColor } from "../../../contexts/AccentColorContext";
-import { useBreadcrumb } from "../../../contexts/BreadcrumbContext";
-import { mockAccounts, FBAccount } from "../data";
+import { mockAccounts } from "../data";
+import { useAccentColor } from "@/contexts/AccentColorContext";
+import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 
 interface Message {
   id: string;

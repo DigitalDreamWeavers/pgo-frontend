@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useSearch } from "../contexts/SearchContext";
-import { useAccentColor } from "../contexts/AccentColorContext";
+import { useConvexAuth } from "convex/react";
+import { useSearch } from "@/contexts/SearchContext";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 import { outgoingCategories, CategoryCard } from "./data";
 
 export default function OutgoingPage() {
@@ -16,9 +16,9 @@ export default function OutgoingPage() {
     description: "",
     count: 0,
   });
-  const router = useRouter();
   const { searchQuery, setSearchQuery } = useSearch();
   const { accentColorValue } = useAccentColor();
+  const { isAuthenticated, isLoading } = useConvexAuth();
 
   // Filter categories based on search query
   const filteredCategories = localCategories.filter(
@@ -46,6 +46,10 @@ export default function OutgoingPage() {
     setNewCategory({ name: "", description: "", count: 0 });
     setShowAddModal(false);
   };
+
+  if (isLoading) {
+    return null;
+  }
 
   if (!isAuthenticated) {
     return null;
