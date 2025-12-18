@@ -3,6 +3,7 @@
 import { FloatingIcon } from "@/components/common/FloatingIcon";
 import Image from "next/image";
 import { FileText, Star, ShieldCheck, Building2 } from "lucide-react";
+import { motion } from 'framer-motion';
 
 export default function SignInLeftPanel() {
   return (
@@ -47,7 +48,7 @@ export default function SignInLeftPanel() {
           </FloatingIcon>
         </div>
 
-        <div className="relative z-10 depth-of-field-container">
+        <motion.div className="relative z-10 depth-of-field-container" whileHover={{ scale: 1.1 }}>
           <Image
             src="/cy (2).png"
             alt="Profile"
@@ -57,7 +58,7 @@ export default function SignInLeftPanel() {
             style={{ filter: "drop-shadow(0 25px 50px rgba(0, 0, 0, 0.15))" }}
             priority
           />
-        </div>
+        </motion.div>
       </div>
 
       <div className="flex-1 flex items-center justify-center px-6">
