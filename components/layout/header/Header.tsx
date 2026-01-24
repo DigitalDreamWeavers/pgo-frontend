@@ -43,13 +43,11 @@ export function Header({ onSearchChange: _onSearchChange, searchQuery: _searchQu
   const roleLabel = user?.role || "Authorized User";
 
   async function handleLogout() {
-    const token = localStorage.getItem("token");
-
     try {
       await fetch(`${process.env.NEXT_PUBLIC_API_URL}/logout`, {
         method: "POST",
+        credentials: "include", // Ensure cookie is sent for invalidation
         headers: {
-          "Authorization": `Bearer ${token}`,
           "Accept": "application/json",
           "Content-Type": "application/json",
         },
@@ -57,7 +55,6 @@ export function Header({ onSearchChange: _onSearchChange, searchQuery: _searchQu
     } catch (err) {
       console.error("Logout API call failed", err);
     } finally {
-      localStorage.removeItem("token");
       localStorage.removeItem("user");
       router.push("/signin");
     }

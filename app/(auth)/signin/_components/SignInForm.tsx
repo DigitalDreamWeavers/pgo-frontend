@@ -32,7 +32,7 @@ export default function SignInForm() {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        credentials: "include",
+        credentials: "include", // Essential for HttpOnly cookies
         body: JSON.stringify({ email, password }),
       });
 
@@ -43,6 +43,7 @@ export default function SignInForm() {
       }
 
       // User data is returned, token is now in a secure HttpOnly cookie
+      localStorage.setItem("user", JSON.stringify(data.user));
       console.log("Logged in user:", data.user);
 
       router.push("/dashboard");

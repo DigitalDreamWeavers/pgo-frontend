@@ -8,6 +8,7 @@ import { Document } from "../types";
 import { DocumentsTable } from "../_components/DocumentsTable";
 import { DocumentsSearchAndFilters } from "../_components/DocumentsSearchAndFilters";
 import { DocumentsPagination } from "../_components/DocumentsPagination";
+import { AddDocumentModal } from "../_components/AddDocumentModal";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 
@@ -29,130 +30,78 @@ export default function CategoryPage() {
     dateTo: "",
   });
   const [showFilters, setShowFilters] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
   const [documents, setDocuments] = useState<Document[]>([]);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
   const params = useParams();
   const categoryId = params.categoryId as string;
   const { accentColorValue } = useAccentColor();
   const { setCustomBreadcrumbs } = useBreadcrumb();
 
+  const [isLoading, setIsLoading] = useState(true);
+
   // Find category by ID
   const category = incomingCategories.find((cat) => cat.id === categoryId);
 
-  // Generate mock documents for category
-  const generateMockDocuments = (category: CategoryCard): Document[] => {
-    const documents: Document[] = [];
-    const statuses = ["pending", "in-progress", "completed", "rejected", "served", "on process", "for releasing"];
-    const priorities = ["low", "medium", "high"];
-    const names = [
-      "Juan Dela Cruz",
-      "Maria Santos", 
-      "Jose Rizal",
-      "Ana Garcia",
-      "Carlos Mendoza",
-      "Liza Rodriguez",
-      "Pedro Martinez",
-      "Sofia Torres",
-    ];
-    const municipalities = ["Quezon City", "Manila", "Makati", "Pasig", "Mandaluyong", "San Juan"];
-    const barangays = ["Barangay 1", "Barangay 2", "Barangay 3", "Poblacion", "San Roque"];
-    const organizations = ["Local Government Unit", "Barangay Council", "NGO Partners", "Community Organization"];
+  // Initialize documents from API when category changes or refreshed
+  useEffect(() => {
+    const fetchDocuments = async () => {
+      if (!category) return;
 
-    for (let i = 1; i <= category.count && i <= 50; i++) {
-      const date = new Date();
-      date.setDate(date.getDate() - Math.floor(Math.random() * 30));
-
-      const doc: Document = {
-        id: `${category.id}-doc-${i}`,
-      };
-
-      // Generate data based on category columns
-      if (category.columns) {
-        category.columns.forEach(column => {
-          switch (column.key) {
-            case 'no':
-              doc.no = i;
-              break;
-            case 'code':
-              doc.code = `${category.name.substring(0, 3).toUpperCase()}-${String(i).padStart(4, "0")}-${date.getFullYear()}`;
-              break;
-            case 'dateReceived':
-              doc.dateReceived = date.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric", 
-                year: "numeric",
-              });
-              break;
-            case 'municipality':
-              doc.municipality = municipalities[Math.floor(Math.random() * municipalities.length)];
-              break;
-            case 'barangay':
-              doc.barangay = barangays[Math.floor(Math.random() * barangays.length)];
-              break;
-            case 'organizations':
-              doc.organizations = organizations[Math.floor(Math.random() * organizations.length)];
-              break;
-            case 'particulars':
-              doc.particulars = `${category.name} Request ${i}`;
-              break;
-            case 'requitioner':
-            case 'requester':
-              doc.requitioner = names[Math.floor(Math.random() * names.length)];
-              doc.requester = names[Math.floor(Math.random() * names.length)];
-              break;
-            case 'contactNumber':
-              doc.contactNumber = `+63 9${Math.floor(Math.random() * 900000000 + 100000000)}`;
-              break;
-            case 'approvedAmount':
-              doc.approvedAmount = Math.floor(Math.random() * 50000) + 5000;
-              break;
-            case 'status':
-              doc.status = statuses[Math.floor(Math.random() * statuses.length)] as any;
-              break;
-            case 'dateServedProcess':
-              const processDate = new Date(date);
-              processDate.setDate(processDate.getDate() + Math.floor(Math.random() * 7));
-              doc.dateServedProcess = processDate.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              });
-              break;
-            case 'priority':
-              doc.priority = priorities[Math.floor(Math.random() * priorities.length)] as any;
-              break;
-            case 'documentNumber':
-              doc.documentNumber = `${category.name.substring(0, 3).toUpperCase()}-${String(i).padStart(4, "0")}-${date.getFullYear()}`;
-              break;
-            case 'title':
-              doc.title = `${category.name} Request ${i}`;
-              break;
-            case 'dateSubmitted':
-              doc.dateSubmitted = date.toLocaleDateString("en-US", {
-                month: "short", 
-                day: "numeric",
-                year: "numeric",
-              });
-              doc.dateSubmittedRaw = date;
-              break;
+      setIsLoading(true);
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'}/my-department/records?category=${encodeURIComponent(category.name)}`, {
+          credentials: 'include',
+          headers: {
+            'Accept': 'application/json'
           }
         });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.error || errorData.message || `Failed to fetch documents (Status: ${response.status})`);
+        }
+
+        const data = await response.json();
+        // Map backend fields to frontend Document interface if necessary
+        const mappedDocs = (data.records.data || []).map((record: any) => ({
+          id: record.id.toString(),
+          no: record.id,
+          code: record.control_no,
+          dateReceived: record.date ? new Date(record.date).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          }) : '',
+          particulars: record.particulars,
+          status: record.status || 'pending',
+          municipality: record.municipality_address,
+          barangay: record.organization_barangay,
+          requitioner: record.name,
+          contactNumber: record.contact,
+          approvedAmount: record.amount_approved,
+          dateServedProcess: record.processed_at ? new Date(record.processed_at).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          }) : '',
+          priority: 'medium', // Default priority if not in DB
+          ...record
+        }));
+
+        setDocuments(mappedDocs);
+      } catch (error) {
+        console.error("Error fetching documents:", error);
+      } finally {
+        setIsLoading(false);
       }
+    };
 
-      documents.push(doc);
-    }
-
-    return documents;
-  };
-
-  // Initialize documents when category changes
-  useEffect(() => {
-    if (category) {
-      setDocuments(generateMockDocuments(category));
-    }
-  }, [category]);
+    fetchDocuments();
+  }, [category, refreshTrigger]);
 
   // Sorting logic
   const handleSort = (field: string) => {
@@ -184,7 +133,7 @@ export default function CategoryPage() {
       // Text search across all column values
       const query = tableSearchQuery.toLowerCase();
       if (!query) return true;
-      
+
       const searchableFields = category?.columns?.map(col => String(doc[col.key] || '').toLowerCase()) || [];
       const matchesSearch = searchableFields.some(field => field.includes(query));
 
@@ -232,12 +181,12 @@ export default function CategoryPage() {
           const comparison = aDate.getTime() - bDate.getTime();
           return sortDirection === "asc" ? comparison : -comparison;
         }
-        
+
         if (typeof aValue === 'number' && typeof bValue === 'number') {
           const comparison = aValue - bValue;
           return sortDirection === "asc" ? comparison : -comparison;
         }
-        
+
         const aStr = String(aValue || '').toLowerCase();
         const bStr = String(bValue || '').toLowerCase();
         const comparison = aStr.localeCompare(bStr);
@@ -397,6 +346,7 @@ export default function CategoryPage() {
 
           {/* Add Document Button */}
           <button
+            onClick={() => setShowAddModal(true)}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl border font-medium whitespace-nowrap transition-all hover:shadow-lg text-white"
             style={{
               backgroundColor: accentColorValue,
@@ -473,7 +423,7 @@ export default function CategoryPage() {
                   {(
                     [
                       "pending",
-                      "in-progress", 
+                      "in-progress",
                       "completed",
                       "rejected",
                     ]
@@ -660,11 +610,10 @@ export default function CategoryPage() {
                       <button
                         key={pageNum}
                         onClick={() => setCurrentPage(pageNum)}
-                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                          currentPage === pageNum
-                            ? "text-white"
-                            : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                        }`}
+                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${currentPage === pageNum
+                          ? "text-white"
+                          : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                          }`}
                         style={
                           currentPage === pageNum
                             ? { backgroundColor: accentColorValue }
@@ -703,6 +652,13 @@ export default function CategoryPage() {
           </div>
         </div>
       </div>
+      {/* Add Document Modal */}
+      <AddDocumentModal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onSuccess={() => setRefreshTrigger((prev) => prev + 1)}
+        initialCategory={category.name}
+      />
     </>
   );
 }

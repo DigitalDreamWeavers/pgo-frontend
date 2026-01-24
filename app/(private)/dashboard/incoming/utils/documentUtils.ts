@@ -5,9 +5,13 @@ export function getStatusColor(status: Document["status"]): string {
     case "pending":
       return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
     case "in-progress":
+    case "on process":
       return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400";
     case "completed":
+    case "served":
       return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400";
+    case "for releasing":
+      return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400";
     case "rejected":
       return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400";
     default:

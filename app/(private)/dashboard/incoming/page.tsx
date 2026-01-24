@@ -1,16 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { incomingCategories, CategoryCard } from "./data";
 import Image from "next/image";
 import { useSearch } from "@/contexts/SearchContext";
 import { useAccentColor } from "@/contexts/AccentColorContext";
+import { AddDocumentModal } from "./_components/AddDocumentModal";
+import { toast } from "sonner";
 
 export default function IncomingPage() {
   const [localCategories, setLocalCategories] =
     useState<CategoryCard[]>(incomingCategories);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showAddDocModal, setShowAddDocModal] = useState(false);
   const [newCategory, setNewCategory] = useState({
     name: "",
     description: "",
@@ -18,8 +21,38 @@ export default function IncomingPage() {
   });
   const { searchQuery, setSearchQuery } = useSearch();
   const { accentColorValue } = useAccentColor();
-  const isAuthenticated = true;
-  const isLoading = false;
+  const [isLoading, setIsLoading] = useState(true);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'}/my-department/statistics`, {
+          credentials: 'include',
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+
+        if (!response.ok) throw new Error("Failed to fetch statistics");
+
+        const data = await response.json();
+        const categoryCounts = data.category_counts || {};
+
+        setLocalCategories(prev => prev.map(cat => ({
+          ...cat,
+          count: categoryCounts[cat.name] || 0
+        })));
+      } catch (error) {
+        console.error("Error fetching statistics:", error);
+        toast.error("Failed to load category counts");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [refreshTrigger]);
 
   // Filter categories based on search query
   const filteredCategories = localCategories.filter(
@@ -59,6 +92,8 @@ export default function IncomingPage() {
     return null;
   }
 
+  const isAuthenticated = true;
+
   if (!isAuthenticated) {
     return null;
   }
@@ -76,6 +111,30 @@ export default function IncomingPage() {
         <p className="text-zinc-600 dark:text-zinc-400">
           Manage and track incoming requests by category
         </p>
+
+        {/* Global Action Buttons */}
+        <div className="flex items-center gap-3 mt-4">
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-600 transition-all text-sm font-medium text-zinc-600 dark:text-zinc-400"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            Add Category
+          </button>
+
+          <button
+            onClick={() => setShowAddDocModal(true)}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-white transition-all hover:shadow-lg text-sm font-medium"
+            style={{ backgroundColor: accentColorValue }}
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Add Document
+          </button>
+        </div>
       </div>
 
       {/* Category Cards Gallery */}
@@ -231,6 +290,12 @@ export default function IncomingPage() {
           </div>
         </>
       )}
+      {/* Add Document Modal */}
+      <AddDocumentModal
+        isOpen={showAddDocModal}
+        onClose={() => setShowAddDocModal(false)}
+        onSuccess={() => setRefreshTrigger((prev) => prev + 1)}
+      />
     </>
   );
 }
