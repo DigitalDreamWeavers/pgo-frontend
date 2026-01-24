@@ -21,10 +21,36 @@ export default function SignInForm() {
     setError(null);
     setIsLoading(true);
 
-    // Stubbed authentication
-    setTimeout(() => {
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get("email");
+    const password = formData.get("password");
+
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || data.message || "Failed to sign in");
+      }
+
+      // User data is returned, token is now in a secure HttpOnly cookie
+      console.log("Logged in user:", data.user);
+
       router.push("/dashboard");
-    }, 1000);
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred");
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (

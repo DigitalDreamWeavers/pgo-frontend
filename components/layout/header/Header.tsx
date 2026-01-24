@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useAccentColor } from "@/contexts/AccentColorContext";
@@ -17,21 +17,50 @@ export function Header({ onSearchChange: _onSearchChange, searchQuery: _searchQu
   const [notificationCount, setNotificationCount] = useState(3);
   const [showEmails, setShowEmails] = useState(false);
   const [emailCount, setEmailCount] = useState(5);
+  const [user, setUser] = useState<any>(null);
 
   const router = useRouter();
   const { isMinimized, toggleMinimize } = useSidebar();
   const { accentColorValue, setAccentColor } = useAccentColor();
 
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch (e) {
+        console.error("Failed to parse user data", e);
+      }
+    }
+  }, []);
+
   void _onSearchChange;
   void _searchQuery;
 
-  const userEmail = "admin@example.com";
-  const userInitial = "A";
-  const userName = "Admin";
-  const roleLabel = "Admin";
+  const userEmail = user?.email || "";
+  const userInitial = user?.first_name ? user.first_name[0].toUpperCase() : (user?.email ? user.email[0].toUpperCase() : "U");
+  const userName = user ? `${user.first_name} ${user.last_name}` : "Guest";
+  const roleLabel = user?.role || "Authorized User";
 
   async function handleLogout() {
-    router.push("/signin");
+    const token = localStorage.getItem("token");
+
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/logout`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+        },
+      });
+    } catch (err) {
+      console.error("Logout API call failed", err);
+    } finally {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      router.push("/signin");
+    }
   }
 
   return (

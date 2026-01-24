@@ -5,9 +5,9 @@ import { useParams, notFound } from "next/navigation";
 
 import { incomingCategories, CategoryCard } from "../data";
 import { Document } from "../types";
-import { DocumentsTable } from "../components/DocumentsTable";
-import { DocumentsSearchAndFilters } from "../components/DocumentsSearchAndFilters";
-import { DocumentsPagination } from "../components/DocumentsPagination";
+import { DocumentsTable } from "../_components/DocumentsTable";
+import { DocumentsSearchAndFilters } from "../_components/DocumentsSearchAndFilters";
+import { DocumentsPagination } from "../_components/DocumentsPagination";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 
