@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Cinzel, Inter } from "next/font/google";
 import "./globals.css";
-import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
-import { ConvexClientProvider } from "@/components/auth";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AccentColorProvider } from "@/contexts/AccentColorContext";
 
@@ -32,18 +30,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ConvexAuthNextjsServerProvider>
-      <html lang="en">
-        <body className={`${cinzel.variable} ${inter.variable} antialiased`}>
-          <ConvexClientProvider>
-              <ThemeProvider>
-                <AccentColorProvider>
-                  {children}
-                </AccentColorProvider>
-              </ThemeProvider>
-          </ConvexClientProvider>
-        </body>
-      </html>
-    </ConvexAuthNextjsServerProvider>
+    <html lang="en">
+      <body className={`${cinzel.variable} ${inter.variable} antialiased`}>
+        <ThemeProvider>
+          <AccentColorProvider>
+            {children}
+          </AccentColorProvider>
+        </ThemeProvider>
+      </body>
+    </html>
   );
 }

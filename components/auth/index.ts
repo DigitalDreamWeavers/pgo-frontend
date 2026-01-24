@@ -1,3 +1,3 @@
-export { default as ConvexClientProvider } from "./ConvexClientProvider";
 export { LogoutButton } from "./LogoutButton";
-export { RoleGate } from "./RoleGate";
+export { default as SignInForm } from "./SignInForm";
+export { default as SignInLeftPanel } from "./SignInLeftPanel";

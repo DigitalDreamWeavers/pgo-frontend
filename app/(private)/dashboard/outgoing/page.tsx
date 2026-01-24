@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useConvexAuth } from "convex/react";
 import { useSearch } from "@/contexts/SearchContext";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { outgoingCategories, CategoryCard } from "./data";
@@ -18,7 +17,8 @@ export default function OutgoingPage() {
   });
   const { searchQuery, setSearchQuery } = useSearch();
   const { accentColorValue } = useAccentColor();
-  const { isAuthenticated, isLoading } = useConvexAuth();
+  const isAuthenticated = true;
+  const isLoading = false;
 
   // Filter categories based on search query
   const filteredCategories = localCategories.filter(

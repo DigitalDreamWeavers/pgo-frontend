@@ -4,9 +4,6 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useAccentColor } from "@/contexts/AccentColorContext";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import { useAuthActions } from "@convex-dev/auth/react";
 import { HeaderProps } from "./types";
 import { SidebarToggle } from "./SidebarToggle";
 import { WelcomeUser } from "./WelcomeUser";
@@ -24,20 +21,16 @@ export function Header({ onSearchChange: _onSearchChange, searchQuery: _searchQu
   const router = useRouter();
   const { isMinimized, toggleMinimize } = useSidebar();
   const { accentColorValue, setAccentColor } = useAccentColor();
-  const { signOut } = useAuthActions();
 
   void _onSearchChange;
   void _searchQuery;
 
-  const userInfo = useQuery(api.rbac.getCurrentUser, {});
-  const userEmail = userInfo?.email ?? "";
-  const userInitial = userEmail ? userEmail.charAt(0).toUpperCase() : "U";
-  const userName = useMemo(() => (userEmail ? userEmail.split("@")[0] : "User"), [userEmail]);
-  const userRole = userInfo?.role ?? null;
-  const roleLabel = useMemo(() => (userRole ? `${userRole.charAt(0).toUpperCase()}${userRole.slice(1)}` : "User"), [userRole]);
+  const userEmail = "admin@example.com";
+  const userInitial = "A";
+  const userName = "Admin";
+  const roleLabel = "Admin";
 
   async function handleLogout() {
-    await signOut();
     router.push("/signin");
   }
 

@@ -1,13 +1,11 @@
 "use client";
 
 import { ThemeToggle } from "@/components/common";
-import { useAuthActions } from "@convex-dev/auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 
 export default function SignInForm() {
-  const { signIn } = useAuthActions();
   const [flow, setFlow] = useState<"signIn" | "signUp">("signIn");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -23,16 +21,10 @@ export default function SignInForm() {
     setError(null);
     setIsLoading(true);
 
-    const formData = new FormData(e.target as HTMLFormElement);
-    formData.set("flow", flow);
-
-    try {
-      await signIn("password", formData);
+    // Stubbed authentication
+    setTimeout(() => {
       router.push("/dashboard");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Authentication failed");
-      setIsLoading(false);
-    }
+    }, 1000);
   }
 
   return (

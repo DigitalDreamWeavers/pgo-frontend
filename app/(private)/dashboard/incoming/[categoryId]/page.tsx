@@ -2,13 +2,14 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useParams, notFound } from "next/navigation";
-import { useAccentColor } from "../../contexts/AccentColorContext";
-import { useBreadcrumb } from "../../contexts/BreadcrumbContext";
+
 import { incomingCategories, CategoryCard } from "../data";
 import { Document } from "../types";
 import { DocumentsTable } from "../components/DocumentsTable";
 import { DocumentsSearchAndFilters } from "../components/DocumentsSearchAndFilters";
 import { DocumentsPagination } from "../components/DocumentsPagination";
+import { useAccentColor } from "@/contexts/AccentColorContext";
+import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 
 interface Filters {
   status: string[];

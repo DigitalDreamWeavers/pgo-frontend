@@ -1,23 +1,19 @@
 "use client";
 
-import { useConvexAuth, useQuery } from "convex/react";
-import { api } from "../convex/_generated/api";
 import Link from "next/link";
-import { useAuthActions } from "@convex-dev/auth/react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
 export default function Home() {
-  const { isAuthenticated } = useConvexAuth();
-  const { viewer } =
-    useQuery(api.myFunctions.listNumbers, { count: 1 }) ?? {};
+  const isAuthenticated = true;
+  const viewer = "User";
 
   return (
     <div className="min-h-dvh bg-[#f8f8f8] dark:bg-zinc-950">
       <header className="sticky top-0 z-10 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-row justify-between items-center shadow-sm">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-3">
-            <Image src="/logo.png" alt="Convex Logo" width={32} height={32} />
+            <Image src="/logo.png" alt="App Logo" width={32} height={32} />
             <div className="w-px h-8 bg-zinc-300 dark:bg-zinc-600"></div>
             <Image
               src="/y.png"
@@ -75,18 +71,15 @@ export default function Home() {
 }
 
 function AuthButton() {
-  const { isAuthenticated } = useConvexAuth();
-  const { signOut } = useAuthActions();
+  const isAuthenticated = true;
   const router = useRouter();
   if (!isAuthenticated) return null;
   return (
     <button
       className="bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 shadow-sm hover:shadow-md"
-      onClick={() =>
-        void signOut().then(() => {
-          router.push("/signin");
-        })
-      }
+      onClick={() => {
+        router.push("/signin");
+      }}
     >
       Sign out
     </button>
