@@ -2,7 +2,7 @@
 
 import { Document, DocumentFilters } from "../types";
 import { getStatusColor, getPriorityColor } from "../utils/documentUtils";
-import { useAccentColor } from "../../contexts/AccentColorContext";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 import { ColumnDef } from "../data";
 
 interface DocumentsTableProps {
@@ -56,9 +56,9 @@ export function DocumentsTable({
     if (column.key === 'no') {
       return startIndex + index + 1;
     }
-    
+
     const value = doc[column.key];
-    
+
     if (column.key === 'status') {
       const statusColor = getStatusColor(value as string);
       return (
@@ -69,7 +69,7 @@ export function DocumentsTable({
         </span>
       );
     }
-    
+
     if (column.key === 'priority') {
       const priorityColor = getPriorityColor(value as string);
       return (
@@ -80,11 +80,11 @@ export function DocumentsTable({
         </span>
       );
     }
-    
+
     if (column.key === 'approvedAmount' && typeof value === 'number') {
       return `₱${value.toLocaleString()}`;
     }
-    
+
     return value || '-';
   };
 

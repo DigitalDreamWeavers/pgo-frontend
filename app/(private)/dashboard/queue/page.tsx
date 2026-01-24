@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAccentColor } from "../contexts/AccentColorContext";
-import { queueCategories, CategoryCard } from "./data";
+import { queueCategories } from "./data";
 import Image from "next/image";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 export default function QueuePage() {
   const router = useRouter();

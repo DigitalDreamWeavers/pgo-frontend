@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { SystemCard } from "./SystemCard";
+import { SystemCard } from "../../../../components/dashboard/SystemCard";
 import { ExtendedSystem } from "@/data/systems";
 
 interface DashboardGridProps {

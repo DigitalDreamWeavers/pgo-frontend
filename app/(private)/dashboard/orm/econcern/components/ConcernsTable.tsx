@@ -1,7 +1,7 @@
 "use client";
 
 import { Concern, categoryLabels, getStatusColor, getPriorityColor } from "../types";
-import { useAccentColor } from "../../../contexts/AccentColorContext";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 interface ConcernsTableProps {
   concerns: Concern[];

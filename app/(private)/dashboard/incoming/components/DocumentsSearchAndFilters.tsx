@@ -1,7 +1,7 @@
 "use client";
 
 import { Document, DocumentFilters } from "../types";
-import { useAccentColor } from "../../contexts/AccentColorContext";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 interface DocumentsSearchAndFiltersProps {
   searchQuery: string;

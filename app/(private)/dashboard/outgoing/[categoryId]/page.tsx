@@ -2,9 +2,9 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useParams, notFound } from "next/navigation";
-import { useAccentColor } from "../../contexts/AccentColorContext";
-import { useBreadcrumb } from "../../contexts/BreadcrumbContext";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 import { outgoingCategories, CategoryCard } from "../data";
+import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 
 interface Document {
   id: string;
@@ -510,9 +510,8 @@ export default function CategoryPage() {
                     Document Number
                     {sortField === "documentNumber" && (
                       <svg
-                        className={`w-4 h-4 ${
-                          sortDirection === "desc" ? "rotate-180" : ""
-                        }`}
+                        className={`w-4 h-4 ${sortDirection === "desc" ? "rotate-180" : ""
+                          }`}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -536,9 +535,8 @@ export default function CategoryPage() {
                     Title
                     {sortField === "title" && (
                       <svg
-                        className={`w-4 h-4 ${
-                          sortDirection === "desc" ? "rotate-180" : ""
-                        }`}
+                        className={`w-4 h-4 ${sortDirection === "desc" ? "rotate-180" : ""
+                          }`}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -562,9 +560,8 @@ export default function CategoryPage() {
                     Recipient
                     {sortField === "recipient" && (
                       <svg
-                        className={`w-4 h-4 ${
-                          sortDirection === "desc" ? "rotate-180" : ""
-                        }`}
+                        className={`w-4 h-4 ${sortDirection === "desc" ? "rotate-180" : ""
+                          }`}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -588,9 +585,8 @@ export default function CategoryPage() {
                     Date Issued
                     {sortField === "dateIssued" && (
                       <svg
-                        className={`w-4 h-4 ${
-                          sortDirection === "desc" ? "rotate-180" : ""
-                        }`}
+                        className={`w-4 h-4 ${sortDirection === "desc" ? "rotate-180" : ""
+                          }`}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -614,9 +610,8 @@ export default function CategoryPage() {
                     Status
                     {sortField === "status" && (
                       <svg
-                        className={`w-4 h-4 ${
-                          sortDirection === "desc" ? "rotate-180" : ""
-                        }`}
+                        className={`w-4 h-4 ${sortDirection === "desc" ? "rotate-180" : ""
+                          }`}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -640,9 +635,8 @@ export default function CategoryPage() {
                     Priority
                     {sortField === "priority" && (
                       <svg
-                        className={`w-4 h-4 ${
-                          sortDirection === "desc" ? "rotate-180" : ""
-                        }`}
+                        className={`w-4 h-4 ${sortDirection === "desc" ? "rotate-180" : ""
+                          }`}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -850,11 +844,10 @@ export default function CategoryPage() {
                       <button
                         key={pageNum}
                         onClick={() => setCurrentPage(pageNum)}
-                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                          currentPage === pageNum
+                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${currentPage === pageNum
                             ? "text-white"
                             : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                        }`}
+                          }`}
                         style={
                           currentPage === pageNum
                             ? { backgroundColor: accentColorValue }

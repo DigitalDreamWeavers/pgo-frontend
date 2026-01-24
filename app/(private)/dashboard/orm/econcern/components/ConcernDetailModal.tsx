@@ -1,7 +1,7 @@
 "use client";
 
+import { useAccentColor } from "@/contexts/AccentColorContext";
 import { Concern, categoryLabels, getPriorityColor } from "../types";
-import { useAccentColor } from "../../../contexts/AccentColorContext";
 
 interface ConcernDetailModalProps {
   concern: Concern;

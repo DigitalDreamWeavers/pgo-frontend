@@ -30,6 +30,21 @@ export const defaultNavItems: NavItem[] = [
     href: "/dashboard/incoming",
     category: "Department",
     icon: <Inbox size={20} />,
+    submenu: [
+      { name: "Receiving", href: "/dashboard/incoming/receiving" },
+      { name: "Barangay Affairs", href: "/dashboard/incoming/barangay-affairs" },
+      { name: "Financial Assistance", href: "/dashboard/incoming/financial-assistance" },
+      { name: "Use of Facilities", href: "/dashboard/incoming/use-of-facilities" },
+      { name: "Appointment Meeting", href: "/dashboard/incoming/appointment-meeting" },
+      { name: "Other Request", href: "/dashboard/incoming/other-request" },
+      { name: "Use of Vehicle", href: "/dashboard/incoming/use-of-vehicle" },
+    ],
+  },
+  {
+    name: "Social Services",
+    href: "/dashboard/social-services",
+    category: "Department",
+    icon: <Send size={20} />,
   },
   {
     name: "Outgoing",

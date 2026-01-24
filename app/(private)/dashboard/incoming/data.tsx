@@ -12,6 +12,20 @@ export interface CategoryCard {
 }
 
 export const incomingCategories: CategoryCard[] = [
+    {
+    id: "receiving",
+    name: "Receiving",
+    description: "Receiving of goods and services",
+    count: 124,
+    icon: "/incoming_icons/receiving.png",
+    columns: [
+      { key: "no", label: "No." },
+      { key: "code", label: "Code" },
+      { key: "dateReceived", label: "Date Received" },
+      { key: "particulars", label: "Particulars" },
+      { key: "status", label: "Status" },
+    ],
+  },
   {
     id: "social-service",
     name: "Social Service",

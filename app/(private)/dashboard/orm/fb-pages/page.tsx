@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useAccentColor } from "../../contexts/AccentColorContext";
 import { mockAccounts } from "./data";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 export default function FBPagesPage() {
   const { accentColorValue } = useAccentColor();

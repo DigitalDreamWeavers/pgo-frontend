@@ -3,7 +3,7 @@
 import * as React from "react";
 import { motion } from "framer-motion";
 import { ExtendedSystem } from "@/data/systems";
-import { ProductHighlightCard } from "../ui/product-card";
+import { ProductHighlightCard } from "../../../../components/ui/product-card";
 
 
 interface SystemCardProps {
@@ -15,11 +15,11 @@ interface SystemCardProps {
 export function SystemCard({ system, index, onClick }: SystemCardProps) {
   // Get status dot color
   const getStatusDot = () => {
-    const dotClass = 
+    const dotClass =
       system.status === "operational" ? "bg-green-500" :
-      system.status === "degraded" ? "bg-yellow-500" :
-      "bg-red-500";
-    
+        system.status === "degraded" ? "bg-yellow-500" :
+          "bg-red-500";
+
     return (
       <motion.div
         className={`w-3 h-3 rounded-full ${dotClass} shadow-lg`}

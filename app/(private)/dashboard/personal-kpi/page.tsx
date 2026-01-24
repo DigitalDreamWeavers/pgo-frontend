@@ -1,6 +1,8 @@
 "use client";
 
-import { PersonalKPICard, DetailedMetricCard } from "../../../../components/dashboard";
+import { DetailedMetricCard } from "../_components/DetailedMetricCard";
+import { PersonalKPICard } from "../_components/PersonalKPICard";
+
 
 export default function PersonalKPIPage() {
 

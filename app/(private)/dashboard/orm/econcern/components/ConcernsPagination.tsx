@@ -1,6 +1,6 @@
 "use client";
 
-import { useAccentColor } from "../../../contexts/AccentColorContext";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 interface ConcernsPaginationProps {
   currentPage: number;
@@ -108,11 +108,10 @@ export function ConcernsPagination({
                   <button
                     key={pageNum}
                     onClick={() => onPageChange(pageNum)}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                      currentPage === pageNum
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${currentPage === pageNum
                         ? "text-white"
                         : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                    }`}
+                      }`}
                     style={
                       currentPage === pageNum
                         ? { backgroundColor: accentColorValue }

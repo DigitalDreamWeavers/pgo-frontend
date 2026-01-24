@@ -1,7 +1,7 @@
 "use client";
 
 import { Filters, Concern, categoryLabels } from "../types";
-import { useAccentColor } from "../../../contexts/AccentColorContext";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 interface ConcernsFiltersProps {
   filters: Filters;

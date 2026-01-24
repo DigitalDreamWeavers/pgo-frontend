@@ -1,6 +1,8 @@
 "use client";
 
-import { KPICard, LoginTrail, PersonalKPICard } from "../../../components/dashboard";
+import { KPICard } from "./_components/KPICard";
+import { LoginTrail } from "./_components/LoginTrail";
+import { PersonalKPICard } from "./_components/PersonalKPICard";
 
 export default function DashboardPage() {
   // Middleware already protects /dashboard; render directly.
