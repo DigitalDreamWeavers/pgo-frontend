@@ -27,20 +27,6 @@ export const incomingCategories: CategoryCard[] = [
     ],
   },
   {
-    id: "social-service",
-    name: "Social Service",
-    description: "Community support and welfare services",
-    count: 124,
-    icon: "/incoming_icons/social-service1.png",
-    columns: [
-      { key: "no", label: "No." },
-      { key: "code", label: "Code" },
-      { key: "dateReceived", label: "Date Received" },
-      { key: "particulars", label: "Particulars" },
-      { key: "status", label: "Status" },
-    ],
-  },
-  {
     id: "barangay-affairs",
     name: "Barangay Affairs",
     description: "Local governance and community matters",
