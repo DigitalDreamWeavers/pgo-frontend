@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Building,
   FileEdit,
+  HeartHandshake,
   Settings as SettingsIcon,
 } from "lucide-react";
 
@@ -42,9 +43,9 @@ export const defaultNavItems: NavItem[] = [
   },
   {
     name: "Social Services",
-    href: "/dashboard/social-services",
+    href: "/dashboard/incoming/social-service",
     category: "Department",
-    icon: <Send size={20} />,
+    icon: <HeartHandshake size={20} />,
   },
   {
     name: "Outgoing",
