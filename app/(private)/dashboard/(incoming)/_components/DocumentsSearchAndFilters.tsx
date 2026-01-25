@@ -142,14 +142,7 @@ export function DocumentsSearchAndFilters({
                 Status
               </label>
               <div className="space-y-2">
-                {(
-                  [
-                    "pending",
-                    "in-progress",
-                    "completed",
-                    "rejected",
-                  ] as Document["status"][]
-                ).map((status) => (
+                {["pending", "in-progress", "completed", "rejected"].map((status) => (
                   <label
                     key={status}
                     className="flex items-center gap-2 cursor-pointer"
@@ -180,30 +173,28 @@ export function DocumentsSearchAndFilters({
                 Priority
               </label>
               <div className="space-y-2">
-                {(["low", "medium", "high"] as Document["priority"][]).map(
-                  (priority) => (
-                    <label
-                      key={priority}
-                      className="flex items-center gap-2 cursor-pointer"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={filters.priority.includes(priority)}
-                        onChange={() => onFilterChange("priority", priority)}
-                        className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 focus:ring-2 transition-all"
-                        style={
-                          {
-                            accentColor: accentColorValue,
-                            "--tw-ring-color": accentColorValue,
-                          } as React.CSSProperties
-                        }
-                      />
-                      <span className="text-sm text-zinc-700 dark:text-zinc-300 capitalize">
-                        {priority}
-                      </span>
-                    </label>
-                  )
-                )}
+                {["low", "medium", "high"].map((priority) => (
+                  <label
+                    key={priority}
+                    className="flex items-center gap-2 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={filters.priority.includes(priority)}
+                      onChange={() => onFilterChange("priority", priority)}
+                      className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 focus:ring-2 transition-all"
+                      style={
+                        {
+                          accentColor: accentColorValue,
+                          "--tw-ring-color": accentColorValue,
+                        } as React.CSSProperties
+                      }
+                    />
+                    <span className="text-sm text-zinc-700 dark:text-zinc-300 capitalize">
+                      {priority}
+                    </span>
+                  </label>
+                ))}
               </div>
             </div>
 

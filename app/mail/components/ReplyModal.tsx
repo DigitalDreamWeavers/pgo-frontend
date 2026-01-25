@@ -1,7 +1,8 @@
 "use client";
 
+import { useAccentColor } from "@/contexts/AccentColorContext";
 import { Email, ComposeData } from "../types";
-import { useAccentColor } from "../../dashboard/contexts/AccentColorContext";
+
 
 interface ReplyModalProps {
   replyToEmail: Email;

@@ -1,7 +1,7 @@
 "use client";
 
+import { useAccentColor } from "@/contexts/AccentColorContext";
 import { EmailFolder } from "../types";
-import { useAccentColor } from "../../dashboard/contexts/AccentColorContext";
 
 interface FolderTabsProps {
   currentFolder: EmailFolder;

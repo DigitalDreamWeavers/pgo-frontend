@@ -2,13 +2,13 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useAccentColor } from "../dashboard/contexts/AccentColorContext";
 import { Email, EmailFolder, EmailFilter, ComposeData } from "./types";
 import { mockEmails, userEmail } from "./data";
 import { EmailList } from "./components/EmailList";
 import { EmailDetail } from "./components/EmailDetail";
 import { ComposeModal } from "./components/ComposeModal";
 import { ReplyModal } from "./components/ReplyModal";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 let nextEmailId = 9;
 

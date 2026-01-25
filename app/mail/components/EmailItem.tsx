@@ -1,7 +1,8 @@
 "use client";
 
+import { useAccentColor } from "@/contexts/AccentColorContext";
 import { Email, EmailFolder } from "../types";
-import { useAccentColor } from "../../dashboard/contexts/AccentColorContext";
+
 
 interface EmailItemProps {
   email: Email;

@@ -124,4 +124,20 @@ export const incomingCategories: CategoryCard[] = [
       { key: "remarks", label: "Remarks" },
     ],
   },
+  {
+    id: "social-service",
+    name: "Social Services",
+    description: "Social services and community outreach",
+    count: 112,
+    icon: "/incoming_icons/social-service.png",
+    columns: [
+      { key: "dateReceived", label: "Date" },
+      { key: "code", label: "Control No" },
+      { key: "particulars", label: "Particulars" },
+      { key: "category", label: "Assign To" },
+      { key: "status", label: "Status" },
+      { key: "approvedAmount", label: "Approved Amount" },
+      { key: "remarks", label: "Remarks" },
+    ],
+  },
 ];
