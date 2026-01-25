@@ -61,6 +61,7 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
                     action_taken: record.action_taken,
                     category: record.category,
                     approvedAmount: record.amount_approved,
+                    remarksHistory: record.remarks_history || [],
                     ...record
                 }));
 

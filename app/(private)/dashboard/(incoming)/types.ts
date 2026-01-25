@@ -23,7 +23,23 @@ export interface Document {
   dateServedProcess?: string;
   category?: string;
   department?: string;
+  remarksHistory?: Remark[];
   [key: string]: any; // Allow any additional dynamic fields
+}
+
+export interface Remark {
+  id: number;
+  receiving_record_id: number;
+  user_id: number;
+  remark: string;
+  created_at: string;
+  updated_at: string;
+  user?: {
+    id: number;
+    name: string;
+    department: string;
+    email: string;
+  };
 }
 
 export interface DocumentFilters {

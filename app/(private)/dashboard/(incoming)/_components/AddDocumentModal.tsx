@@ -10,6 +10,8 @@ interface AddDocumentModalProps {
   onClose: () => void;
   onSuccess: () => void;
   initialCategory?: string;
+  editData?: any; // If provided, we are in edit mode
+  userDepartment?: string;
 }
 
 const DEPARTMENTS = [
@@ -41,10 +43,14 @@ export function AddDocumentModal({
   onClose,
   onSuccess,
   initialCategory,
+  editData,
+  userDepartment = "",
 }: AddDocumentModalProps) {
   const { accentColorValue } = useAccentColor();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  const isReceiving = userDepartment.toLowerCase() === 'receiving';
 
   // Initialize department based on category name if they are conceptually the same
   const initialDept = initialCategory && DEPARTMENTS.includes(initialCategory)
@@ -67,30 +73,53 @@ export function AddDocumentModal({
     type: "",
     requisitioner: "",
     remarks: "",
+    new_remark: "",
   });
 
   // Reset form when modal opens or initialCategory changes
   useEffect(() => {
     if (isOpen) {
-      setFormData({
-        control_no: "",
-        date: new Date().toISOString().split("T")[0],
-        particulars: "",
-        department: initialDept,
-        category: initialCategory || (incomingCategories[0]?.name || ""),
-        organization_barangay: "",
-        municipality_address: "",
-        name: "",
-        contact: "",
-        action_taken: "",
-        amount_approved: "",
-        status: "pending",
-        type: "",
-        requisitioner: "",
-        remarks: "",
-      });
+      if (editData) {
+        setFormData({
+          control_no: editData.control_no || editData.code || "",
+          date: editData.date ? new Date(editData.date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
+          particulars: editData.particulars || "",
+          department: editData.department || initialDept,
+          category: editData.category || initialCategory || (incomingCategories[0]?.name || ""),
+          organization_barangay: editData.organization_barangay || editData.barangay || "",
+          municipality_address: editData.municipality_address || editData.municipality || "",
+          name: editData.name || editData.requitioner || "",
+          contact: editData.contact || editData.contactNumber || "",
+          action_taken: editData.action_taken || "",
+          amount_approved: editData.amount_approved !== undefined ? String(editData.amount_approved) : "",
+          status: editData.status || "pending",
+          type: editData.type || "",
+          requisitioner: editData.requisitioner || editData.name || "",
+          remarks: editData.remarks || "",
+          new_remark: "",
+        });
+      } else {
+        setFormData({
+          control_no: "",
+          date: new Date().toISOString().split("T")[0],
+          particulars: "",
+          department: initialDept,
+          category: initialCategory || (incomingCategories[0]?.name || ""),
+          organization_barangay: "",
+          municipality_address: "",
+          name: "",
+          contact: "",
+          action_taken: "",
+          amount_approved: "",
+          status: "pending",
+          type: "",
+          requisitioner: "",
+          remarks: "",
+          new_remark: "",
+        });
+      }
     }
-  }, [isOpen, initialCategory, initialDept]);
+  }, [isOpen, initialCategory, initialDept, editData]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -105,21 +134,24 @@ export function AddDocumentModal({
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/receiving-records`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({
-            ...formData,
-            amount_approved: formData.amount_approved ? parseFloat(formData.amount_approved) : null,
-          }),
-        }
-      );
+      const url = editData
+        ? `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/my-department/records/${editData.id}`
+        : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/receiving-records`;
+
+      const method = editData ? "PUT" : "POST";
+
+      const response = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          ...formData,
+          amount_approved: formData.amount_approved ? parseFloat(formData.amount_approved) : null,
+        }),
+      });
 
       const data = await response.json();
 
@@ -128,7 +160,7 @@ export function AddDocumentModal({
           throw new Error("Session expired or invalid. Please log in again.");
         }
         if (response.status === 403) {
-          throw new Error(data.error || "You do not have permission to add documents (Receiving department only).");
+          throw new Error(data.error || "You do not have permission to perform this action.");
         }
 
         // Handle Laravel validation errors (422)
@@ -137,10 +169,10 @@ export function AddDocumentModal({
           throw new Error(errorMessages || "Validation failed");
         }
 
-        throw new Error(data.message || data.error || "Failed to create document");
+        throw new Error(data.message || data.error || `Failed to ${editData ? 'update' : 'create'} document`);
       }
 
-      toast.success("Document created successfully");
+      toast.success(`Document ${editData ? 'updated' : 'created'} successfully`);
       setIsSuccess(true);
       onSuccess();
       // Don't close immediately anymore, let user see the success screen
@@ -207,7 +239,7 @@ export function AddDocumentModal({
               className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100"
               style={{ fontFamily: "var(--font-cinzel), serif" }}
             >
-              {isSuccess ? "Success!" : "Add New Document"}
+              {isSuccess ? "Success!" : (editData ? "Edit Document" : "Add New Document")}
             </h2>
             <button
               onClick={handleClose}
@@ -386,8 +418,9 @@ export function AddDocumentModal({
                     required
                     value={formData.category}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-semibold"
-                    style={{ color: accentColorValue }}
+                    disabled={!isReceiving}
+                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-semibold disabled:opacity-75 disabled:cursor-not-allowed"
+                    style={{ color: !isReceiving ? undefined : accentColorValue }}
                   >
                     {incomingCategories.map((cat) => (
                       <option key={cat.id} value={cat.name}>
@@ -407,7 +440,8 @@ export function AddDocumentModal({
                     required
                     value={formData.status}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all capitalize"
+                    disabled={!isReceiving}
+                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all capitalize disabled:opacity-75 disabled:cursor-not-allowed"
                   >
                     {STATUSES.map((status) => (
                       <option key={status} value={status}>
@@ -433,10 +467,58 @@ export function AddDocumentModal({
                 </div>
               </div>
 
+              {/* Multi-Remark History */}
+              {editData && (
+                <div className="space-y-4 pt-4 border-t border-zinc-200 dark:border-zinc-800">
+                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                    </svg>
+                    Remarks History
+                  </h3>
+
+                  <div className="space-y-3 max-h-48 overflow-y-auto px-1">
+                    {editData.remarksHistory && editData.remarksHistory.length > 0 ? (
+                      editData.remarksHistory.map((remark: any) => (
+                        <div key={remark.id} className="bg-zinc-50 dark:bg-zinc-800/50 p-3 rounded-xl border border-zinc-100 dark:border-zinc-800/50">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">{remark.user?.name || 'Unknown User'}</span>
+                            <span className="text-[10px] text-zinc-500">{new Date(remark.created_at).toLocaleString()}</span>
+                          </div>
+                          <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{remark.remark}</p>
+                          <div className="mt-1 flex items-center gap-1.5">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-400 font-medium tracking-tight">
+                              {remark.user?.department || 'N/A'}
+                            </span>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-xs text-zinc-500 italic text-center py-4">No remarks yet.</p>
+                    )}
+                  </div>
+
+                  {/* Add New Remark Input */}
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                      Add New Remark
+                    </label>
+                    <textarea
+                      name="new_remark"
+                      value={formData.new_remark}
+                      onChange={handleChange}
+                      placeholder="Type your comment here..."
+                      rows={2}
+                      className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all resize-none text-sm"
+                    />
+                  </div>
+                </div>
+              )}
+
               {/* Advanced Fields (Hidden or Optional) */}
               <details className="mt-4">
                 <summary className="text-xs text-zinc-500 cursor-pointer hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors py-2">
-                  Show advanced fields (Type, Remarks)
+                  Show advanced fields (Type, Legacy Remarks)
                 </summary>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
                   <div>
@@ -454,7 +536,7 @@ export function AddDocumentModal({
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      Remarks
+                      Legacy Remarks
                     </label>
                     <input
                       type="text"
@@ -494,7 +576,7 @@ export function AddDocumentModal({
                       <span>Creating...</span>
                     </>
                   ) : (
-                    "Create Document"
+                    editData ? "Update Document" : "Create Document"
                   )}
                 </button>
               </div>

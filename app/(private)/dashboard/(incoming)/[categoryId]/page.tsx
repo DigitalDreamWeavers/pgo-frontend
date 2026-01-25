@@ -25,6 +25,7 @@ export default function CategoryPage() {
   const { setCustomBreadcrumbs } = useBreadcrumb();
 
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingDocument, setEditingDocument] = useState<any>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
@@ -95,6 +96,36 @@ export default function CategoryPage() {
 
   // Handlers
   const handleDeleteClick = (documentId: string) => setDeleteId(documentId);
+  const handleEditClick = (document: any) => {
+    setEditingDocument(document);
+    setShowAddModal(true);
+  };
+
+  const handleStatusChange = async (document: any, newStatus: string) => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/my-department/records/${document.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          status: newStatus,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update status");
+      }
+
+      toast.success("Status updated successfully");
+      setRefreshTrigger(prev => prev + 1);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update status");
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!deleteId) return;
     try {
@@ -136,6 +167,8 @@ export default function CategoryPage() {
           sortDirection={sortDirection}
           startIndex={startIndex}
           onSort={handleSort}
+          onEdit={handleEditClick}
+          onStatusChange={handleStatusChange}
           onDelete={handleDeleteClick}
           userDepartment={userDepartment}
         />
@@ -159,9 +192,14 @@ export default function CategoryPage() {
 
       <AddDocumentModal
         isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
+        onClose={() => {
+          setShowAddModal(false);
+          setEditingDocument(null);
+        }}
         onSuccess={() => setRefreshTrigger((prev) => prev + 1)}
         initialCategory={category.name}
+        editData={editingDocument}
+        userDepartment={userDepartment}
       />
 
       <DeleteConfirmationModal
