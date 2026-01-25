@@ -64,7 +64,7 @@ export default function SignInLeftPanel() {
       <div className="flex-1 flex items-center justify-center px-6">
         <div className="text-center">
           <blockquote className="text-xl md:text-2xl font-medium text-zinc-700 dark:text-zinc-300 mb-4 italic">
-            &quot;Building a better tomorrow for Tarlac, one system at a time.&quot;
+            &quot;Building a better tomorrow for Tarlac, one system at a timeeeeeeeeeeeeeeeee.&quot;
           </blockquote>
           <p className="text-sm md:text-base text-zinc-500 dark:text-zinc-400">— Gov. Christian Yap</p>
         </div>
