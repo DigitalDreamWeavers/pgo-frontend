@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useParams, notFound } from "next/navigation";
+import { useParams, notFound, useRouter } from "next/navigation";
 
 import { incomingCategories } from "../data";
 import { DocumentsTable } from "../_components/DocumentsTable";
 import { AddDocumentModal } from "../_components/AddDocumentModal";
+import { DeleteConfirmationModal } from "../_components/DeleteConfirmationModal";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
+import { toast } from "sonner";
 
 // Modular Imports
 import { useCategoryDocuments } from "./_hooks/useCategoryDocuments";
@@ -18,20 +20,48 @@ import { CategoryPagination } from "./_components/CategoryPagination";
 export default function CategoryPage() {
   const params = useParams();
   const categoryId = params.categoryId as string;
+  const router = useRouter();
   const { accentColorValue } = useAccentColor();
   const { setCustomBreadcrumbs } = useBreadcrumb();
 
   const [showAddModal, setShowAddModal] = useState(false);
-  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  const [userDepartment, setUserDepartment] = useState<string>("");
+
+  useEffect(() => {
+    const userStr = localStorage.getItem('user');
+    const user = userStr ? JSON.parse(userStr) : null;
+    if (user?.department) {
+      setUserDepartment(user.department);
+    }
+  }, []);
 
   // Find category by ID
   const category = incomingCategories.find((cat) => cat.id === categoryId);
+  const isReceivingCategory = categoryId === 'receiving';
+
+  // Access Control: Redirect if user doesn't belong to this category and isn't 'receiving'
+  useEffect(() => {
+    if (userDepartment && category) {
+      const deptLower = userDepartment.toLowerCase();
+      const catNameLower = category.name.toLowerCase();
+
+      const hasAccess = deptLower === 'receiving' || catNameLower === deptLower;
+
+      if (!hasAccess) {
+        toast.error("You don't have permission to access this category.");
+        router.push("/dashboard");
+      }
+    }
+  }, [userDepartment, category, categoryId]);
 
   // Custom hook for all document-related logic
   const {
-    setDocuments,
     isLoading,
+    isDeleting,
+    handleDeleteDocument,
     tableSearchQuery,
     setTableSearchQuery,
     filters,
@@ -57,7 +87,6 @@ export default function CategoryPage() {
     if (category) {
       setCustomBreadcrumbs([
         { label: "Home", href: "/dashboard" },
-        { label: "Incoming", href: "/dashboard/incoming" },
         { label: category.name },
       ]);
     }
@@ -65,12 +94,18 @@ export default function CategoryPage() {
   }, [category, setCustomBreadcrumbs]);
 
   // Handlers
-  const handleDelete = (documentId: string) => setDeleteConfirmId(documentId);
-  const handleConfirmDelete = (documentId: string) => {
-    setDocuments((prev) => prev.filter((doc) => doc.id !== documentId));
-    setDeleteConfirmId(null);
+  const handleDeleteClick = (documentId: string) => setDeleteId(documentId);
+  const handleConfirmDelete = async () => {
+    if (!deleteId) return;
+    try {
+      await handleDeleteDocument(deleteId);
+      toast.success("Document deleted successfully");
+      setDeleteId(null);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete document");
+    }
   };
-  const handleCancelDelete = () => setDeleteConfirmId(null);
+  const handleCancelDelete = () => setDeleteId(null);
 
   if (!category) {
     notFound();
@@ -89,6 +124,8 @@ export default function CategoryPage() {
         onFilterChange={handleFilterChange}
         onResetFilters={resetFilters}
         accentColorValue={accentColorValue}
+        userDepartment={userDepartment}
+        isReceivingCategory={isReceivingCategory}
       />
 
       {category?.columns && (
@@ -98,11 +135,9 @@ export default function CategoryPage() {
           sortField={sortField}
           sortDirection={sortDirection}
           startIndex={startIndex}
-          deleteConfirmId={deleteConfirmId}
           onSort={handleSort}
-          onDelete={handleDelete}
-          onConfirmDelete={handleConfirmDelete}
-          onCancelDelete={handleCancelDelete}
+          onDelete={handleDeleteClick}
+          userDepartment={userDepartment}
         />
       )}
 
@@ -127,6 +162,13 @@ export default function CategoryPage() {
         onClose={() => setShowAddModal(false)}
         onSuccess={() => setRefreshTrigger((prev) => prev + 1)}
         initialCategory={category.name}
+      />
+
+      <DeleteConfirmationModal
+        isOpen={!!deleteId}
+        onClose={handleCancelDelete}
+        onConfirm={handleConfirmDelete}
+        isDeleting={isDeleting}
       />
     </>
   );

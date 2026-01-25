@@ -10,6 +10,8 @@ export interface CategoryFiltersProps {
     onFilterChange: (type: keyof DocumentFilters, value: any) => void;
     onResetFilters: () => void;
     accentColorValue: string;
+    userDepartment: string;
+    isReceivingCategory: boolean;
 }
 
 export function CategoryFilters({
@@ -21,8 +23,12 @@ export function CategoryFilters({
     onFilterChange,
     onResetFilters,
     accentColorValue,
+    userDepartment,
+    isReceivingCategory,
 }: CategoryFiltersProps) {
     const [showFilters, setShowFilters] = useState(false);
+    const isReceivingUser = userDepartment.toLowerCase() === 'receiving';
+    const showAddButton = isReceivingUser && isReceivingCategory;
 
     return (
         <div className="mb-6 space-y-4">
@@ -52,29 +58,31 @@ export function CategoryFilters({
                 </div>
 
                 {/* Add Document Button */}
-                <button
-                    onClick={onAddClick}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl border font-medium whitespace-nowrap transition-all hover:shadow-lg text-white"
-                    style={{
-                        backgroundColor: accentColorValue,
-                        borderColor: accentColorValue,
-                    }}
-                >
-                    <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
+                {showAddButton && (
+                    <button
+                        onClick={onAddClick}
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl border font-medium whitespace-nowrap transition-all hover:shadow-lg text-white"
+                        style={{
+                            backgroundColor: accentColorValue,
+                            borderColor: accentColorValue,
+                        }}
                     >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 4v16m8-8H4"
-                        />
-                    </svg>
-                    <span>Add Document</span>
-                </button>
+                        <svg
+                            className="w-5 h-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M12 4v16m8-8H4"
+                            />
+                        </svg>
+                        <span>Add Document</span>
+                    </button>
+                )}
 
                 {/* Filter Toggle Button */}
                 <button

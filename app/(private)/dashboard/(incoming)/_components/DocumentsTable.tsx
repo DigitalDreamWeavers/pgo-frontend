@@ -4,6 +4,7 @@ import { Document, DocumentFilters } from "../types";
 import { getStatusColor, getPriorityColor } from "../utils/documentUtils";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { ColumnDef } from "../data";
+import { useRouter, useParams } from "next/navigation";
 
 interface DocumentsTableProps {
   documents: Document[];
@@ -11,11 +12,9 @@ interface DocumentsTableProps {
   sortField: string | null;
   sortDirection: "asc" | "desc";
   startIndex: number;
-  deleteConfirmId: string | null;
   onSort: (field: string) => void;
   onDelete: (documentId: string) => void;
-  onConfirmDelete: (documentId: string) => void;
-  onCancelDelete: () => void;
+  userDepartment: string;
 }
 
 export function DocumentsTable({
@@ -24,13 +23,16 @@ export function DocumentsTable({
   sortField,
   sortDirection,
   startIndex,
-  deleteConfirmId,
   onSort,
   onDelete,
-  onConfirmDelete,
-  onCancelDelete,
+  userDepartment,
 }: DocumentsTableProps) {
   const { accentColorValue } = useAccentColor();
+  const router = useRouter();
+  const params = useParams();
+  const categoryId = params.categoryId as string;
+
+  const isReceiving = userDepartment.toLowerCase() === 'receiving';
 
   const SortIcon = ({ field }: { field: string }) => {
     if (sortField !== field) return null;
@@ -60,7 +62,7 @@ export function DocumentsTable({
     const value = doc[column.key];
 
     if (column.key === 'status') {
-      const statusColor = getStatusColor(value as string);
+      const statusColor = getStatusColor(value as any);
       return (
         <span
           className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}`}
@@ -71,7 +73,7 @@ export function DocumentsTable({
     }
 
     if (column.key === 'priority') {
-      const priorityColor = getPriorityColor(value as string);
+      const priorityColor = getPriorityColor(value as any);
       return (
         <span
           className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${priorityColor}`}
@@ -105,11 +107,13 @@ export function DocumentsTable({
                   </button>
                 </th>
               ))}
-              <th className="px-4 sm:px-6 py-4 text-left">
-                <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wide">
-                  Actions
-                </span>
-              </th>
+              {isReceiving && (
+                <th className="px-4 sm:px-6 py-4 text-left">
+                  <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wide">
+                    Actions
+                  </span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -117,7 +121,8 @@ export function DocumentsTable({
               documents.map((document, index) => (
                 <tr
                   key={document.id}
-                  className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors"
+                  onClick={() => router.push(`/dashboard/${categoryId}/${document.id}`)}
+                  className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors cursor-pointer"
                 >
                   {columns.map((column) => (
                     <td key={column.key} className="px-4 sm:px-6 py-4">
@@ -126,26 +131,13 @@ export function DocumentsTable({
                       </span>
                     </td>
                   ))}
-                  <td className="px-4 sm:px-6 py-4">
-                    {deleteConfirmId === document.id ? (
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => onConfirmDelete(document.id)}
-                          className="px-2 py-1 text-xs font-medium rounded text-white transition-colors"
-                          style={{ backgroundColor: accentColorValue }}
-                        >
-                          Confirm
-                        </button>
-                        <button
-                          onClick={onCancelDelete}
-                          className="px-2 py-1 text-xs font-medium rounded border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
+                  {isReceiving && (
+                    <td className="px-4 sm:px-6 py-4">
                       <button
-                        onClick={() => onDelete(document.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDelete(document.id);
+                        }}
                         className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                         title="Delete"
                       >
@@ -163,13 +155,13 @@ export function DocumentsTable({
                           />
                         </svg>
                       </button>
-                    )}
-                  </td>
+                    </td>
+                  )}
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={columns.length + 1} className="px-4 sm:px-6 py-12 text-center">
+                <td colSpan={columns.length + (isReceiving ? 1 : 0)} className="px-4 sm:px-6 py-12 text-center">
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     No documents found matching your search.
                   </p>

@@ -77,7 +77,7 @@ export function TimeLocation() {
         }
       },
       (error) => {
-        console.error("Geolocation error:", error);
+        // Silently fallback to default location if geolocation fails/is denied
         setLocation("Tarlac, Philippines");
       },
       {

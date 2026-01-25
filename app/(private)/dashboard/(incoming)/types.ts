@@ -5,7 +5,7 @@ export interface Document {
   requester?: string;
   dateSubmitted?: string;
   dateSubmittedRaw?: Date;
-  status?: "pending" | "in-progress" | "completed" | "rejected" | "served" | "on process" | "for releasing";
+  status?: "pending" | "in-progress" | "completed" | "rejected" | "served" | "on process" | "for releasing" | "approved" | "disapproved";
   priority?: "low" | "medium" | "high";
   // Dynamic fields for different categories
   no?: number;
@@ -17,8 +17,12 @@ export interface Document {
   particulars?: string;
   requitioner?: string;
   contactNumber?: string;
+  action_taken?: string;
+  amount_approved?: number;
   approvedAmount?: number;
   dateServedProcess?: string;
+  category?: string;
+  department?: string;
   [key: string]: any; // Allow any additional dynamic fields
 }
 

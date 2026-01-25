@@ -58,13 +58,9 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
                     barangay: record.organization_barangay,
                     requitioner: record.name,
                     contactNumber: record.contact,
+                    action_taken: record.action_taken,
+                    category: record.category,
                     approvedAmount: record.amount_approved,
-                    dateServedProcess: record.processed_at ? new Date(record.processed_at).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                    }) : '',
-                    priority: 'medium', // Default priority if not in DB
                     ...record
                 }));
 
@@ -180,10 +176,39 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
         setTableSearchQuery("");
     };
 
+    const [isDeleting, setIsDeleting] = useState(false);
+    const handleDeleteDocument = async (id: string) => {
+        setIsDeleting(true);
+        try {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'}/receiving-records/${id}`, {
+                method: 'DELETE',
+                credentials: 'include',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error || errorData.message || "Failed to delete document");
+            }
+
+            setDocuments(prev => prev.filter(doc => doc.id !== id));
+            return true;
+        } catch (error) {
+            console.error("Error deleting document:", error);
+            throw error;
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
     return {
         documents,
         setDocuments,
         isLoading,
+        isDeleting,
+        handleDeleteDocument,
         tableSearchQuery,
         setTableSearchQuery,
         filters,

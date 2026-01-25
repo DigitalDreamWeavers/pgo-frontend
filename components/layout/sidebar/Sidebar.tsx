@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useAccentColor } from "@/contexts/AccentColorContext";
@@ -17,18 +17,68 @@ export function Sidebar({ navItems = defaultNavItems }: SidebarProps) {
   const pathname = usePathname();
   const { accentColorValue } = useAccentColor();
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
-
-  const grouped = groupItemsByCategory(navItems);
+  const [userDepartment, setUserDepartment] = useState<string>("");
 
   useEffect(() => {
-    navItems.forEach((item, index) => {
+    const userStr = localStorage.getItem('user');
+    const user = userStr ? JSON.parse(userStr) : null;
+    if (user?.department) {
+      setUserDepartment(user.department);
+    }
+  }, []);
+
+  const filteredNavItems = useMemo(() => {
+    const deptLower = userDepartment?.toLowerCase() || "";
+
+    // If receiving or No department assigned (e.g. admin might not have one but should see all)
+    // Actually, following the requirement: "receiving can access all but other can only access by department"
+    if (!deptLower || deptLower === 'receiving') return navItems;
+
+    return navItems.map(item => {
+      // 1. Handle "Incoming" submenu
+      if (item.name === "Incoming" && item.submenu) {
+        return {
+          ...item,
+          submenu: item.submenu.filter(sub => {
+            const subNameLower = sub.name.toLowerCase();
+            return subNameLower === deptLower ||
+              (deptLower === "barangay affairs" && subNameLower === "barangay affairs") ||
+              (deptLower === "social service" && subNameLower === "social services") ||
+              (deptLower === "social service" && subNameLower === "social service");
+          })
+        };
+      }
+
+      // 2. Handle top-level department items (like "Social Services")
+      if (item.category === "Department") {
+        const itemNameLower = item.name.toLowerCase();
+        const isMatch = itemNameLower === deptLower ||
+          (deptLower === "social service" && itemNameLower === "social services") ||
+          (deptLower === "social service" && itemNameLower === "social service");
+
+        // If it's a department item but doesn't match the user's department, hide it
+        // Special case: "Incoming" is also "Department" category, but we handled its submenu above.
+        // If "Incoming" itself should be hidden if no submenus match... but usually it has submenus.
+        if (item.name !== "Incoming" && !isMatch) {
+          return null;
+        }
+      }
+
+      return item;
+    }).filter(Boolean) as typeof navItems;
+  }, [navItems, userDepartment]);
+
+  const grouped = groupItemsByCategory(filteredNavItems);
+
+  useEffect(() => {
+    filteredNavItems.forEach((item, index) => {
       if (item.submenu && item.submenu.length > 0) {
         const itemKey = item.href || `nav-item-${index}`;
         const hasActiveSubmenu = item.submenu.some((sub) => pathname === sub.href);
         if (hasActiveSubmenu) setExpandedItems((prev) => new Set(prev).add(itemKey));
       }
     });
-  }, [pathname, navItems]);
+  }, [pathname, filteredNavItems]);
 
   return (
     <>

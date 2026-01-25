@@ -2,11 +2,11 @@
 
 import { Sidebar, Header } from "@/components/layout";
 import { Breadcrumbs, TimeLocation } from "@/components/common";
-import { AIAssistant } from "@/components/ui";
-import { SearchProvider } from "../dashboard/contexts/SearchContext";
-import { SidebarProvider } from "../dashboard/contexts/SidebarContext";
-import { AccentColorProvider } from "../dashboard/contexts/AccentColorContext";
-import { BreadcrumbProvider } from "../dashboard/contexts/BreadcrumbContext";
+import { SearchProvider } from "@/contexts/SearchContext";
+import { SidebarProvider } from "@/contexts/SidebarContext";
+import { AccentColorProvider } from "@/contexts/AccentColorContext";
+import { BreadcrumbProvider } from "@/contexts/BreadcrumbContext";
+
 
 function MailContent({ children }: { children: React.ReactNode }) {
   return (
@@ -32,8 +32,6 @@ function MailContent({ children }: { children: React.ReactNode }) {
           </div>
         </main>
       </div>
-      {/* AI Assistant */}
-      <AIAssistant />
     </div>
   );
 }
