@@ -95,16 +95,21 @@ export function DocumentsTable({
         ? doc.remarksHistory[doc.remarksHistory.length - 1]
         : null;
 
+      const displayRemark = latestRemark ? latestRemark.remark : (value || '-');
+
       return (
-        <div className="flex flex-col gap-1">
-          <span className="line-clamp-1">{value || '-'}</span>
+        <div className="flex flex-col gap-1 py-1 min-w-[150px]">
+          <span className="text-zinc-900 dark:text-zinc-100 font-medium line-clamp-2 leading-relaxed">
+            {displayRemark}
+          </span>
           {latestRemark && (
-            <div className="flex items-center gap-2 text-[10px] font-medium text-zinc-400">
-              <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                {latestRemark.user?.department || 'N/A'}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200/50 dark:border-zinc-700/50 uppercase tracking-tight">
+                {latestRemark.user?.department || 'System'}
               </span>
-              <span>•</span>
-              <span>{new Date(latestRemark.created_at).toLocaleDateString()}</span>
+              <span className="text-[10px] text-zinc-400 font-medium tracking-tight">
+                {new Date(latestRemark.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+              </span>
             </div>
           )}
         </div>

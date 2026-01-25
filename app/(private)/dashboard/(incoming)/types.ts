@@ -23,6 +23,8 @@ export interface Document {
   dateServedProcess?: string;
   category?: string;
   department?: string;
+  district?: string;
+  type?: string;
   remarksHistory?: Remark[];
   [key: string]: any; // Allow any additional dynamic fields
 }

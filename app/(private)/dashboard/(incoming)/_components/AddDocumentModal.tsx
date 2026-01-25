@@ -71,6 +71,7 @@ export function AddDocumentModal({
     amount_approved: "",
     status: "pending",
     type: "",
+    district: "",
     requisitioner: "",
     remarks: "",
     new_remark: "",
@@ -94,6 +95,7 @@ export function AddDocumentModal({
           amount_approved: editData.amount_approved !== undefined ? String(editData.amount_approved) : "",
           status: editData.status || "pending",
           type: editData.type || "",
+          district: editData.district || "",
           requisitioner: editData.requisitioner || editData.name || "",
           remarks: editData.remarks || "",
           new_remark: "",
@@ -113,6 +115,7 @@ export function AddDocumentModal({
           amount_approved: "",
           status: "pending",
           type: "",
+          district: "",
           requisitioner: "",
           remarks: "",
           new_remark: "",
@@ -450,7 +453,6 @@ export function AddDocumentModal({
                     ))}
                   </select>
                 </div>
-
                 {/* Approved Amount */}
                 <div>
                   <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
@@ -464,6 +466,42 @@ export function AddDocumentModal({
                     placeholder="0.00"
                     className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
                   />
+                </div>
+
+                {/* District Dropdown */}
+                <div>
+                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    District
+                  </label>
+                  <select
+                    name="district"
+                    value={formData.district}
+                    onChange={handleChange}
+                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-medium"
+                  >
+                    <option value="">Select District</option>
+                    <option value="District 1">District 1</option>
+                    <option value="District 2">District 2</option>
+                    <option value="District 3">District 3</option>
+                  </select>
+                </div>
+
+                {/* Request Type Dropdown */}
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    Request Type
+                  </label>
+                  <select
+                    name="type"
+                    value={formData.type}
+                    onChange={handleChange}
+                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-medium"
+                  >
+                    <option value="">Select Request Type</option>
+                    <option value="School">School</option>
+                    <option value="Construction Materials">Construction Materials</option>
+                    <option value="Infra">Infra</option>
+                  </select>
                 </div>
               </div>
 
@@ -583,7 +621,7 @@ export function AddDocumentModal({
             </form>
           )}
         </div>
-      </div>
+      </div >
     </>
   );
 }

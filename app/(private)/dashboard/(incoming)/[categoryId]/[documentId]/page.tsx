@@ -16,7 +16,8 @@ import {
     Building2,
     Send,
     UserCheck,
-    ClipboardList
+    ClipboardList,
+    Compass
 } from "lucide-react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
@@ -227,6 +228,7 @@ export default function DocumentDetailedPage() {
                         <DetailItem icon={User} label="Name / Requisitioner" value={document.name || document.requisitioner} />
                         <DetailItem icon={Phone} label="Contact" value={document.contact} />
                         <DetailItem icon={Building2} label="Barangay" value={document.organization_barangay} />
+                        <DetailItem icon={Compass} label="District" value={document.district} color="#fbbf24" />
                         <DetailItem icon={MapPin} label="Municipal / Address" value={document.municipality_address} />
                     </div>
                 </div>
@@ -265,10 +267,20 @@ export default function DocumentDetailedPage() {
                             <div className="flex items-center justify-between py-2">
                                 <div className="flex items-center gap-3 text-zinc-500 dark:text-zinc-400">
                                     <FileText size={18} />
-                                    <span className="text-sm font-medium">Document Type</span>
+                                    <span className="text-sm font-medium">Request Type</span>
                                 </div>
                                 <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                                     {document.type || "N/A"}
+                                </span>
+                            </div>
+
+                            <div className="flex items-center justify-between py-2">
+                                <div className="flex items-center gap-3 text-zinc-500 dark:text-zinc-400">
+                                    <Compass size={18} />
+                                    <span className="text-sm font-medium">District</span>
+                                </div>
+                                <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                    {document.district || "N/A"}
                                 </span>
                             </div>
 
