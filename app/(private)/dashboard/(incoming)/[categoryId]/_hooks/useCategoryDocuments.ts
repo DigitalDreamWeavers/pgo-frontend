@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { Document, DocumentFilters } from "../../types";
 import { CategoryCard } from "../../data";
 
@@ -8,6 +9,7 @@ interface UseCategoryDocumentsProps {
 }
 
 export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDocumentsProps) {
+    const router = useRouter();
     const [tableSearchQuery, setTableSearchQuery] = useState("");
     const [sortField, setSortField] = useState<string | null>(null);
     const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
@@ -38,6 +40,13 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
 
                 if (!response.ok) {
                     const errorData = await response.json().catch(() => ({}));
+
+                    if (response.status === 401) {
+                        localStorage.removeItem('user');
+                        router.push('/signin');
+                        return;
+                    }
+
                     throw new Error(errorData.error || errorData.message || `Failed to fetch documents (Status: ${response.status})`);
                 }
 

@@ -290,49 +290,53 @@ export function AddDocumentModal({
               className="flex-1 overflow-y-auto p-6 space-y-6"
             >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Date */}
-                <div>
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Date *
-                  </label>
-                  <input
-                    type="date"
-                    name="date"
-                    required
-                    value={formData.date}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-medium"
-                  />
-                </div>
+                {isReceiving && (
+                  <>
+                    {/* Date */}
+                    <div>
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                        Date *
+                      </label>
+                      <input
+                        type="date"
+                        name="date"
+                        required
+                        value={formData.date}
+                        onChange={handleChange}
+                        className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-medium"
+                      />
+                    </div>
 
-                {/* Control No */}
+                    {/* Control No */}
+                    <div>
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                        Control No *
+                      </label>
+                      <input
+                        type="text"
+                        name="control_no"
+                        required
+                        value={formData.control_no}
+                        onChange={handleChange}
+                        placeholder="e.g., REC-2024-001"
+                        className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-medium"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {/* Barangay */}
                 <div>
                   <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Control No *
+                    Barangay
                   </label>
                   <input
                     type="text"
-                    name="control_no"
-                    required
-                    value={formData.control_no}
+                    name="organization_barangay"
+                    value={formData.organization_barangay}
                     onChange={handleChange}
-                    placeholder="e.g., REC-2024-001"
-                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-medium"
-                  />
-                </div>
-
-                {/* Particulars */}
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Particulars
-                  </label>
-                  <textarea
-                    name="particulars"
-                    value={formData.particulars}
-                    onChange={handleChange}
-                    placeholder="Detailed description of the document/request"
-                    rows={2}
-                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all resize-none"
+                    placeholder="e.g., Barangay 01"
+                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
                   />
                 </div>
 
@@ -396,77 +400,85 @@ export function AddDocumentModal({
                   />
                 </div>
 
-                {/* Action Taken */}
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Action Taken
-                  </label>
-                  <input
-                    type="text"
-                    name="action_taken"
-                    value={formData.action_taken}
-                    onChange={handleChange}
-                    placeholder="Steps taken / current status of action"
-                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                  />
-                </div>
+                {/* Action Taken (Only for Receiving) */}
+                {isReceiving && (
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                      Action Taken
+                    </label>
+                    <input
+                      type="text"
+                      name="action_taken"
+                      value={formData.action_taken}
+                      onChange={handleChange}
+                      placeholder="Steps taken / current status of action"
+                      className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
+                    />
+                  </div>
+                )}
 
-                {/* Assign To */}
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Assign To *
-                  </label>
-                  <select
-                    name="category"
-                    required
-                    value={formData.category}
-                    onChange={handleChange}
-                    disabled={!isReceiving}
-                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-semibold disabled:opacity-75 disabled:cursor-not-allowed"
-                    style={{ color: !isReceiving ? undefined : accentColorValue }}
-                  >
-                    {incomingCategories.map((cat) => (
-                      <option key={cat.id} value={cat.name}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {isReceiving && (
+                  <>
+                    {/* Assign To */}
+                    <div className="md:col-span-2">
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                        Assign To *
+                      </label>
+                      <select
+                        name="category"
+                        required
+                        value={formData.category}
+                        onChange={handleChange}
+                        disabled={!isReceiving}
+                        className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-semibold disabled:opacity-75 disabled:cursor-not-allowed"
+                        style={{ color: !isReceiving ? undefined : accentColorValue }}
+                      >
+                        {incomingCategories.map((cat) => (
+                          <option key={cat.id} value={cat.name}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                {/* Status */}
-                <div>
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Status *
-                  </label>
-                  <select
-                    name="status"
-                    required
-                    value={formData.status}
-                    onChange={handleChange}
-                    disabled={!isReceiving}
-                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all capitalize disabled:opacity-75 disabled:cursor-not-allowed"
-                  >
-                    {STATUSES.map((status) => (
-                      <option key={status} value={status}>
-                        {status}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                {/* Approved Amount */}
-                <div>
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Approved Amount
-                  </label>
-                  <input
-                    type="number"
-                    name="amount_approved"
-                    value={formData.amount_approved}
-                    onChange={handleChange}
-                    placeholder="0.00"
-                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                  />
-                </div>
+                    {/* Status */}
+                    <div>
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                        Status *
+                      </label>
+                      <select
+                        name="status"
+                        required
+                        value={formData.status}
+                        onChange={handleChange}
+                        disabled={!isReceiving}
+                        className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all capitalize disabled:opacity-75 disabled:cursor-not-allowed"
+                      >
+                        {STATUSES.map((status) => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </>
+                )}
+                {/* Approved Amount (Only for Receiving) */}
+                {isReceiving && (
+                  <div>
+                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                      Approved Amount
+                    </label>
+                    <input
+                      type="number"
+                      name="amount_approved"
+                      value={formData.amount_approved}
+                      onChange={handleChange}
+                      placeholder="0.00"
+                      className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-medium"
+                    />
+                  </div>
+                )}
 
                 {/* District Dropdown */}
                 <div>
@@ -503,10 +515,25 @@ export function AddDocumentModal({
                     <option value="Infra">Infra</option>
                   </select>
                 </div>
+
+                {/* Particulars (Moved to Bottom) */}
+                <div className="md:col-span-2 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    Particulars
+                  </label>
+                  <textarea
+                    name="particulars"
+                    value={formData.particulars}
+                    onChange={handleChange}
+                    placeholder="Detailed description of the document/request"
+                    rows={3}
+                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all resize-none italic"
+                  />
+                </div>
               </div>
 
               {/* Multi-Remark History */}
-              {editData && (
+              {isReceiving && editData && (
                 <div className="space-y-4 pt-4 border-t border-zinc-200 dark:border-zinc-800">
                   <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -554,39 +581,41 @@ export function AddDocumentModal({
               )}
 
               {/* Advanced Fields (Hidden or Optional) */}
-              <details className="mt-4">
-                <summary className="text-xs text-zinc-500 cursor-pointer hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors py-2">
-                  Show advanced fields (Type, Legacy Remarks)
-                </summary>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                  <div>
-                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      Type
-                    </label>
-                    <input
-                      type="text"
-                      name="type"
-                      value={formData.type}
-                      onChange={handleChange}
-                      placeholder="e.g., Letter, Request"
-                      className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                    />
+              {isReceiving && (
+                <details className="mt-4">
+                  <summary className="text-xs text-zinc-500 cursor-pointer hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors py-2">
+                    Show advanced fields (Type, Legacy Remarks)
+                  </summary>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                    <div>
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                        Type
+                      </label>
+                      <input
+                        type="text"
+                        name="type"
+                        value={formData.type}
+                        onChange={handleChange}
+                        placeholder="e.g., Letter, Request"
+                        className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                        Legacy Remarks
+                      </label>
+                      <input
+                        type="text"
+                        name="remarks"
+                        value={formData.remarks}
+                        onChange={handleChange}
+                        placeholder="Any additional notes"
+                        className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      Legacy Remarks
-                    </label>
-                    <input
-                      type="text"
-                      name="remarks"
-                      value={formData.remarks}
-                      onChange={handleChange}
-                      placeholder="Any additional notes"
-                      className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                    />
-                  </div>
-                </div>
-              </details>
+                </details>
+              )}
               {/* Footer */}
               <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800 flex items-center gap-3 bg-white dark:bg-zinc-900 sticky bottom-0">
                 <button

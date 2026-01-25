@@ -69,6 +69,13 @@ export default function DocumentDetailedPage() {
 
                 if (!response.ok) {
                     const errorData = await response.json().catch(() => ({}));
+
+                    if (response.status === 401) {
+                        localStorage.removeItem('user');
+                        router.push('/signin');
+                        return;
+                    }
+
                     throw new Error(errorData.error || errorData.message || "Failed to fetch document details");
                 }
 
@@ -228,7 +235,6 @@ export default function DocumentDetailedPage() {
                         <DetailItem icon={User} label="Name / Requisitioner" value={document.name || document.requisitioner} />
                         <DetailItem icon={Phone} label="Contact" value={document.contact} />
                         <DetailItem icon={Building2} label="Barangay" value={document.organization_barangay} />
-                        <DetailItem icon={Compass} label="District" value={document.district} color="#fbbf24" />
                         <DetailItem icon={MapPin} label="Municipal / Address" value={document.municipality_address} />
                     </div>
                 </div>
