@@ -15,7 +15,7 @@ export default function DashboardPage() {
           className="text-3xl sm:text-4xl font-semibold text-zinc-900 dark:text-zinc-100 mb-1"
           style={{ fontFamily: "var(--font-cinzel), serif" }}
         >
-          Dashboard
+          Dashboardssssssssss
         </h1>
         <p className="text-zinc-600 dark:text-zinc-400">
           Overview of system performance and activity
