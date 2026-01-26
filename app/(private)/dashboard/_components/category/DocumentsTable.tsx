@@ -5,7 +5,7 @@ import { getStatusColor, getPriorityColor } from "../../utils/documentUtils";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { ColumnDef } from "../../(incoming)/data"; // Adjust path if needed or move data to shared
 import { useRouter, useParams, usePathname } from "next/navigation";
-import { MoreHorizontal, Edit2, Trash2, RefreshCcw, ChevronRight } from "lucide-react";
+import { MoreHorizontal, Edit2, Trash2, RefreshCcw, ChevronRight, Printer } from "lucide-react";
 import { useState, useRef } from "react";
 
 interface DocumentsTableProps {
@@ -157,6 +157,44 @@ export function DocumentsTable({
             action();
             setIsOpen(false);
         };
+
+        const handlePrint = (e: React.MouseEvent) => {
+            e.stopPropagation();
+            // Placeholder for print functionality
+            // In a real app, this might open a print preview, generate a PDF, or trigger window.print()
+            // For now, we'll just show a toast or rely on existing print infrastructure if any.
+            import("sonner").then(({ toast }) => {
+                toast.info(`Preparing print for Document: ${doc.code || doc.id}`);
+                // window.print(); // Example
+            });
+        };
+
+        // If it's the Outgoing tab, show only the print button
+        if (isOutgoing) {
+            return (
+                <div className="flex justify-end pr-2">
+                    <button
+                        onClick={handlePrint}
+                        className="p-2.5 rounded-xl text-zinc-500 hover:text-white transition-all hover:bg-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-900 border border-zinc-200 dark:border-zinc-800 group/print"
+                        title="Print Document"
+                        style={{
+                            backgroundColor: 'transparent',
+                            borderColor: 'transparent'
+                        }}
+                        onMouseEnter={(e) => {
+                            e.currentTarget.style.backgroundColor = accentColorValue;
+                            e.currentTarget.style.borderColor = accentColorValue;
+                        }}
+                        onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = 'transparent';
+                            e.currentTarget.style.borderColor = 'transparent';
+                        }}
+                    >
+                        <Printer size={18} className="group-hover/print:scale-110 transition-transform" />
+                    </button>
+                </div>
+            );
+        }
 
         // If it's the Outgoing tab, we only show actions if we decide to allow it.
         // Given the previous requirement of "Read-Only", we might hide the whole Action column or just disable buttons.
