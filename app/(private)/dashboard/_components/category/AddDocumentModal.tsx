@@ -147,8 +147,6 @@ export function AddDocumentModal({
                 ? `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/my-department/records/${editData.id}`
                 : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/receiving-records`;
 
-            const method = editData ? "PUT" : "POST";
-
             const formDataToSend = new FormData();
             Object.entries(formData).forEach(([key, value]) => {
                 if (key === 'images') {
@@ -162,8 +160,13 @@ export function AddDocumentModal({
                 }
             });
 
+            // Laravel PUT request with multipart/form-data fix
+            if (editData) {
+                formDataToSend.append('_method', 'PUT');
+            }
+
             const response = await fetch(url, {
-                method,
+                method: "POST", // Use POST even for updates to allow FormData/Files
                 headers: {
                     "Accept": "application/json",
                 },
@@ -326,7 +329,7 @@ export function AddDocumentModal({
                                     <input type="text" name="contact" value={formData.contact} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all" />
                                 </div>
                                 {isReceiving && (
-                                    <div className="md:col-span-2">
+                                    <div>
                                         <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Action Taken</label>
                                         <input type="text" name="action_taken" value={formData.action_taken} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all" />
                                     </div>

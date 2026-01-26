@@ -162,6 +162,17 @@ export default function DocumentDetailedPage() {
 
     const statusColor = getStatusColor(document.status);
 
+    const getApprovalDuration = () => {
+        if (!document.approved_at || !document.created_at) return null;
+        const created = new Date(document.created_at);
+        const approved = new Date(document.approved_at);
+        const diffTime = Math.abs(approved.getTime() - created.getTime());
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        return diffDays === 1 ? "1 Day" : `${diffDays} Days`;
+    };
+
+    const approvalDuration = getApprovalDuration();
+
     return (
         <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
             {/* Header */}
@@ -185,18 +196,6 @@ export default function DocumentDetailedPage() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <button
-                        onClick={() => {
-                            import("sonner").then(({ toast }) => {
-                                toast.info(`Preparing print for Document: ${document.control_no}`);
-                                // window.print();
-                            });
-                        }}
-                        className="px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 shadow-sm hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-all flex items-center gap-2 group/print"
-                    >
-                        <Printer size={18} className="group-hover/print:scale-110 transition-transform" />
-                        <span>Print</span>
-                    </button>
                     <div className={`px-4 py-2 rounded-xl text-sm font-bold uppercase tracking-wide border shadow-sm ${statusColor}`}>
                         {document.status}
                     </div>
@@ -334,25 +333,6 @@ export default function DocumentDetailedPage() {
                                 </span>
                             </div>
 
-                            <div className="flex items-center justify-between py-2">
-                                <div className="flex items-center gap-3 text-zinc-500 dark:text-zinc-400">
-                                    <Compass size={18} />
-                                    <span className="text-sm font-medium">District</span>
-                                </div>
-                                <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                                    {document.district || "N/A"}
-                                </span>
-                            </div>
-
-                            <div className="flex items-center justify-between py-2 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                                <div className="flex items-center gap-3 text-zinc-500 dark:text-zinc-400">
-                                    <UserCheck size={18} />
-                                    <span className="text-sm font-medium">Encoded By</span>
-                                </div>
-                                <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                                    {document.user?.name || "System"}
-                                </span>
-                            </div>
 
                             <div className="flex items-center justify-between py-2">
                                 <div className="flex items-center gap-3 text-zinc-500 dark:text-zinc-400">
@@ -368,6 +348,23 @@ export default function DocumentDetailedPage() {
                                     })}
                                 </span>
                             </div>
+
+                            {approvalDuration && (
+                                <div className="flex items-center justify-between py-2 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                                    <div className="flex items-center gap-3 text-zinc-500 dark:text-zinc-400">
+                                        <CheckCircle2 size={18} className="text-emerald-500" />
+                                        <span className="text-sm font-medium">Approval Duration</span>
+                                    </div>
+                                    <div className="flex flex-col items-end">
+                                        <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100/50 dark:bg-emerald-900/30 px-2 py-1 rounded-lg">
+                                            {approvalDuration}
+                                        </span>
+                                        <span className="text-[10px] text-zinc-400 mt-1 font-medium">
+                                            Approved: {new Date(document.approved_at).toLocaleDateString()}
+                                        </span>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
 

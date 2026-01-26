@@ -172,11 +172,14 @@ export function DocumentsTable({
         // If it's the Outgoing tab, show only the print button
         if (isOutgoing) {
             return (
-                <div className="flex justify-end pr-2">
+                <div className="flex justify-end pr-2 print:hidden">
                     <button
-                        onClick={handlePrint}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            router.push(`/dashboard/outgoing/${categoryId}/${doc.id}`);
+                        }}
                         className="p-2.5 rounded-xl text-zinc-500 hover:text-white transition-all hover:bg-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-900 border border-zinc-200 dark:border-zinc-800 group/print"
-                        title="Print Document"
+                        title="View Details"
                         style={{
                             backgroundColor: 'transparent',
                             borderColor: 'transparent'
@@ -190,7 +193,7 @@ export function DocumentsTable({
                             e.currentTarget.style.borderColor = 'transparent';
                         }}
                     >
-                        <Printer size={18} className="group-hover/print:scale-110 transition-transform" />
+                        <ChevronRight size={18} className="group-hover/print:scale-110 transition-transform" />
                     </button>
                 </div>
             );
