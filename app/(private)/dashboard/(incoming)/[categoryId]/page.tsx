@@ -4,18 +4,18 @@ import { useState, useEffect } from "react";
 import { useParams, notFound, useRouter } from "next/navigation";
 
 import { incomingCategories } from "../data";
-import { DocumentsTable } from "../_components/DocumentsTable";
-import { AddDocumentModal } from "../_components/AddDocumentModal";
-import { DeleteConfirmationModal } from "../_components/DeleteConfirmationModal";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 import { toast } from "sonner";
 
-// Modular Imports
-import { useCategoryDocuments } from "./_hooks/useCategoryDocuments";
-import { CategoryHeader } from "./_components/CategoryHeader";
-import { CategoryFilters } from "./_components/CategoryFilters";
-import { CategoryPagination } from "./_components/CategoryPagination";
+// Shared Components
+import { useCategoryDocuments } from "../../_hooks/useCategoryDocuments";
+import { CategoryHeader } from "../../_components/category/CategoryHeader";
+import { CategoryFilters } from "../../_components/category/CategoryFilters";
+import { CategoryPagination } from "../../_components/category/CategoryPagination";
+import { DocumentsTable } from "../../_components/category/DocumentsTable";
+import { AddDocumentModal } from "../../_components/category/AddDocumentModal";
+import { DeleteConfirmationModal } from "../../_components/category/DeleteConfirmationModal";
 
 export default function CategoryPage() {
   const params = useParams();

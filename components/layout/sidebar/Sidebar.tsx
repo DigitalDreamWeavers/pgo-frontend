@@ -35,16 +35,17 @@ export function Sidebar({ navItems = defaultNavItems }: SidebarProps) {
     if (!deptLower || deptLower === 'receiving') return navItems;
 
     return navItems.map(item => {
-      // 1. Handle "Incoming" submenu
-      if (item.name === "Incoming" && item.submenu) {
+      // 1. Handle "Incoming" and "Outgoing" submenus
+      if ((item.name === "Incoming" || item.name === "Outgoing") && item.submenu) {
         return {
           ...item,
           submenu: item.submenu.filter(sub => {
             const subNameLower = sub.name.toLowerCase();
             return subNameLower === deptLower ||
-              (deptLower === "barangay affairs" && subNameLower === "barangay affairs") ||
-              (deptLower === "social service" && subNameLower === "social services") ||
-              (deptLower === "social service" && subNameLower === "social service");
+              (deptLower === "barangay affairs" && (subNameLower === "barangay affairs" || subNameLower === "barangay-affairs")) ||
+              (deptLower === "social service" && (subNameLower === "social services" || subNameLower === "social service" || subNameLower === "social-service")) ||
+              (deptLower === "financial assistance" && (subNameLower === "financial assistance" || subNameLower === "financial-assistance")) ||
+              (deptLower === "receiving" && (subNameLower === "receiving"));
           })
         };
       }

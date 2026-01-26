@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearch } from "@/contexts/SearchContext";
 import { useAccentColor } from "@/contexts/AccentColorContext";
@@ -9,43 +9,64 @@ import { outgoingCategories, CategoryCard } from "./data";
 export default function OutgoingPage() {
   const [localCategories, setLocalCategories] =
     useState<CategoryCard[]>(outgoingCategories);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [newCategory, setNewCategory] = useState({
-    name: "",
-    description: "",
-    count: 0,
-  });
   const { searchQuery, setSearchQuery } = useSearch();
   const { accentColorValue } = useAccentColor();
+  const [userDepartment, setUserDepartment] = useState<string>("");
+  const [selectedDepartment, setSelectedDepartment] = useState<string>("All");
+
   const isAuthenticated = true;
   const isLoading = false;
 
-  // Filter categories based on search query
-  const filteredCategories = localCategories.filter(
-    (category) =>
+  useEffect(() => {
+    const userStr = localStorage.getItem('user');
+    const user = userStr ? JSON.parse(userStr) : null;
+    if (user?.department) {
+      setUserDepartment(user.department);
+      if (user.department.toLowerCase() !== 'receiving') {
+        setSelectedDepartment(user.department);
+      }
+    }
+  }, []);
+
+  const isReceiving = userDepartment.toLowerCase() === 'receiving';
+
+  const DEPARTMENTS = [
+    "All",
+    "Receiving",
+    "Barangay Affairs",
+    "Financial Assistance",
+    "Social Services",
+    "Use of Facilities",
+    "Appointment/Meeting",
+    "Other Request",
+    "Use of Vehicle and Ambulance"
+  ];
+
+  // Filter categories based on search query and department
+  const filteredCategories = localCategories.filter((category) => {
+    const matchesSearch =
       category.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      category.description.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+      category.description.toLowerCase().includes(searchQuery.toLowerCase());
 
-  const handleAddCategory = () => {
-    if (newCategory.name.trim() === "") return;
+    let matchesDepartment = true;
+    if (isReceiving) {
+      if (selectedDepartment !== "All") {
+        matchesDepartment = category.name.toLowerCase() === selectedDepartment.toLowerCase() ||
+          (selectedDepartment === "Social Services" && category.name === "Social Services") ||
+          (selectedDepartment === "Appointment/Meeting" && category.name === "Appointment/Meeting");
+      }
+    } else {
+      // For other departments, only show their own
+      const deptLower = userDepartment.toLowerCase();
+      matchesDepartment = category.name.toLowerCase() === deptLower ||
+        (deptLower === "social service" && category.name === "Social Services") ||
+        (deptLower === "appointment meeting" && category.name === "Appointment/Meeting") ||
+        (deptLower === "use of vehicle ambulance" && category.name === "Use of Vehicle and Ambulance");
+    }
 
-    // Use default document icon URL
-    const defaultIconUrl =
-      "https://www.thiings.co/_next/image?url=https%3A%2F%2Flftz25oez4aqbxpq.public.blob.vercel-storage.com%2Fimage-Kxv9xKKFv7t6qa6ee6DvtUeB4OkhrG.png&w=1000&q=75";
+    return matchesSearch && matchesDepartment;
+  });
 
-    const newCategoryCard: CategoryCard = {
-      id: `new-${Date.now()}`,
-      name: newCategory.name,
-      description: newCategory.description,
-      count: newCategory.count,
-      icon: defaultIconUrl,
-    };
-
-    setLocalCategories([...localCategories, newCategoryCard]);
-    setNewCategory({ name: "", description: "", count: 0 });
-    setShowAddModal(false);
-  };
 
   if (isLoading) {
     return null;
@@ -94,29 +115,28 @@ export default function OutgoingPage() {
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 placeholder:text-zinc-500 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
           />
         </div>
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl border whitespace-nowrap transition-all font-medium hover:shadow-lg text-white"
-          style={{
-            backgroundColor: accentColorValue,
-            borderColor: accentColorValue,
-          }}
-        >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 4v16m8-8H4"
-            />
-          </svg>
-          <span>Add Category</span>
-        </button>
+
+        {/* Department Dropdown (Only for Receiving) */}
+        {isReceiving && (
+          <div className="relative min-w-[200px]">
+            <select
+              value={selectedDepartment}
+              onChange={(e) => setSelectedDepartment(e.target.value)}
+              className="w-full pl-4 pr-10 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all appearance-none font-medium"
+            >
+              {DEPARTMENTS.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+              <svg className="w-5 h-5 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Category Cards Gallery */}
@@ -152,124 +172,6 @@ export default function OutgoingPage() {
         ))}
       </div>
 
-      {/* Add Category Modal */}
-      {showAddModal && (
-        <>
-          <div
-            className="fixed inset-0 bg-black/50 z-40"
-            onClick={() => setShowAddModal(false)}
-          />
-          <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
-            <div
-              className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 w-full max-w-md shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between mb-6">
-                <h2
-                  className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100"
-                  style={{ fontFamily: "var(--font-cinzel), serif" }}
-                >
-                  Add New Category
-                </h2>
-                <button
-                  onClick={() => setShowAddModal(false)}
-                  className="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                >
-                  <svg
-                    className="w-5 h-5 text-zinc-600 dark:text-zinc-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  </svg>
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
-                    Category Name *
-                  </label>
-                  <input
-                    type="text"
-                    value={newCategory.name}
-                    onChange={(e) =>
-                      setNewCategory({ ...newCategory, name: e.target.value })
-                    }
-                    placeholder="e.g., Official Letters"
-                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
-                    Description
-                  </label>
-                  <textarea
-                    value={newCategory.description}
-                    onChange={(e) =>
-                      setNewCategory({
-                        ...newCategory,
-                        description: e.target.value,
-                      })
-                    }
-                    placeholder="Brief description of the category"
-                    rows={3}
-                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all resize-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
-                    Initial Count
-                  </label>
-                  <input
-                    type="number"
-                    value={newCategory.count}
-                    onChange={(e) =>
-                      setNewCategory({
-                        ...newCategory,
-                        count: parseInt(e.target.value) || 0,
-                      })
-                    }
-                    min="0"
-                    placeholder="0"
-                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 mt-6">
-                <button
-                  onClick={() => setShowAddModal(false)}
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleAddCategory}
-                  disabled={newCategory.name.trim() === ""}
-                  className="flex-1 px-4 py-2.5 rounded-xl text-white font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg"
-                  style={{
-                    backgroundColor:
-                      newCategory.name.trim() === ""
-                        ? "#9ca3af"
-                        : accentColorValue,
-                  }}
-                >
-                  Add Category
-                </button>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
     </>
   );
 }
