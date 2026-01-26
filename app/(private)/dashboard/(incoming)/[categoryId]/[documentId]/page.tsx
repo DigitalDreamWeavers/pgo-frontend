@@ -17,7 +17,8 @@ import {
     Send,
     UserCheck,
     ClipboardList,
-    Compass
+    Compass,
+    Printer
 } from "lucide-react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
@@ -180,6 +181,18 @@ export default function DocumentDetailedPage() {
                 </div>
 
                 <div className="flex items-center gap-3">
+                    <button
+                        onClick={() => {
+                            import("sonner").then(({ toast }) => {
+                                toast.info(`Preparing print for Document: ${document.control_no}`);
+                                // window.print();
+                            });
+                        }}
+                        className="px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 shadow-sm hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-all flex items-center gap-2 group/print"
+                    >
+                        <Printer size={18} className="group-hover/print:scale-110 transition-transform" />
+                        <span>Print</span>
+                    </button>
                     <div className={`px-4 py-2 rounded-xl text-sm font-bold uppercase tracking-wide border shadow-sm ${statusColor}`}>
                         {document.status}
                     </div>
