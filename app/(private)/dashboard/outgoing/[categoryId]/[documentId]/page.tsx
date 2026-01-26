@@ -18,7 +18,10 @@ import {
     UserCheck,
     ClipboardList,
     Compass,
-    Printer
+    Printer,
+    Image,
+    X,
+    Maximize2
 } from "lucide-react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
@@ -36,6 +39,7 @@ export default function DocumentDetailedPage() {
     const [document, setDocument] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [currentUser, setCurrentUser] = useState<any>(null);
+    const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
@@ -249,7 +253,44 @@ export default function DocumentDetailedPage() {
                         <DetailItem icon={Phone} label="Contact" value={document.contact} />
                         <DetailItem icon={Building2} label="Barangay" value={document.organization_barangay} />
                         <DetailItem icon={MapPin} label="Municipal / Address" value={document.municipality_address} />
+                        <DetailItem icon={Compass} label="Province" value={document.province || "Tarlac"} />
+                        <DetailItem icon={MapPin} label="District" value={document.district} />
                     </div>
+
+                    {/* Image Gallery */}
+                    {document.images && document.images.length > 0 && (
+                        <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm">
+                            <div className="px-8 py-6 border-b border-zinc-100 dark:border-zinc-800 flex items-center gap-3">
+                                <div
+                                    className="p-2 rounded-lg"
+                                    style={{ backgroundColor: `${accentColorValue}15`, color: accentColorValue }}
+                                >
+                                    <Image size={20} />
+                                </div>
+                                <h3 className="font-bold text-lg text-zinc-900 dark:text-zinc-50">Document Images</h3>
+                            </div>
+                            <div className="p-8">
+                                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                    {document.images.map((img: any) => (
+                                        <div
+                                            key={img.id}
+                                            className="group relative aspect-square rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
+                                            onClick={() => setSelectedImage(`${process.env.NEXT_PUBLIC_STORAGE_URL || 'http://localhost:8000/storage'}/${img.file_path}`)}
+                                        >
+                                            <img
+                                                src={`${process.env.NEXT_PUBLIC_STORAGE_URL || 'http://localhost:8000/storage'}/${img.file_path}`}
+                                                alt="Document"
+                                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                            />
+                                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                                <Maximize2 className="text-white" size={24} />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* Sidebar Info */}
@@ -394,6 +435,24 @@ export default function DocumentDetailedPage() {
                     </div>
                 </div>
             </div>
+            {/* Image Modal / Lightbox */}
+            {selectedImage && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 animate-in fade-in duration-300">
+                    <button
+                        onClick={() => setSelectedImage(null)}
+                        className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                    >
+                        <X size={24} />
+                    </button>
+                    <div className="relative max-w-5xl w-full max-h-[90vh] flex items-center justify-center">
+                        <img
+                            src={selectedImage}
+                            alt="Document Preview"
+                            className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl"
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
