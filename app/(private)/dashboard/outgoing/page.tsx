@@ -92,7 +92,7 @@ export default function OutgoingPage() {
       </div>
 
       {/* Search Bar and Add Button */}
-      <div className="mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+      <div className="mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center print:hidden">
         <div className="relative flex-1 min-w-0">
           <svg
             className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 dark:text-zinc-400"
@@ -137,6 +137,27 @@ export default function OutgoingPage() {
             </div>
           </div>
         )}
+
+        {/* Print Button */}
+        <button
+          onClick={() => window.print()}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:shadow-lg transition-all font-medium whitespace-nowrap print:hidden"
+        >
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+            />
+          </svg>
+          <span>Print</span>
+        </button>
       </div>
 
       {/* Category Cards Gallery */}
@@ -169,8 +190,9 @@ export default function OutgoingPage() {
               {category.name}
             </h3>
           </Link>
-        ))}
-      </div>
+        ))
+        }
+      </div >
 
     </>
   );

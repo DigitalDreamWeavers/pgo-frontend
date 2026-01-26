@@ -29,7 +29,7 @@ export function DocumentsSearchAndFilters({
   const { accentColorValue } = useAccentColor();
 
   return (
-    <div className="mb-6 space-y-4">
+    <div className="mb-6 space-y-4 print:hidden">
       <div className="flex flex-col sm:flex-row gap-3">
         {/* Search Input */}
         <div className="relative flex-1">

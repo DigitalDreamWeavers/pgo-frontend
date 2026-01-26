@@ -26,7 +26,7 @@ export function DocumentsPagination({
   const { accentColorValue } = useAccentColor();
 
   return (
-    <div className="px-4 sm:px-6 py-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+    <div className="px-4 sm:px-6 py-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 print:hidden">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -104,8 +104,8 @@ export function DocumentsPagination({
                     key={pageNum}
                     onClick={() => onPageChange(pageNum)}
                     className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${currentPage === pageNum
-                        ? "text-white"
-                        : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      ? "text-white"
+                      : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                       }`}
                     style={
                       currentPage === pageNum

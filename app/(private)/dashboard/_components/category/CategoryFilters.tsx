@@ -33,7 +33,7 @@ export function CategoryFilters({
     const showAddButton = isReceivingUser && isReceivingCategory;
 
     return (
-        <div className="mb-6 space-y-4">
+        <div className="mb-6 space-y-4 print:hidden">
             <div className="flex flex-col sm:flex-row gap-3">
                 {/* Search Input */}
                 <div className="relative flex-1">
@@ -63,7 +63,7 @@ export function CategoryFilters({
                 {showAddButton && (
                     <button
                         onClick={onAddClick}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl border font-medium whitespace-nowrap transition-all hover:shadow-lg text-white"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl border font-medium whitespace-nowrap transition-all hover:shadow-lg text-white print:hidden"
                         style={{
                             backgroundColor: accentColorValue,
                             borderColor: accentColorValue,
@@ -85,6 +85,27 @@ export function CategoryFilters({
                         <span>Add Document</span>
                     </button>
                 )}
+
+                {/* Print Button */}
+                <button
+                    onClick={() => window.print()}
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:shadow-lg transition-all font-medium whitespace-nowrap print:hidden"
+                >
+                    <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+                        />
+                    </svg>
+                    <span>Print</span>
+                </button>
 
                 {/* Filter Toggle Button */}
                 <button
@@ -214,7 +235,8 @@ export function CategoryFilters({
                         </div>
                     </div>
                 </div>
-            )}
-        </div>
+            )
+            }
+        </div >
     );
 }
