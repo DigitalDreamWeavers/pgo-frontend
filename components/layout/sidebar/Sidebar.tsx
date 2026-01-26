@@ -86,7 +86,7 @@ export function Sidebar({ navItems = defaultNavItems }: SidebarProps) {
       {isOpen && <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={() => setIsOpen(false)} />}
 
       <aside
-        className={`fixed md:sticky top-0 left-0 z-50 h-dvh bg-[#f8f8f8]/95 dark:bg-zinc-900/95 backdrop-blur-sm border-r border-zinc-200 dark:border-zinc-800 transition-all duration-300 ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"} ${isMinimized ? "md:w-20" : "md:w-64"} w-64 flex flex-col`}
+        className={`fixed md:sticky top-0 left-0 z-50 h-dvh bg-[#f8f8f8]/95 dark:bg-zinc-900/95 backdrop-blur-sm border-r border-zinc-200 dark:border-zinc-800 transition-all duration-300 ease-in-out print:hidden ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"} ${isMinimized ? "md:w-20" : "md:w-64"} w-64 flex flex-col`}
       >
         <SidebarHeader isMinimized={isMinimized} onCloseMobile={() => setIsOpen(false)} />
         <SidebarNav

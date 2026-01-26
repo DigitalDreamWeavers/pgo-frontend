@@ -7,7 +7,7 @@ interface CategoryHeaderProps {
 
 export const CategoryHeader: React.FC<CategoryHeaderProps> = ({ category }) => {
     return (
-        <div className="mb-4">
+        <div className="mb-4 print:hidden">
             <h1
                 className="text-3xl sm:text-4xl font-semibold text-zinc-900 dark:text-zinc-100 mb-1"
                 style={{ fontFamily: "var(--font-cinzel), serif" }}

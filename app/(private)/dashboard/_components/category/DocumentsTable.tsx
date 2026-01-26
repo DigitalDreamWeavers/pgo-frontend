@@ -73,7 +73,7 @@ export function DocumentsTable({
             const statusColor = getStatusColor(value as any);
             return (
                 <span
-                    className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}`}
+                    className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor} print:bg-opacity-100 print:text-zinc-900 print:border print:border-zinc-300 print:px-2 print:py-0.5 print:text-[9px] print:uppercase`}
                 >
                     {value}
                 </span>
@@ -84,7 +84,7 @@ export function DocumentsTable({
             const priorityColor = getPriorityColor(value as any);
             return (
                 <span
-                    className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${priorityColor}`}
+                    className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${priorityColor} print:bg-opacity-100 print:text-zinc-900 print:border print:border-zinc-300 print:px-2 print:py-0.5 print:text-[9px] print:uppercase`}
                 >
                     {value}
                 </span>
@@ -99,17 +99,17 @@ export function DocumentsTable({
             const displayRemark = latestRemark ? latestRemark.remark : (value || '-');
 
             return (
-                <div className="flex flex-col gap-1 py-1 min-w-[150px]">
-                    <span className="text-zinc-900 dark:text-zinc-100 font-medium line-clamp-2 leading-relaxed">
+                <div className="flex flex-col gap-1 py-1 min-w-[150px] print:min-w-0 print:gap-0.5">
+                    <span className="text-zinc-900 dark:text-zinc-100 font-medium line-clamp-2 leading-relaxed print:line-clamp-none print:text-[10px] print:leading-tight">
                         {displayRemark}
                     </span>
                     {latestRemark && (
-                        <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200/50 dark:border-zinc-700/50 uppercase tracking-tight">
+                        <div className="flex items-center gap-2 print:gap-1.5">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200/50 dark:border-zinc-700/50 uppercase tracking-tight print:bg-transparent print:border-none print:px-0 print:text-[8px] print:text-zinc-600">
                                 {latestRemark.user?.department || 'System'}
                             </span>
-                            <span className="text-[10px] text-zinc-400 font-medium tracking-tight">
-                                {new Date(latestRemark.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                            <span className="text-[10px] text-zinc-400 font-medium tracking-tight print:text-[8px] print:text-zinc-400">
+                                {new Date(latestRemark.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                             </span>
                         </div>
                     )}
@@ -317,13 +317,64 @@ export function DocumentsTable({
     };
 
     return (
-        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden print:border-none print:shadow-none print:rounded-none print:bg-transparent">
-            <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
+        <div
+            className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden 
+                print:border-none print:shadow-none print:rounded-none print:bg-white print:overflow-visible print:w-full print:static print:text-black"
+            style={{ WebkitPrintColorAdjust: 'exact' } as any}
+        >
+            <style dangerouslySetInnerHTML={{
+                __html: `
+                @media print {
+                    @page { margin: 0; size: auto; }
+                    body { 
+                        background: white !important; 
+                        color: black !important; 
+                        padding: 15mm !important;
+                    }
+                    .print-table { border: 1.5pt solid #000 !important; border-collapse: collapse !important; width: 100% !important; }
+                    .print-table th, .print-table td { border: 0.5pt solid #ccc !important; padding: 8pt !important; }
+                    .print-table thead tr { background-color: #f4f4f5 !important; -webkit-print-color-adjust: exact; }
+                }
+            `}} />
+
+            {/* Print-only Header */}
+            <div className="hidden print:block mb-8 border-b-2 border-zinc-800 pb-4">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-2xl font-black uppercase tracking-tighter text-zinc-900">
+                            Provincial Government of Tarlac
+                        </h1>
+                        <p className="text-sm font-bold text-zinc-600 uppercase tracking-widest">
+                            Office of the Governor - Document Tracking System
+                        </p>
+                    </div>
+                    <div className="text-right">
+                        <p className="text-xs font-bold text-zinc-500 uppercase">Printed Date</p>
+                        <p className="text-sm font-black text-zinc-900">{new Date().toLocaleDateString()}</p>
+                    </div>
+                </div>
+                <div className="mt-4 flex items-center gap-4">
+                    <div className="px-3 py-1 bg-zinc-900 text-white text-[10px] font-black uppercase tracking-widest rounded">
+                        {isOutgoing ? 'Outgoing' : 'Incoming'} Records
+                    </div>
+                    <div className="text-xs font-bold text-zinc-500 uppercase tracking-widest">
+                        Category: <span className="text-zinc-900">{categoryId}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div className="overflow-x-auto print:overflow-visible">
+                <table className="w-full border-collapse print-table">
                     <thead>
-                        <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 print:bg-transparent print:border-b-2 print:border-zinc-400">
+                        <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 print:bg-zinc-100 print:border-b-2 print:border-zinc-800">
                             {columns.map((column) => (
-                                <th key={column.key} className="px-4 sm:px-6 py-4 text-left">
+                                <th
+                                    key={column.key}
+                                    className={`px-4 sm:px-6 py-4 text-left ${column.key === 'no' ? 'w-16' :
+                                        column.key === 'status' ? 'w-32' :
+                                            column.key === 'dateReceived' ? 'w-32' : ''
+                                        }`}
+                                >
                                     {/* Web view: Interactive button */}
                                     <div className="print:hidden">
                                         <button
@@ -335,34 +386,34 @@ export function DocumentsTable({
                                         </button>
                                     </div>
                                     {/* Print view: Static text */}
-                                    <div className="hidden print:block text-[11px] font-bold text-black uppercase tracking-wider">
+                                    <div className="hidden print:block text-[10px] font-black text-zinc-800 uppercase tracking-widest">
                                         {column.label}
                                     </div>
                                 </th>
                             ))}
-                            <th className="px-4 sm:px-6 py-4 text-right print:!hidden">
+                            <th className="px-4 sm:px-6 py-4 text-right print:hidden">
                                 <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wide">
                                     Actions
                                 </span>
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 print:divide-zinc-200">
+                    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 print:divide-zinc-400">
                         {documents.length > 0 ? (
                             documents.map((document, index) => (
                                 <tr
                                     key={document.id}
                                     onClick={() => router.push(`${isOutgoing ? '/dashboard/outgoing' : '/dashboard'}/${categoryId}/${document.id}`)}
-                                    className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors cursor-pointer group/row print:border-b print:border-zinc-100"
+                                    className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors cursor-pointer group/row print:break-inside-avoid print:border-b print:border-zinc-200"
                                 >
                                     {columns.map((column) => (
-                                        <td key={column.key} className="px-4 sm:px-6 py-4 whitespace-nowrap">
-                                            <span className="text-sm text-zinc-700 dark:text-zinc-300 print:text-black">
+                                        <td key={column.key} className="px-4 sm:px-6 py-4">
+                                            <div className="text-sm text-zinc-700 dark:text-zinc-300 print:text-zinc-900 print:text-[11px] print:font-medium">
                                                 {renderCellValue(document, column, index)}
-                                            </span>
+                                            </div>
                                         </td>
                                     ))}
-                                    <td className="px-4 sm:px-6 py-4 text-right print:!hidden">
+                                    <td className="px-4 sm:px-6 py-4 text-right print:hidden">
                                         <RowActions doc={document} />
                                     </td>
                                 </tr>
@@ -376,6 +427,13 @@ export function DocumentsTable({
                         )}
                     </tbody>
                 </table>
+            </div>
+
+            {/* Print Footer Hint */}
+            <div className="hidden print:block mt-8 text-center">
+                <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-[0.2em]">
+                    This is a computer-generated report from PGO Document Tracking System
+                </p>
             </div>
         </div>
     );
