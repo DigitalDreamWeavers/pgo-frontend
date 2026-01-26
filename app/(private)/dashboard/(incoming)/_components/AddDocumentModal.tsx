@@ -75,6 +75,8 @@ export function AddDocumentModal({
     requisitioner: "",
     remarks: "",
     new_remark: "",
+    province: "Tarlac",
+    images: [] as File[],
   });
 
   // Reset form when modal opens or initialCategory changes
@@ -99,6 +101,8 @@ export function AddDocumentModal({
           requisitioner: editData.requisitioner || editData.name || "",
           remarks: editData.remarks || "",
           new_remark: "",
+          province: editData.province || "Tarlac",
+          images: [],
         });
       } else {
         setFormData({
@@ -119,6 +123,8 @@ export function AddDocumentModal({
           requisitioner: "",
           remarks: "",
           new_remark: "",
+          province: "Tarlac",
+          images: [],
         });
       }
     }
@@ -143,17 +149,26 @@ export function AddDocumentModal({
 
       const method = editData ? "PUT" : "POST";
 
+      const formDataToSend = new FormData();
+      Object.entries(formData).forEach(([key, value]) => {
+        if (key === "images") {
+          (value as File[]).forEach((file) => {
+            formDataToSend.append("images[]", file);
+          });
+        } else if (key === "amount_approved") {
+          formDataToSend.append(key, value ? String(parseFloat(value as string)) : "");
+        } else {
+          formDataToSend.append(key, String(value));
+        }
+      });
+
       const response = await fetch(url, {
         method,
         headers: {
-          "Content-Type": "application/json",
           "Accept": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify({
-          ...formData,
-          amount_approved: formData.amount_approved ? parseFloat(formData.amount_approved) : null,
-        }),
+        body: formDataToSend,
       });
 
       const data = await response.json();
@@ -199,7 +214,18 @@ export function AddDocumentModal({
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >
   ) => {
-    const { name, value } = e.target;
+    const { name, value, type } = e.target as HTMLInputElement;
+
+    if (type === "file") {
+      const files = (e.target as HTMLInputElement).files;
+      if (files) {
+        setFormData((prev) => ({
+          ...prev,
+          images: Array.from(files),
+        }));
+      }
+      return;
+    }
 
     setFormData((prev) => {
       const newData = { ...prev, [name]: value };
@@ -370,6 +396,20 @@ export function AddDocumentModal({
                   />
                 </div>
 
+                {/* Province */}
+                <div>
+                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    Province
+                  </label>
+                  <input
+                    type="text"
+                    name="province"
+                    value={formData.province}
+                    readOnly
+                    className="w-full px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-500 dark:text-zinc-400 cursor-not-allowed font-medium"
+                  />
+                </div>
+
                 {/* Name */}
                 <div>
                   <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
@@ -529,6 +569,46 @@ export function AddDocumentModal({
                     rows={3}
                     className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all resize-none italic"
                   />
+                </div>
+
+                {/* Multi-Image Upload */}
+                <div className="md:col-span-2 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    Upload Documents (Images)
+                  </label>
+                  <div className="flex flex-col gap-3">
+                    <input
+                      type="file"
+                      name="images"
+                      multiple
+                      accept="image/*"
+                      onChange={handleChange}
+                      className="block w-full text-sm text-zinc-500 dark:text-zinc-400
+                        file:mr-4 file:py-2 file:px-4
+                        file:rounded-xl file:border-0
+                        file:text-sm file:font-semibold
+                        file:bg-zinc-100 file:text-zinc-700
+                        dark:file:bg-zinc-800 dark:file:text-zinc-300
+                        hover:file:bg-zinc-200 dark:hover:file:bg-zinc-700
+                        cursor-pointer transition-all"
+                    />
+                    {formData.images.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {formData.images.map((file, idx) => (
+                          <div key={idx} className="px-3 py-1 bg-zinc-100 dark:bg-zinc-800 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 flex items-center gap-2">
+                            <span className="truncate max-w-[150px]">{file.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => setFormData(p => ({ ...p, images: p.images.filter((_, i) => i !== idx) }))}
+                              className="text-red-500 hover:text-red-600"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
