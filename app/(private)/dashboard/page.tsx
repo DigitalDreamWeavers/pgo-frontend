@@ -35,6 +35,8 @@ export default function DashboardPage() {
     const fetchQuickStats = async () => {
       try {
         const token = localStorage.getItem("token");
+        console.log("Fetching quick stats with token:", token ? "Token exists" : "No token");
+
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/quick-stats`,
           {
@@ -45,9 +47,15 @@ export default function DashboardPage() {
           }
         );
 
+        console.log("Quick stats response status:", response.status);
+
         if (response.ok) {
           const data = await response.json();
+          console.log("Quick stats data:", data);
           setStats(data);
+        } else {
+          const errorText = await response.text();
+          console.error("Quick stats error response:", errorText);
         }
       } catch (error) {
         console.error("Error fetching quick stats:", error);
