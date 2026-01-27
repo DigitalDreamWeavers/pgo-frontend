@@ -49,6 +49,7 @@ export default function DashboardPage() {
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/quick-stats`,
           {
+            credentials: "include", // Send HttpOnly cookies automatically
             headers: {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",

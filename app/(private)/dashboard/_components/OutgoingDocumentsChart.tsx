@@ -30,6 +30,7 @@ export function OutgoingDocumentsChart() {
                 const response = await fetch(
                     `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/outgoing-analytics`,
                     {
+                        credentials: "include",
                         headers: {
                             Authorization: `Bearer ${token}`,
                             "Content-Type": "application/json",
