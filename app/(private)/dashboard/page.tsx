@@ -109,28 +109,12 @@ export default function DashboardPage() {
 
       {/* Analytics Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-zinc-800 rounded-2xl shadow-lg p-6 border border-zinc-200 dark:border-zinc-700">
-          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-4">
-            Incoming Documents Analytics
-          </h2>
-          <IncomingDocumentsChart />
-        </div>
-
-        <div className="bg-white dark:bg-zinc-800 rounded-2xl shadow-lg p-6 border border-zinc-200 dark:border-zinc-700">
-          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-4">
-            Outgoing Documents Distribution
-          </h2>
-          <OutgoingDocumentsChart />
-        </div>
+        <IncomingDocumentsChart />
+        <OutgoingDocumentsChart />
       </div>
 
       {/* ORM Analytics Section */}
-      <div className="bg-white dark:bg-zinc-800 rounded-2xl shadow-lg p-6 border border-zinc-200 dark:border-zinc-700">
-        <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-4">
-          ORM Analytics (Last 7 Days)
-        </h2>
-        <ORMAnalyticsChart />
-      </div>
+      <ORMAnalyticsChart />
     </div>
   );
 }
