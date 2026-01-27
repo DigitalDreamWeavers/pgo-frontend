@@ -10,6 +10,7 @@ import { WelcomeUser } from "./WelcomeUser";
 import { EmailsMenu } from "./EmailsMenu";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { UserMenu } from "./UserMenu";
+import { SmsCreditMenu } from "./SmsCreditMenu";
 
 export function Header({ onSearchChange: _onSearchChange, searchQuery: _searchQuery }: HeaderProps) {
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -70,6 +71,8 @@ export function Header({ onSearchChange: _onSearchChange, searchQuery: _searchQu
           </div>
 
           <div className="flex items-center gap-3">
+            <SmsCreditMenu accentColor={accentColorValue} />
+
             <EmailsMenu
               isOpen={showEmails}
               onToggle={() => setShowEmails(!showEmails)}

@@ -6,6 +6,7 @@ import { IncomingDocumentsChart } from "./_components/IncomingDocumentsChart";
 import { OutgoingDocumentsChart } from "./_components/OutgoingDocumentsChart";
 import { ORMAnalyticsChart } from "./_components/ORMAnalyticsChart";
 import { TrendingUp } from "lucide-react";
+import { CalendarWithTasks } from "./_components/CalendarWithTasks";
 
 interface QuickStats {
   totalIncoming: number;
@@ -115,6 +116,9 @@ export default function DashboardPage() {
 
       {/* ORM Analytics Section */}
       <ORMAnalyticsChart />
+
+      {/* Calendar Section */}
+      <CalendarWithTasks />
     </div>
   );
 }
