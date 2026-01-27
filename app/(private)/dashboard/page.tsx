@@ -1,216 +1,127 @@
 "use client";
 
-import { KPICard } from "./_components/KPICard";
-import { LoginTrail } from "./_components/LoginTrail";
-import { PersonalKPICard } from "./_components/PersonalKPICard";
+import { IncomingDocumentsChart } from "./_components/IncomingDocumentsChart";
+import { OutgoingDocumentsChart } from "./_components/OutgoingDocumentsChart";
+import { ORMAnalyticsChart } from "./_components/ORMAnalyticsChart";
+import { StatCard } from "./_components/StatCard";
 
 export default function DashboardPage() {
-  // Middleware already protects /dashboard; render directly.
-
   return (
     <>
       {/* Page Header */}
-      <div className="mb-4">
+      <div className="mb-6">
         <h1
           className="text-3xl sm:text-4xl font-semibold text-zinc-900 dark:text-zinc-100 mb-1"
           style={{ fontFamily: "var(--font-cinzel), serif" }}
         >
-          Dashboards
+          Dashboard
         </h1>
         <p className="text-zinc-600 dark:text-zinc-400">
-          Overview of system performance and activity
+          Monitor your document management system performance
         </p>
       </div>
 
-      {/* Dashboard and Personal KPI - 2 Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        {/* Left Column - Dashboard KPI Cards */}
-        <div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <KPICard
-              title="Documents Processed"
-              value={1247}
-              icon={
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
-              }
-              trend={{ value: 15, isPositive: true }}
-              subtitle="Today"
-            />
-            <KPICard
-              title="Active Documents"
-              value={8456}
-              icon={
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
-              }
-              trend={{ value: 8, isPositive: true }}
-              subtitle="In system"
-            />
-            <KPICard
-              title="Pending Reviews"
-              value={342}
-              icon={
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
-                  />
-                </svg>
-              }
-              trend={{ value: -5, isPositive: true }}
-              subtitle="Awaiting approval"
-            />
-            <KPICard
-              title="Archived This Month"
-              value={2156}
-              icon={
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
-                  />
-                </svg>
-              }
-              trend={{ value: 12, isPositive: true }}
-              subtitle="Total archived"
-            />
-          </div>
-        </div>
+      {/* Quick Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <StatCard
+          title="Total Incoming"
+          value={1247}
+          icon={
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
+              />
+            </svg>
+          }
+          trend={{ value: 12, isPositive: true }}
+          color="#3b82f6"
+        />
+        <StatCard
+          title="Total Outgoing"
+          value={856}
+          icon={
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
+              />
+            </svg>
+          }
+          trend={{ value: 8, isPositive: true }}
+          color="#8b5cf6"
+        />
+        <StatCard
+          title="ORM Submissions"
+          value={423}
+          icon={
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"
+              />
+            </svg>
+          }
+          trend={{ value: 15, isPositive: true }}
+          color="#10b981"
+        />
+        <StatCard
+          title="Pending Action"
+          value={34}
+          icon={
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          }
+          trend={{ value: -5, isPositive: true }}
+          color="#f59e0b"
+        />
+      </div>
 
-        {/* Right Column - Personal Key Performance Indicator and Login Trail */}
-        <div className="space-y-6">
-          <div>
-            <PersonalKPICard
-              metrics={[
-                {
-                  title: "Productivity Score",
-                  value: 87,
-                  icon: (
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
-                      />
-                    </svg>
-                  ),
-                  subtitle: "Task completion rate",
-                  color: "green",
-                },
-                {
-                  title: "Quality Score",
-                  value: 92,
-                  icon: (
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                  ),
-                  subtitle: "Work accuracy rate",
-                  color: "blue",
-                },
-                {
-                  title: "Timeliness Score",
-                  value: 81,
-                  icon: (
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                  ),
-                  subtitle: "On-time completion",
-                  color: "orange",
-                },
-                {
-                  title: "Compliance Score",
-                  value: 95,
-                  icon: (
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                      />
-                    </svg>
-                  ),
-                  subtitle: "Policy adherence",
-                  color: "green",
-                },
-              ]}
-            />
-          </div>
-          <div>
-            <LoginTrail />
-          </div>
+      {/* Reports & Charts Section */}
+      <div className="space-y-6">
+        {/* Incoming Documents Chart */}
+        <IncomingDocumentsChart />
+
+        {/* Outgoing & ORM Charts - Side by Side */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <OutgoingDocumentsChart />
+          <ORMAnalyticsChart />
         </div>
       </div>
+
+      {/* TODO: Calendar with Task Manager will be added here */}
     </>
   );
 }
