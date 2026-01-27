@@ -1,12 +1,64 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { IncomingDocumentsChart } from "./_components/IncomingDocumentsChart";
 import { OutgoingDocumentsChart } from "./_components/OutgoingDocumentsChart";
 import { ORMAnalyticsChart } from "./_components/ORMAnalyticsChart";
 import { StatCard } from "./_components/StatCard";
 import { CalendarWithTasks } from "./_components/CalendarWithTasks";
 
+interface QuickStats {
+  totalIncoming: number;
+  incomingTrend: number;
+  totalOutgoing: number;
+  outgoingTrend: number;
+  ormSubmissions: number;
+  ormTrend: number;
+  pendingAction: number;
+  pendingTrend: number;
+}
+
 export default function DashboardPage() {
+  const [stats, setStats] = useState<QuickStats>({
+    totalIncoming: 0,
+    incomingTrend: 0,
+    totalOutgoing: 0,
+    outgoingTrend: 0,
+    ormSubmissions: 0,
+    ormTrend: 0,
+    pendingAction: 0,
+    pendingTrend: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchQuickStats = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/quick-stats`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          setStats(data);
+        }
+      } catch (error) {
+        console.error("Error fetching quick stats:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchQuickStats();
+  }, []);
+
   return (
     <>
       {/* Page Header */}
@@ -26,7 +78,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard
           title="Total Incoming"
-          value={1247}
+          value={loading ? "..." : stats.totalIncoming}
           icon={
             <svg
               className="w-6 h-6"
@@ -42,12 +94,12 @@ export default function DashboardPage() {
               />
             </svg>
           }
-          trend={{ value: 12, isPositive: true }}
+          trend={{ value: stats.incomingTrend, isPositive: stats.incomingTrend >= 0 }}
           color="#3b82f6"
         />
         <StatCard
           title="Total Outgoing"
-          value={856}
+          value={loading ? "..." : stats.totalOutgoing}
           icon={
             <svg
               className="w-6 h-6"
@@ -63,12 +115,12 @@ export default function DashboardPage() {
               />
             </svg>
           }
-          trend={{ value: 8, isPositive: true }}
+          trend={{ value: stats.outgoingTrend, isPositive: stats.outgoingTrend >= 0 }}
           color="#8b5cf6"
         />
         <StatCard
           title="ORM Submissions"
-          value={423}
+          value={loading ? "..." : stats.ormSubmissions}
           icon={
             <svg
               className="w-6 h-6"
@@ -84,12 +136,12 @@ export default function DashboardPage() {
               />
             </svg>
           }
-          trend={{ value: 15, isPositive: true }}
+          trend={{ value: stats.ormTrend, isPositive: stats.ormTrend >= 0 }}
           color="#10b981"
         />
         <StatCard
           title="Pending Action"
-          value={34}
+          value={loading ? "..." : stats.pendingAction}
           icon={
             <svg
               className="w-6 h-6"
@@ -105,7 +157,7 @@ export default function DashboardPage() {
               />
             </svg>
           }
-          trend={{ value: -5, isPositive: true }}
+          trend={{ value: stats.pendingTrend, isPositive: stats.pendingTrend <= 0 }}
           color="#f59e0b"
         />
       </div>
