@@ -4,6 +4,7 @@ import { IncomingDocumentsChart } from "./_components/IncomingDocumentsChart";
 import { OutgoingDocumentsChart } from "./_components/OutgoingDocumentsChart";
 import { ORMAnalyticsChart } from "./_components/ORMAnalyticsChart";
 import { StatCard } from "./_components/StatCard";
+import { CalendarWithTasks } from "./_components/CalendarWithTasks";
 
 export default function DashboardPage() {
   return (
@@ -119,9 +120,10 @@ export default function DashboardPage() {
           <OutgoingDocumentsChart />
           <ORMAnalyticsChart />
         </div>
-      </div>
 
-      {/* TODO: Calendar with Task Manager will be added here */}
+        {/* Calendar with Task Manager */}
+        <CalendarWithTasks />
+      </div>
     </>
   );
 }
