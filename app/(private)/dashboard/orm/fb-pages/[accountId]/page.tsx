@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useParams, notFound } from "next/navigation";
-import { mockAccounts } from "../data";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 
@@ -27,68 +26,7 @@ interface Conversation {
   messages: Message[];
 }
 
-// Mock conversations data
-const generateMockConversations = (accountId: string): Conversation[] => {
-  const participants = [
-    { id: "user-1", name: "Juan Dela Cruz", pic: "JD" },
-    { id: "user-2", name: "Maria Santos", pic: "MS" },
-    { id: "user-3", name: "Carlos Mendoza", pic: "CM" },
-    { id: "user-4", name: "Ana Garcia", pic: "AG" },
-    { id: "user-5", name: "Pedro Martinez", pic: "PM" },
-  ];
-
-  return participants.map((participant, index) => {
-    const messages: Message[] = [
-      {
-        id: `msg-${index}-1`,
-        text: `Hello! I need help with ${
-          index === 0
-            ? "my application"
-            : index === 1
-            ? "document verification"
-            : "a service request"
-        }.`,
-        senderId: participant.id,
-        senderName: participant.name,
-        timestamp: new Date(Date.now() - 3600000 * (index + 1)),
-        isRead: index < 2,
-      },
-      {
-        id: `msg-${index}-2`,
-        text: "How can I assist you today?",
-        senderId: accountId,
-        senderName: "Page",
-        timestamp: new Date(Date.now() - 3600000 * index),
-        isRead: true,
-      },
-      {
-        id: `msg-${index}-3`,
-        text:
-          index === 0
-            ? "I submitted my application last week. Can you check its status?"
-            : index === 1
-            ? "I need to verify some documents. What should I bring?"
-            : "I want to request for a public service. Where do I start?",
-        senderId: participant.id,
-        senderName: participant.name,
-        timestamp: new Date(Date.now() - 1800000 * index),
-        isRead: index < 1,
-      },
-    ];
-
-    return {
-      id: `conv-${accountId}-${participant.id}`,
-      participantId: participant.id,
-      participantName: participant.name,
-      participantPic: participant.pic,
-      lastMessage: messages[messages.length - 1].text,
-      lastMessageTime: messages[messages.length - 1].timestamp,
-      unreadCount: index < 2 ? index + 1 : 0,
-      isOnline: index % 2 === 0,
-      messages,
-    };
-  });
-};
+// Removed mock conversations data - now using real Facebook data only
 
 export default function AccountMessengerPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -97,26 +35,100 @@ export default function AccountMessengerPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [messageInput, setMessageInput] = useState("");
   const [showConversationList, setShowConversationList] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [account, setAccount] = useState<any>(null);
+  const [accountLoading, setAccountLoading] = useState(true);
+  const [accountError, setAccountError] = useState<string | null>(null);
   const params = useParams();
   const accountId = params.accountId as string;
   const { accentColorValue } = useAccentColor();
   const { setCustomBreadcrumbs } = useBreadcrumb();
 
-  // Find account by ID
-  const account = mockAccounts.find((acc) => acc.id === accountId);
+  // Fetch account data
+  useEffect(() => {
+    const fetchAccount = async () => {
+      try {
+        setAccountLoading(true);
+        setAccountError(null);
+        const accessToken1 = process.env.NEXT_PUBLIC_FB_ACCESS_TOKEN || 'mock_token';
+        const accessToken2 = process.env.NEXT_PUBLIC_FB_ACCESS_TOKEN_RAGE_GLORY || 'mock_token';
+        const accessToken3 = process.env.NEXT_PUBLIC_FB_ACCESS_TOKEN_SEP_DEV || 'mock_token';
+        
+        // Fetch from all three access tokens
+        const responses = await Promise.all([
+          fetch(`/api/fb-pages?access_token=${accessToken1}`),
+          fetch(`/api/fb-pages?access_token=${accessToken2}`),
+          fetch(`/api/fb-pages?access_token=${accessToken3}`)
+        ]);
 
-  // Generate conversations - must be called before conditional returns
-  const generatedConversations = useMemo(() => {
-    if (!account) return [];
-    return generateMockConversations(account.id);
-  }, [account]);
+        let allAccounts: any[] = [];
+        for (const response of responses) {
+          if (response.ok) {
+            const accounts = await response.json();
+            allAccounts = [...allAccounts, ...accounts];
+          }
+        }
+
+        if (allAccounts.length > 0) {
+          const foundAccount = allAccounts.find((acc: any) => acc.id === accountId);
+          if (foundAccount) {
+            console.log('Found account:', foundAccount);
+            console.log('Account access token:', foundAccount.accessToken);
+            setAccount(foundAccount);
+          } else {
+            setAccountError('Account not found');
+          }
+        } else {
+          setAccountError('Failed to fetch account data');
+        }
+      } catch (err) {
+        console.error('Error fetching account:', err);
+        setAccountError('Failed to connect to Facebook API');
+      } finally {
+        setAccountLoading(false);
+      }
+    };
+
+    if (accountId) {
+      fetchAccount();
+    }
+  }, [accountId]);
 
   // Load conversations when account is found
   useEffect(() => {
-    if (account) {
-      setConversations(generatedConversations);
+    if (account && !accountLoading) {
+      // Fetch conversations from API
+      const fetchConversations = async () => {
+        try {
+          setLoading(true);
+          setError(null);
+          // Use the page-specific access token instead of the global one
+          const accessToken = account.accessToken || process.env.NEXT_PUBLIC_FB_ACCESS_TOKEN || 'mock_token';
+          const response = await fetch(`/api/fb-pages/${account.id}/conversations?access_token=${accessToken}`);
+          if (response.ok) {
+            const data = await response.json();
+            // Convert date strings back to Date objects
+            const processedData = data.map((conv: any) => ({
+              ...conv,
+              lastMessageTime: new Date(conv.lastMessageTime),
+            }));
+            setConversations(processedData);
+          } else {
+            const errorData = await response.json();
+            setError(errorData.error || 'Failed to fetch conversations');
+          }
+        } catch (error) {
+          console.error('Error fetching conversations:', error);
+          setError('Failed to connect to Facebook API');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      fetchConversations();
     }
-  }, [account, generatedConversations]);
+  }, [account, accountLoading]);
 
   // Set breadcrumbs
   useEffect(() => {
@@ -133,6 +145,49 @@ export default function AccountMessengerPage() {
       setCustomBreadcrumbs(null);
     };
   }, [account, setCustomBreadcrumbs]);
+
+  // Show loading state while fetching account
+  if (accountLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-zinc-900 dark:border-zinc-100"></div>
+        <span className="ml-3 text-zinc-600 dark:text-zinc-400">Loading account...</span>
+      </div>
+    );
+  }
+
+  // Show error state if account fetch failed
+  if (accountError) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 max-w-md">
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="ml-3">
+              <h3 className="text-sm font-medium text-red-800 dark:text-red-200">
+                Account Not Found
+              </h3>
+              <div className="mt-2 text-sm text-red-700 dark:text-red-300">
+                {accountError}
+              </div>
+              <div className="mt-4">
+                <button
+                  onClick={() => window.history.back()}
+                  className="bg-red-50 dark:bg-red-900/20 px-2 py-1.5 rounded-md text-sm font-medium text-red-800 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-900/40 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-red-50 focus:ring-red-600"
+                >
+                  Go Back
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!account) {
     notFound();
@@ -162,45 +217,70 @@ export default function AccountMessengerPage() {
     }
   };
 
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (!messageInput.trim() || !selectedConversation || !account) return;
 
-    const newMessage: Message = {
-      id: `msg-${Date.now()}`,
-      text: messageInput.trim(),
-      senderId: account.id,
-      senderName: account.name,
-      timestamp: new Date(),
-      isRead: false,
-    };
+    try {
+      // Use the page-specific access token instead of the global one
+      const accessToken = account.accessToken || process.env.NEXT_PUBLIC_FB_ACCESS_TOKEN || 'mock_token';
+      const response = await fetch(`/api/fb-pages/${account.id}/messages/${selectedConversation.id}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+        },
+        body: JSON.stringify({
+          message: messageInput.trim(),
+          accessToken,
+        }),
+      });
 
-    // Update conversation with new message
-    setConversations((prev) =>
-      prev.map((conv) => {
-        if (conv.id === selectedConversation.id) {
+      if (response.ok) {
+        const newMessage = await response.json();
+
+        // Convert timestamp string back to Date object
+        const processedNewMessage = {
+          ...newMessage,
+          timestamp: new Date(newMessage.timestamp),
+        };
+
+        // Update conversation with new message
+        setConversations((prev) =>
+          prev.map((conv) => {
+            if (conv.id === selectedConversation.id) {
+              return {
+                ...conv,
+                lastMessage: processedNewMessage.text,
+                lastMessageTime: processedNewMessage.timestamp,
+                messages: [...(conv.messages || []), processedNewMessage],
+              };
+            }
+            return conv;
+          })
+        );
+
+        // Update selected conversation
+        setSelectedConversation((prev) => {
+          if (!prev) return null;
           return {
-            ...conv,
-            lastMessage: newMessage.text,
-            lastMessageTime: newMessage.timestamp,
-            messages: [...conv.messages, newMessage],
+            ...prev,
+            lastMessage: processedNewMessage.text,
+            lastMessageTime: processedNewMessage.timestamp,
+            messages: [...(prev.messages || []), processedNewMessage],
           };
-        }
-        return conv;
-      })
-    );
+        });
 
-    // Update selected conversation
-    setSelectedConversation((prev) => {
-      if (!prev) return null;
-      return {
-        ...prev,
-        lastMessage: newMessage.text,
-        lastMessageTime: newMessage.timestamp,
-        messages: [...prev.messages, newMessage],
-      };
-    });
-
-    setMessageInput("");
+        setMessageInput("");
+      } else {
+        const errorData = await response.json();
+        console.error('Error sending message:', errorData);
+        console.error('Full error response:', JSON.stringify(errorData, null, 2));
+        const errorMsg = errorData?.error || JSON.stringify(errorData) || 'Unknown error';
+        alert(`Failed to send message: ${errorMsg}`);
+      }
+    } catch (error) {
+      console.error('Error sending message:', error);
+      alert('Failed to send message. Please check the console for details.');
+    }
   };
 
   return (
@@ -228,7 +308,47 @@ export default function AccountMessengerPage() {
         </div>
       </div>
 
+      {/* Loading State */}
+      {loading && (
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-zinc-900 dark:border-zinc-100"></div>
+          <span className="ml-3 text-zinc-600 dark:text-zinc-400">Loading conversations...</span>
+        </div>
+      )}
+
+      {/* Error State */}
+      {error && !loading && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="ml-3">
+              <h3 className="text-sm font-medium text-red-800 dark:text-red-200">
+                Error Loading Conversations
+              </h3>
+              <div className="mt-2 text-sm text-red-700 dark:text-red-300">
+                {error}
+              </div>
+              <div className="mt-4">
+                <div className="-mx-2 -my-1.5 flex">
+                  <button
+                    onClick={() => window.location.reload()}
+                    className="bg-red-50 dark:bg-red-900/20 px-2 py-1.5 rounded-md text-sm font-medium text-red-800 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-900/40 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-red-50 focus:ring-red-600"
+                  >
+                    Retry
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Messenger Interface */}
+      {!loading && !error && (
       <div className="flex flex-col lg:flex-row gap-4 h-[calc(100vh-280px)] min-h-[600px]">
         {/* Conversation List Sidebar */}
         <div
@@ -296,8 +416,36 @@ export default function AccountMessengerPage() {
               filteredConversations.map((conv) => (
                 <div
                   key={conv.id}
-                  onClick={() => {
-                    setSelectedConversation(conv);
+                  onClick={async () => {
+                    // If clicking the same conversation and it already has messages, don't re-fetch
+                    if (selectedConversation?.id === conv.id && selectedConversation.messages && selectedConversation.messages.length > 0) {
+                      setSelectedConversation(selectedConversation);
+                      return;
+                    }
+
+                    // Fetch messages for this conversation
+                    try {
+                      // Use the page-specific access token instead of the global one
+                      const accessToken = account.accessToken || process.env.NEXT_PUBLIC_FB_ACCESS_TOKEN || 'mock_token';
+                      const response = await fetch(`/api/fb-pages/${account.id}/messages/${conv.id}?access_token=${accessToken}`);
+                      if (response.ok) {
+                        const messages = await response.json();
+                        // Convert timestamp strings back to Date objects
+                        const processedMessages = messages.map((msg: any) => ({
+                          ...msg,
+                          timestamp: new Date(msg.timestamp),
+                        }));
+                        const conversationWithMessages = { ...conv, messages: processedMessages };
+                        setSelectedConversation(conversationWithMessages);
+                      } else {
+                        // Fallback to conversation with empty messages array if API fails
+                        setSelectedConversation({ ...conv, messages: [] });
+                      }
+                    } catch (error) {
+                      console.error('Error fetching messages:', error);
+                      // Fallback to conversation with empty messages array if API fails
+                      setSelectedConversation({ ...conv, messages: [] });
+                    }
                     setShowConversationList(false);
                   }}
                   className={`
@@ -416,77 +564,103 @@ export default function AccountMessengerPage() {
 
               {/* Messages Area */}
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {selectedConversation.messages.map((message) => {
-                  const isFromAccount = message.senderId === account.id;
-                  return (
-                    <div
-                      key={message.id}
-                      className={`flex ${
-                        isFromAccount ? "justify-end" : "justify-start"
-                      }`}
-                    >
+                {selectedConversation.messages && selectedConversation.messages.length > 0 ? (
+                  selectedConversation.messages.map((message) => {
+                    const isFromAccount = message.senderId === account.id;
+                    return (
                       <div
-                        className={`max-w-[70%] sm:max-w-[60%] ${
-                          isFromAccount ? "order-2" : "order-1"
+                        key={message.id}
+                        className={`flex ${
+                          isFromAccount ? "justify-end" : "justify-start"
                         }`}
                       >
-                        <div className="flex items-end gap-2">
-                          {!isFromAccount && (
-                            <img
-                              src={`https://i.pravatar.cc/150?name=${encodeURIComponent(
-                                selectedConversation.participantName
-                              )}`}
-                              alt={selectedConversation.participantName}
-                              className="w-8 h-8 rounded-full object-cover shrink-0 border-2"
-                              style={{ borderColor: accentColorValue }}
-                            />
-                          )}
-                          <div
-                            className={`rounded-2xl px-4 py-2 ${
-                              isFromAccount
-                                ? "rounded-br-sm"
-                                : "rounded-bl-sm bg-zinc-700 dark:bg-zinc-800"
-                            }`}
-                            style={
-                              isFromAccount
-                                ? {
-                                    backgroundColor: accentColorValue,
-                                    color: "white",
-                                  }
-                                : {
-                                    color: "white",
-                                  }
-                            }
-                          >
-                            <p className="text-sm whitespace-pre-wrap break-words text-white">
-                              {message.text}
-                            </p>
-                            <p
-                              className={`text-xs mt-1 ${
+                        <div
+                          className={`max-w-[70%] sm:max-w-[60%] ${
+                            isFromAccount ? "order-2" : "order-1"
+                          }`}
+                        >
+                          <div className="flex items-end gap-2">
+                            {!isFromAccount && (
+                              <img
+                                src={`https://i.pravatar.cc/150?name=${encodeURIComponent(
+                                  selectedConversation.participantName
+                                )}`}
+                                alt={selectedConversation.participantName}
+                                className="w-8 h-8 rounded-full object-cover shrink-0 border-2"
+                                style={{ borderColor: accentColorValue }}
+                              />
+                            )}
+                            <div
+                              className={`rounded-2xl px-4 py-2 ${
                                 isFromAccount
-                                  ? "text-white/70"
-                                  : "text-white/70"
+                                  ? "rounded-br-sm"
+                                  : "rounded-bl-sm bg-zinc-700 dark:bg-zinc-800"
                               }`}
+                              style={
+                                isFromAccount
+                                  ? {
+                                      backgroundColor: accentColorValue,
+                                      color: "white",
+                                    }
+                                  : {
+                                      color: "white",
+                                  }
+                              }
                             >
-                              {message.timestamp.toLocaleTimeString("en-US", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
-                            </p>
+                              <p className="text-sm whitespace-pre-wrap break-words text-white overflow-hidden word-break" style={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}>
+                                {message.text}
+                              </p>
+                              <p
+                                className={`text-xs mt-1 ${
+                                  isFromAccount
+                                    ? "text-white/70"
+                                    : "text-white/70"
+                                }`}
+                              >
+                                {message.timestamp.toLocaleTimeString("en-US", {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </p>
+                            </div>
+                            {isFromAccount && (
+                              <img
+                                src={account.profilePic}
+                                alt={account.name}
+                                className="w-8 h-8 rounded-full object-cover shrink-0 border-2"
+                                style={{ borderColor: accentColorValue }}
+                              />
+                            )}
                           </div>
-                          {isFromAccount && (
-                            <img
-                              src={account.profilePic}
-                              alt={account.name}
-                              className="w-8 h-8 rounded-full object-cover shrink-0 border-2"
-                              style={{ borderColor: accentColorValue }}
-                            />
-                          )}
                         </div>
                       </div>
+                    );
+                  })
+                ) : (
+                  <div className="flex items-center justify-center h-full">
+                    <div className="text-center">
+                      <svg
+                        className="mx-auto h-12 w-12 text-zinc-400 dark:text-zinc-600"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1}
+                          d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03 8 9 8s9 3.582 9 8z"
+                        />
+                      </svg>
+                      <h3 className="mt-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                        No messages yet
+                      </h3>
+                      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                        Start a conversation by sending a message.
+                      </p>
                     </div>
-                  );
-                })}
+                  </div>
+                )}
               </div>
 
               {/* Message Input */}
@@ -573,6 +747,7 @@ export default function AccountMessengerPage() {
           )}
         </div>
       </div>
+      )}
     </>
   );
 }
