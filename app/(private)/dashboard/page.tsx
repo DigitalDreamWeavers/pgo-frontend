@@ -31,10 +31,19 @@ export default function DashboardPage() {
   });
   const [loading, setLoading] = useState(true);
 
+  // Helper function to get cookie value
+  const getCookie = (name: string) => {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop()?.split(';').shift();
+    return null;
+  };
+
   useEffect(() => {
     const fetchQuickStats = async () => {
       try {
-        const token = localStorage.getItem("token");
+        // Try to get token from cookies first, then fallback to localStorage
+        const token = getCookie("token") || localStorage.getItem("token");
         console.log("Fetching quick stats with token:", token ? "Token exists" : "No token");
 
         const response = await fetch(

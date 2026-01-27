@@ -16,10 +16,17 @@ export function OutgoingDocumentsChart() {
     const [data, setData] = useState<ChartData[]>([]);
     const [loading, setLoading] = useState(true);
 
+    const getCookie = (name: string) => {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop()?.split(';').shift();
+        return null;
+    };
+
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const token = localStorage.getItem("token");
+                const token = getCookie("token") || localStorage.getItem("token");
                 const response = await fetch(
                     `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/outgoing-analytics`,
                     {
