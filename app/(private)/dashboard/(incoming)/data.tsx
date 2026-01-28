@@ -125,3 +125,9 @@ export const incomingCategories: CategoryCard[] = [
     ],
   },
 ];
+
+// Categories that can be assigned to (excludes Receiving and Social Services)
+export const assignableCategories = incomingCategories.filter(
+  (cat) => !['receiving', 'social-services'].includes(cat.id) &&
+    !['Receiving', 'Social Services'].includes(cat.name)
+);

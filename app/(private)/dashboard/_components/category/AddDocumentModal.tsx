@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
-import { incomingCategories } from "../../(incoming)/data"; // Adjust path or move data
+import { incomingCategories, assignableCategories } from "../../(incoming)/data"; // Adjust path or move data
 import { toast } from "sonner";
 
 interface AddDocumentModalProps {
@@ -66,7 +66,7 @@ export function AddDocumentModal({
     date: new Date().toISOString().split("T")[0],
     particulars: "",
     department: initialDept,
-    category: initialCategory || (incomingCategories[0]?.name || ""),
+    category: initialCategory || (assignableCategories[0]?.name || ""),
     organization_barangay: "",
     municipality_address: "",
     name: "",
@@ -92,7 +92,7 @@ export function AddDocumentModal({
           date: editData.date ? new Date(editData.date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
           particulars: editData.particulars || "",
           department: editData.department || initialDept,
-          category: editData.category || initialCategory || (incomingCategories[0]?.name || ""),
+          category: editData.category || initialCategory || (assignableCategories[0]?.name || ""),
           organization_barangay: editData.organization_barangay || editData.barangay || "",
           municipality_address: editData.municipality_address || editData.municipality || "",
           name: editData.name || editData.requitioner || "",
@@ -114,7 +114,7 @@ export function AddDocumentModal({
           date: new Date().toISOString().split("T")[0],
           particulars: "",
           department: initialDept,
-          category: initialCategory || (incomingCategories[0]?.name || ""),
+          category: initialCategory || (assignableCategories[0]?.name || ""),
           organization_barangay: "",
           municipality_address: "",
           name: "",
@@ -368,25 +368,56 @@ export function AddDocumentModal({
                     <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Assign To *</label>
                       <select name="category" required value={formData.category} onChange={handleChange} className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-semibold" style={{ color: accentColorValue }}>
-                        {incomingCategories.map((cat) => (
+                        {assignableCategories.map((cat) => (
                           <option key={cat.id} value={cat.name}>{cat.name}</option>
                         ))}
                       </select>
                     </div>
+
+                    {editData && (
+                      <>
+                        {/* View Only Status & Amount for Receiving when Editing */}
+                        <div>
+                          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 font-bold uppercase tracking-wider text-[11px]">
+                            Review Status (Read Only)
+                          </label>
+                          <div className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-700 dark:text-zinc-300 font-bold uppercase text-xs flex items-center gap-2">
+                            <div className={`w-2 h-2 rounded-full ${formData.status === 'approved' ? 'bg-green-500' : formData.status === 'disapproved' ? 'bg-red-500' : 'bg-yellow-500'}`} />
+                            {formData.status}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 font-bold uppercase tracking-wider text-[11px]">
+                            Approved Amount (Read Only)
+                          </label>
+                          <div className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-700 dark:text-zinc-300 font-bold">
+                            {formData.amount_approved ? `₱${parseFloat(formData.amount_approved).toLocaleString()}` : '-'}
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+
+                {/* Assigned Departments (Not Receiving) should see Status and Approved Amount in Edit Mode */}
+                {!isReceiving && editData && (
+                  <>
                     <div>
-                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Status *</label>
-                      <select name="status" required value={formData.status} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all capitalize">
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 font-bold uppercase tracking-wider text-[11px]">Review Action *</label>
+                      <select name="status" required value={formData.status} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all capitalize font-black">
                         {STATUSES.map((status) => (
                           <option key={status} value={status}>{status}</option>
                         ))}
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Approved Amount</label>
-                      <input type="number" name="amount_approved" value={formData.amount_approved} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all" />
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 font-bold uppercase tracking-wider text-[11px]">Approved Amount</label>
+                      <input type="number" name="amount_approved" value={formData.amount_approved} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-black" />
                     </div>
                   </>
                 )}
+
                 {(!isBarangayAffairs && !isReceiving) && (
                   <div className="md:col-span-2 pt-4 border-t border-zinc-100 dark:border-zinc-800">
                     <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Particulars</label>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
-import { incomingCategories } from "../data";
+import { incomingCategories, assignableCategories } from "../data";
 import { toast } from "sonner";
 
 interface AddDocumentModalProps {
@@ -55,14 +55,16 @@ export function AddDocumentModal({
   // Initialize department based on category name if they are conceptually the same
   const initialDept = initialCategory && DEPARTMENTS.includes(initialCategory)
     ? initialCategory
-    : "Receiving";
+    : "Governor's Office";
+
+  const defaultCategory = assignableCategories[0]?.name || "";
 
   const [formData, setFormData] = useState({
     control_no: "",
     date: new Date().toISOString().split("T")[0],
     particulars: "",
-    department: initialDept,
-    category: initialCategory || (incomingCategories[0]?.name || ""),
+    department: initialDept, // This is for internal categorization maybe?
+    category: initialCategory || defaultCategory, // This is the "Assign To" field
     organization_barangay: "",
     municipality_address: "",
     name: "",
@@ -88,7 +90,7 @@ export function AddDocumentModal({
           date: editData.date ? new Date(editData.date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
           particulars: editData.particulars || "",
           department: editData.department || initialDept,
-          category: editData.category || initialCategory || (incomingCategories[0]?.name || ""),
+          category: editData.category || initialCategory || (assignableCategories[0]?.name || ""),
           organization_barangay: editData.organization_barangay || editData.barangay || "",
           municipality_address: editData.municipality_address || editData.municipality || "",
           name: editData.name || editData.requitioner || "",
@@ -110,7 +112,7 @@ export function AddDocumentModal({
           date: new Date().toISOString().split("T")[0],
           particulars: "",
           department: initialDept,
-          category: initialCategory || (incomingCategories[0]?.name || ""),
+          category: initialCategory || (assignableCategories[0]?.name || ""),
           organization_barangay: "",
           municipality_address: "",
           name: "",
@@ -366,21 +368,6 @@ export function AddDocumentModal({
                   />
                 </div>
 
-                {/* Barangay */}
-                <div>
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Barangay
-                  </label>
-                  <input
-                    type="text"
-                    name="organization_barangay"
-                    value={formData.organization_barangay}
-                    onChange={handleChange}
-                    placeholder="e.g., Barangay 01"
-                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                  />
-                </div>
-
                 {/* Municipal */}
                 <div>
                   <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
@@ -459,9 +446,8 @@ export function AddDocumentModal({
 
                 {isReceiving && (
                   <>
-                    {/* Assign To */}
                     <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 font-bold uppercase tracking-wider text-[11px]">
                         Assign To *
                       </label>
                       <select
@@ -469,60 +455,81 @@ export function AddDocumentModal({
                         required
                         value={formData.category}
                         onChange={handleChange}
-                        disabled={!isReceiving}
-                        className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-semibold disabled:opacity-75 disabled:cursor-not-allowed"
-                        style={{ color: !isReceiving ? undefined : accentColorValue }}
+                        className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-black uppercase text-xs"
+                        style={{ color: accentColorValue }}
                       >
-                        {incomingCategories
-                          .filter(cat => !['Receiving', 'Social Services'].includes(cat.name))
-                          .map((cat) => (
-                            <option key={cat.id} value={cat.name}>
-                              {cat.name}
-                            </option>
-                          ))}
+                        {assignableCategories.map((cat) => (
+                          <option key={cat.id} value={cat.name}>
+                            {cat.name}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
+                    {/* View Only Status & Amount for Receiving when Editing */}
+                    {editData && (
+                      <>
+                        <div>
+                          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 font-bold uppercase tracking-wider text-[11px]">
+                            Review Status (Read Only)
+                          </label>
+                          <div className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-700 dark:text-zinc-300 font-bold uppercase text-xs flex items-center gap-2">
+                            <div className={`w-2 h-2 rounded-full ${formData.status === 'approved' ? 'bg-green-500' : formData.status === 'disapproved' ? 'bg-red-500' : 'bg-yellow-500'}`} />
+                            {formData.status}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 font-bold uppercase tracking-wider text-[11px]">
+                            Approved Amount (Read Only)
+                          </label>
+                          <div className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-700 dark:text-zinc-300 font-bold">
+                            {formData.amount_approved ? `₱${parseFloat(formData.amount_approved).toLocaleString()}` : '-'}
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+
+                {!isReceiving && editData && (
+                  <>
                     {/* Status */}
                     <div>
-                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                        Status *
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 font-bold uppercase tracking-wider text-[11px]">
+                        Review Action *
                       </label>
                       <select
                         name="status"
                         required
                         value={formData.status}
                         onChange={handleChange}
-                        className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all capitalize disabled:opacity-75 disabled:cursor-not-allowed"
+                        className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-black uppercase text-xs"
                       >
-                        {STATUSES.map((status) => (
-                          <option key={status} value={status}>
-                            {status}
-                          </option>
-                        ))}
-                        {/* Only show 'completed' for Receiving if it's already approved/disapproved */}
-                        {isReceiving && ['approved', 'disapproved'].includes(formData.status) && (
-                          <option value="completed">completed</option>
-                        )}
+                        <option value="pending">PENDING</option>
+                        <option value="approved">APPROVED</option>
+                        <option value="disapproved">DISAPPROVED</option>
+                        <option value="on process">ON PROCESS</option>
+                        <option value="served">SERVED</option>
+                        <option value="for releasing">FOR RELEASING</option>
                       </select>
                     </div>
+
+                    {/* Approved Amount */}
+                    <div>
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 font-bold uppercase tracking-wider text-[11px]">
+                        Approved Amount (if applicable)
+                      </label>
+                      <input
+                        type="number"
+                        name="amount_approved"
+                        value={formData.amount_approved}
+                        onChange={handleChange}
+                        placeholder="0.00"
+                        className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-black"
+                      />
+                    </div>
                   </>
-                )}
-                {/* Approved Amount (For Receiving or while editing in Dept) */}
-                {(isReceiving || editData) && (
-                  <div>
-                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      Approved Amount
-                    </label>
-                    <input
-                      type="number"
-                      name="amount_approved"
-                      value={formData.amount_approved}
-                      onChange={handleChange}
-                      placeholder="0.00"
-                      className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-medium"
-                    />
-                  </div>
                 )}
 
                 {/* District Dropdown */}
