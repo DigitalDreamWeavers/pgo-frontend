@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { QuickStatsCard } from "./_components/QuickStatsCard";
 import { IncomingDocumentsChart } from "./_components/IncomingDocumentsChart";
 import { OutgoingDocumentsChart } from "./_components/OutgoingDocumentsChart";
+import { MunicipalityStatsChart } from "./_components/MunicipalityStatsChart";
+import { MunicipalityHeatmap } from "./_components/MunicipalityHeatmap";
 import { ORMAnalyticsChart } from "./_components/ORMAnalyticsChart";
 import { TrendingUp } from "lucide-react";
 import { CalendarWithTasks } from "./_components/CalendarWithTasks";
@@ -112,6 +114,12 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <IncomingDocumentsChart />
         <OutgoingDocumentsChart />
+      </div>
+
+      {/* Municipality Statistics Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <MunicipalityStatsChart />
+        <MunicipalityHeatmap />
       </div>
 
       {/* ORM Analytics Section */}
