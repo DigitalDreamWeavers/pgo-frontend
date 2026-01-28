@@ -136,7 +136,6 @@ export default function AccountMessengerPage() {
     if (account) {
       setCustomBreadcrumbs([
         { label: "Home", href: "/dashboard" },
-        { label: "ORM", href: "/dashboard/fb-pages" },
         { label: "FB Pages", href: "/dashboard/fb-pages" },
         { label: account.name },
       ]);
@@ -477,6 +476,7 @@ export default function AccountMessengerPage() {
                           className="w-12 h-12 rounded-full object-cover border-2"
                           style={{ borderColor: accentColorValue }}
                           onError={(e) => {
+                            console.warn(`[DEBUG] Avatar load failed for ${conv.participantName} (${conv.participantId}). URL: ${conv.participantPic}`);
                             e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(conv.participantName)}&background=random`;
                           }}
                         />
@@ -553,6 +553,7 @@ export default function AccountMessengerPage() {
                         className="w-10 h-10 rounded-full object-cover border-2"
                         style={{ borderColor: accentColorValue }}
                         onError={(e) => {
+                          console.warn(`[DEBUG] Header avatar load failed for ${selectedConversation.participantName}. URL: ${selectedConversation.participantPic}`);
                           e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedConversation.participantName)}&background=random`;
                         }}
                       />
@@ -595,6 +596,7 @@ export default function AccountMessengerPage() {
                                   className="w-8 h-8 rounded-full object-cover shrink-0 border-2"
                                   style={{ borderColor: accentColorValue }}
                                   onError={(e) => {
+                                    console.warn(`[DEBUG] Message avatar load failed for participant. URL: ${selectedConversation.participantPic}`);
                                     e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedConversation.participantName)}&background=random`;
                                   }}
                                 />

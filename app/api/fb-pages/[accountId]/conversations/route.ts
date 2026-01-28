@@ -121,20 +121,26 @@ export async function GET(
                 if (participantIds.size > 0) {
                     try {
                         const idsString = Array.from(participantIds).join(',');
-                        // profile_pic is the specific field for Messenger PSIDs
+                        console.log(`Batch fetching avatars for ${participantIds.size} participants: ${idsString}`);
                         const userFields = 'id,name,profile_pic,picture.type(large)';
                         const userUrl = `https://graph.facebook.com/v18.0/?ids=${idsString}&fields=${userFields}&access_token=${token}`;
 
-                        console.log(`Batch fetching avatars for ${participantIds.size} participants`);
                         const userResponse = await fetch(userUrl);
                         const userData = await userResponse.json();
 
                         if (!userResponse.ok) {
-                            console.error('Batch avatar fetch failed:', userData.error?.message);
+                            console.error('Batch avatar fetch failed:', userData.error?.message || 'Unknown error');
                         } else {
+                            console.log(`Batch response keys: ${Object.keys(userData).join(', ')}`);
                             Object.keys(userData).forEach(id => {
                                 const user = userData[id];
+                                // Try profile_pic first (Messenger specific), then picture object (Graph API standard)
                                 const pic = user.profile_pic || user.picture?.data?.url || '';
+                                if (!pic) {
+                                    console.log(`[DEBUG] No picture field found in FB response for user ${id}. Available fields: ${Object.keys(user).join(', ')}`);
+                                } else {
+                                    console.log(`[DEBUG] Found picture for user ${id}: ${pic.substring(0, 50)}...`);
+                                }
                                 avatarMap.set(id, pic);
                             });
                         }
@@ -154,7 +160,7 @@ export async function GET(
                     const profilePic = avatarMap.get(participantId) || '';
 
                     if (!profilePic && participantId !== 'unknown') {
-                        console.log(`Still no profile pic found for participant ${participantId} after batch fetch`);
+                        console.log(`[DEBUG] Still no profile pic found for participant ${participantId} (${otherParticipant?.name}) after batch fetch. This user will show initials.`);
                     }
 
                     return {
