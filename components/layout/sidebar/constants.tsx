@@ -61,9 +61,9 @@ export const defaultNavItems: NavItem[] = [
       </svg>
     ),
     submenu: [
-      { name: "FB Pages", href: "/dashboard/orm/fb-pages" },
-      { name: "Contact", href: "/dashboard/orm/contact" },
-      { name: "E-Concern", href: "/dashboard/orm/econcern" },
+      { name: "FB Pages", href: "/dashboard/fb-pages" },
+      { name: "Contact", href: "/dashboard/contact" },
+      { name: "E-Concern", href: "/dashboard/econcern" },
     ],
   },
   {

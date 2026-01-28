@@ -69,9 +69,9 @@ export const defaultNavItems: NavItem[] = [
     category: "Department",
     icon: <MessageSquare size={20} />,
     submenu: [
-      { name: "FB Pages", href: "/dashboard/orm/fb-pages" },
-      { name: "Contact", href: "/dashboard/orm/contact" },
-      { name: "E-Concern", href: "/dashboard/orm/econcern" },
+      { name: "FB Pages", href: "/dashboard/fb-pages" },
+      { name: "Contact", href: "/dashboard/contact" },
+      { name: "E-Concern", href: "/dashboard/econcern" },
     ],
   },
   { name: "Offices", category: "Cross Department", disabled: true, icon: <Building size={20} /> },

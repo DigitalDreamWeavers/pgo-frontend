@@ -6,8 +6,5 @@ export interface FBAccount {
   followers: number;
   description: string;
   isActive: boolean;
+  tokenIndex?: number;
 }
-
-export const mockAccounts: FBAccount[] = [
-
-];
