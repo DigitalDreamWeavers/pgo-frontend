@@ -473,11 +473,13 @@ export function AddDocumentModal({
                         className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-semibold disabled:opacity-75 disabled:cursor-not-allowed"
                         style={{ color: !isReceiving ? undefined : accentColorValue }}
                       >
-                        {incomingCategories.map((cat) => (
-                          <option key={cat.id} value={cat.name}>
-                            {cat.name}
-                          </option>
-                        ))}
+                        {incomingCategories
+                          .filter(cat => !['Receiving', 'Social Services'].includes(cat.name))
+                          .map((cat) => (
+                            <option key={cat.id} value={cat.name}>
+                              {cat.name}
+                            </option>
+                          ))}
                       </select>
                     </div>
 
@@ -491,7 +493,6 @@ export function AddDocumentModal({
                         required
                         value={formData.status}
                         onChange={handleChange}
-                        disabled={!isReceiving}
                         className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all capitalize disabled:opacity-75 disabled:cursor-not-allowed"
                       >
                         {STATUSES.map((status) => (
@@ -499,12 +500,16 @@ export function AddDocumentModal({
                             {status}
                           </option>
                         ))}
+                        {/* Only show 'completed' for Receiving if it's already approved/disapproved */}
+                        {isReceiving && ['approved', 'disapproved'].includes(formData.status) && (
+                          <option value="completed">completed</option>
+                        )}
                       </select>
                     </div>
                   </>
                 )}
-                {/* Approved Amount (Only for Receiving) */}
-                {isReceiving && (
+                {/* Approved Amount (For Receiving or while editing in Dept) */}
+                {(isReceiving || editData) && (
                   <div>
                     <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                       Approved Amount

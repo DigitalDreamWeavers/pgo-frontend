@@ -18,6 +18,7 @@ interface DocumentsTableProps {
     onEdit: (document: Document) => void;
     onStatusChange: (document: Document, newStatus: string) => void;
     onDelete: (documentId: string) => void;
+    onMarkComplete?: (document: Document) => void;
     userDepartment: string;
 }
 
@@ -31,6 +32,7 @@ export function DocumentsTable({
     onEdit,
     onStatusChange,
     onDelete,
+    onMarkComplete,
     userDepartment,
 }: DocumentsTableProps) {
     const { accentColorValue } = useAccentColor();
@@ -158,18 +160,6 @@ export function DocumentsTable({
             setIsOpen(false);
         };
 
-        const handlePrint = (e: React.MouseEvent) => {
-            e.stopPropagation();
-            // Placeholder for print functionality
-            // In a real app, this might open a print preview, generate a PDF, or trigger window.print()
-            // For now, we'll just show a toast or rely on existing print infrastructure if any.
-            import("sonner").then(({ toast }) => {
-                toast.info(`Preparing print for Document: ${doc.code || doc.id}`);
-                // window.print(); // Example
-            });
-        };
-
-        // If it's the Outgoing tab, show only the print button
         if (isOutgoing) {
             return (
                 <div className="flex justify-end pr-2 print:hidden">
@@ -199,13 +189,6 @@ export function DocumentsTable({
             );
         }
 
-        // If it's the Outgoing tab, we only show actions if we decide to allow it.
-        // Given the previous requirement of "Read-Only", we might hide the whole Action column or just disable buttons.
-        // However, the user said "follow the same UI", which includes the Action column in the screenshot.
-        // I will show it but maybe restrict functionality.
-
-        const showHeaderActions = !isOutgoing || isReceiving;
-
         return (
             <div className="flex justify-end">
                 <button
@@ -216,7 +199,7 @@ export function DocumentsTable({
                         : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                         }`}
                 >
-                    <MoreHorizontal size={20} />
+                    < MoreHorizontal size={20} />
                 </button>
 
                 {isOpen && (
@@ -240,28 +223,26 @@ export function DocumentsTable({
                             <div className="p-1.5">
                                 <button
                                     onClick={(e) => handleAction(e, () => onEdit(doc))}
-                                    disabled={isOutgoing}
-                                    className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl transition-all group/btn disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl transition-all group/btn"
                                 >
-                                    <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg group-hover/btn:bg-zinc-200 dark:group-hover/btn:bg-zinc-700 transition-colors font-bold">
+                                    <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg group-hover/btn:bg-zinc-200 dark:group-hover/btn:bg-zinc-700 transition-colors">
                                         <Edit2 size={16} className="text-zinc-500 dark:text-zinc-400" />
                                     </div>
                                     <span>Edit Document</span>
                                 </button>
 
                                 {isReceiving && (
-                                    <div className="relative group/status">
+                                    <div className="relative group/status text-left">
                                         <button
                                             onMouseEnter={() => setShowStatusPicker(true)}
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 setShowStatusPicker(!showStatusPicker);
                                             }}
-                                            disabled={isOutgoing}
-                                            className="w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl transition-all group/btn disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl transition-all"
                                         >
                                             <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg group-hover/btn:bg-zinc-200 dark:group-hover/btn:bg-zinc-700 transition-colors font-bold">
+                                                <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg transition-colors">
                                                     <RefreshCcw size={16} className="text-zinc-500 dark:text-zinc-400" />
                                                 </div>
                                                 <span>Change Status</span>
@@ -269,7 +250,7 @@ export function DocumentsTable({
                                             <ChevronRight size={14} className={`text-zinc-400 transition-transform ${showStatusPicker ? 'rotate-90' : ''}`} />
                                         </button>
 
-                                        {showStatusPicker && !isOutgoing && (
+                                        {showStatusPicker && (
                                             <div className="absolute right-full top-0 mr-2 w-48 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden p-1.5 animate-in fade-in slide-in-from-right-2 duration-200">
                                                 <div className="px-3 py-1.5 border-b border-zinc-100 dark:border-zinc-800 mb-1">
                                                     <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Select Status</span>
@@ -299,13 +280,26 @@ export function DocumentsTable({
                                 <div className="p-1.5">
                                     <button
                                         onClick={(e) => handleAction(e, () => onDelete(doc.id))}
-                                        disabled={isOutgoing}
-                                        className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all group/btn disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
                                     >
-                                        <div className="p-2 bg-red-100/50 dark:bg-red-900/30 rounded-lg group-hover/btn:bg-red-100 dark:group-hover/btn:bg-red-900/50 transition-colors text-red-600 dark:text-red-400 font-bold">
+                                        <div className="p-2 bg-red-100/50 dark:bg-red-900/30 rounded-lg text-red-600">
                                             <Trash2 size={16} />
                                         </div>
                                         <span>Delete Record</span>
+                                    </button>
+                                </div>
+                            )}
+
+                            {isReceiving && ['approved', 'disapproved'].includes(doc.status || '') && onMarkComplete && (
+                                <div className="p-1.5 pt-0">
+                                    <button
+                                        onClick={(e) => handleAction(e, () => onMarkComplete(doc))}
+                                        className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-xl transition-all"
+                                    >
+                                        <div className="p-2 bg-green-100/50 dark:bg-green-900/30 rounded-lg text-green-600">
+                                            <RefreshCcw size={16} />
+                                        </div>
+                                        <span>Final Log (Complete)</span>
                                     </button>
                                 </div>
                             )}
@@ -317,11 +311,7 @@ export function DocumentsTable({
     };
 
     return (
-        <div
-            className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden 
-                print:border-none print:shadow-none print:rounded-none print:bg-white print:overflow-visible print:w-full print:static print:text-black"
-            style={{ WebkitPrintColorAdjust: 'exact' } as any}
-        >
+        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm print:border-none print:shadow-none print:rounded-none">
             <style dangerouslySetInnerHTML={{
                 __html: `
                 @media print {
@@ -337,45 +327,12 @@ export function DocumentsTable({
                 }
             `}} />
 
-            {/* Print-only Header */}
-            <div className="hidden print:block mb-8 border-b-2 border-zinc-800 pb-4">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-black uppercase tracking-tighter text-zinc-900">
-                            Provincial Government of Tarlac
-                        </h1>
-                        <p className="text-sm font-bold text-zinc-600 uppercase tracking-widest">
-                            Office of the Governor - Document Tracking System
-                        </p>
-                    </div>
-                    <div className="text-right">
-                        <p className="text-xs font-bold text-zinc-500 uppercase">Printed Date</p>
-                        <p className="text-sm font-black text-zinc-900">{new Date().toLocaleDateString()}</p>
-                    </div>
-                </div>
-                <div className="mt-4 flex items-center gap-4">
-                    <div className="px-3 py-1 bg-zinc-900 text-white text-[10px] font-black uppercase tracking-widest rounded">
-                        {isOutgoing ? 'Outgoing' : 'Incoming'} Records
-                    </div>
-                    <div className="text-xs font-bold text-zinc-500 uppercase tracking-widest">
-                        Category: <span className="text-zinc-900">{categoryId}</span>
-                    </div>
-                </div>
-            </div>
-
-            <div className="overflow-x-auto print:overflow-visible">
-                <table className="w-full border-collapse print-table">
+            <div className="overflow-x-auto">
+                <table className="w-full border-collapse">
                     <thead>
-                        <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 print:bg-zinc-100 print:border-b-2 print:border-zinc-800">
+                        <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 print:bg-transparent">
                             {columns.map((column) => (
-                                <th
-                                    key={column.key}
-                                    className={`px-4 sm:px-6 py-4 text-left ${column.key === 'no' ? 'w-16' :
-                                        column.key === 'status' ? 'w-32' :
-                                            column.key === 'dateReceived' ? 'w-32' : ''
-                                        }`}
-                                >
-                                    {/* Web view: Interactive button */}
+                                <th key={column.key} className="px-4 sm:px-6 py-4 text-left">
                                     <div className="print:hidden">
                                         <button
                                             onClick={() => onSort(column.key)}
@@ -385,7 +342,6 @@ export function DocumentsTable({
                                             <SortIcon field={column.key} />
                                         </button>
                                     </div>
-                                    {/* Print view: Static text */}
                                     <div className="hidden print:block text-[10px] font-black text-zinc-800 uppercase tracking-widest">
                                         {column.label}
                                     </div>
@@ -398,17 +354,17 @@ export function DocumentsTable({
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 print:divide-zinc-400">
+                    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
                         {documents.length > 0 ? (
                             documents.map((document, index) => (
                                 <tr
                                     key={document.id}
                                     onClick={() => router.push(`${isOutgoing ? '/dashboard/outgoing' : '/dashboard'}/${categoryId}/${document.id}`)}
-                                    className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors cursor-pointer group/row print:break-inside-avoid print:border-b print:border-zinc-200"
+                                    className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors cursor-pointer group/row print:break-inside-avoid"
                                 >
                                     {columns.map((column) => (
                                         <td key={column.key} className="px-4 sm:px-6 py-4">
-                                            <div className="text-sm text-zinc-700 dark:text-zinc-300 print:text-zinc-900 print:text-[11px] print:font-medium">
+                                            <div className="text-sm text-zinc-700 dark:text-zinc-300 print:text-zinc-900 print:text-[11px]">
                                                 {renderCellValue(document, column, index)}
                                             </div>
                                         </td>
@@ -427,13 +383,6 @@ export function DocumentsTable({
                         )}
                     </tbody>
                 </table>
-            </div>
-
-            {/* Print Footer Hint */}
-            <div className="hidden print:block mt-8 text-center">
-                <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-[0.2em]">
-                    This is a computer-generated report from PGO Document Tracking System
-                </p>
             </div>
         </div>
     );

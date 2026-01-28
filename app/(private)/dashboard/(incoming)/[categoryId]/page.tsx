@@ -126,6 +126,28 @@ export default function CategoryPage() {
     }
   };
 
+  const handleMarkComplete = async (document: any) => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/receiving-records/${document.id}/complete`, {
+        method: "PUT",
+        headers: {
+          "Accept": "application/json",
+        },
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Failed to mark as completed");
+      }
+
+      toast.success("Record marked as completed (Final Log)");
+      setRefreshTrigger(prev => prev + 1);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to complete final logging");
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!deleteId) return;
     try {
@@ -170,6 +192,7 @@ export default function CategoryPage() {
           onEdit={handleEditClick}
           onStatusChange={handleStatusChange}
           onDelete={handleDeleteClick}
+          onMarkComplete={handleMarkComplete}
           userDepartment={userDepartment}
         />
       )}
