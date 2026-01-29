@@ -77,7 +77,7 @@ export default function DocumentDetailedPage() {
 
                     if (response.status === 401) {
                         localStorage.removeItem('user');
-                        router.push('/signin');
+                        router.push('/');
                         return;
                     }
 

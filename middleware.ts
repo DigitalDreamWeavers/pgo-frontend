@@ -10,7 +10,7 @@ export function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     // 1. Define sets of routes
-    const isAuthPage = pathname.startsWith('/signin') || pathname.startsWith('/signup');
+    const isAuthPage = pathname === '/' || pathname.startsWith('/signup');
     const isProtectedPage = pathname.startsWith('/dashboard') || pathname.startsWith('/profile'); // Add other private routes as needed
 
     // 3. If the user is on an auth page (/signin or /signup) but is already authenticated
@@ -21,7 +21,7 @@ export function middleware(request: NextRequest) {
     // 4. If the user is trying to access a protected page but is NOT authenticated
     if (isProtectedPage && !token) {
         // We can also store the intended destination in searchParams if we want to redirect back after login
-        const signinUrl = new URL('/signin', request.url);
+        const signinUrl = new URL('/', request.url);
         // signinUrl.searchParams.set('callbackUrl', pathname); 
         return NextResponse.redirect(signinUrl);
     }

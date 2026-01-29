@@ -5,7 +5,6 @@ import { useParams, useRouter } from "next/navigation";
 import {
     ArrowLeft,
     Calendar,
-    Hash,
     User,
     Phone,
     MapPin,
@@ -15,10 +14,8 @@ import {
     AlertCircle,
     Building2,
     Send,
-    UserCheck,
     ClipboardList,
     Compass,
-    Printer,
     Image,
     X,
     Maximize2
@@ -77,7 +74,7 @@ export default function DocumentDetailedPage() {
 
                     if (response.status === 401) {
                         localStorage.removeItem('user');
-                        router.push('/signin');
+                        router.push('/');
                         return;
                     }
 

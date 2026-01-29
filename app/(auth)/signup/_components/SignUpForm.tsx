@@ -68,7 +68,7 @@ export default function SignUpForm() {
 
             setSuccess("Account created successfully! Redirecting to sign in...");
             setTimeout(() => {
-                router.push("/signin");
+                router.push("/");
             }, 2000);
         } catch (err: unknown) {
             setServerError(err instanceof Error ? err.message : "An unexpected error occurred");
@@ -251,7 +251,7 @@ export default function SignUpForm() {
                     <div className="flex flex-row gap-2 text-sm justify-center">
                         <span className="text-zinc-600 dark:text-zinc-400">Already have an account?</span>
                         <Link
-                            href="/signin"
+                            href="/"
                             className="font-medium underline decoration-2 underline-offset-2 hover:no-underline cursor-pointer transition-colors"
                             style={{ color: accentColorValue }}
                         >
