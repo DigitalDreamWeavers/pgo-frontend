@@ -37,6 +37,9 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
       // Skip if it's the dashboard root
       if (segment === "dashboard") return;
 
+      // Skip municipality as there is no page for it
+      if (segment === "municipality") return;
+
       // Format label (capitalize and replace hyphens)
       const label = segment
         .split("-")

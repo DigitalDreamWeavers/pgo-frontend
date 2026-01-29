@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Document } from '../../types';
+import { Document } from '../../../types';
 
 interface UseDocumentActionsProps {
     refreshData: () => void;

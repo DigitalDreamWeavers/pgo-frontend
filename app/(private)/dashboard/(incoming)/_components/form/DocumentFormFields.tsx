@@ -69,13 +69,15 @@ export function DocumentFormFields({ form, isReceiving }: DocumentFormFieldsProp
                     {/* Control No */}
                     <div>
                         <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                            Control No *
+                            Control No
                         </label>
                         <input
                             type="text"
                             {...register("control_no")}
-                            placeholder="e.g., REC-2024-001"
-                            className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-medium"
+                            readOnly
+                            disabled
+                            placeholder="System Generated (REC-YYYY-XXXX)"
+                            className="w-full px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-500 dark:text-zinc-400 cursor-not-allowed font-medium"
                         />
                         {errors.control_no && <p className="text-xs text-red-500 mt-1">{errors.control_no.message as string}</p>}
                     </div>
