@@ -73,7 +73,7 @@ export default function OutgoingCategoryPage() {
 
     // Cast OutgoingDocument to Document for compatibility with DocumentsTable
     // Important: ensure id is handled correctly (string vs number)
-    const tableDocuments = documents.map(doc => ({
+    const tableDocuments = documents.map((doc: any) => ({
         ...doc,
         status: doc.status || 'completed', // Default status if missing, or map from backend
         // Add other required fields if missing in OutgoingDocument but required by Document

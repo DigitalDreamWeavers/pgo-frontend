@@ -149,7 +149,7 @@ export function DocumentsRowActions({
                         {isReceiving && (
                             <div className="p-1.5">
                                 <button
-                                    onClick={(e) => handleAction(e, () => onDelete(doc.id))}
+                                    onClick={(e) => handleAction(e, () => onDelete(String(doc.id)))}
                                     className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all group/btn"
                                 >
                                     <div className="p-2 bg-red-100/50 dark:bg-red-900/30 rounded-lg group-hover/btn:bg-red-100 dark:group-hover/btn:bg-red-900/50 transition-colors text-red-600 dark:text-red-400">

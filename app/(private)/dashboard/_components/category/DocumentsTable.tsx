@@ -1,9 +1,9 @@
 "use client";
 
-import { Document } from "../../types";
+import { Document, ColumnDef } from "../../types";
 import { getStatusColor, getPriorityColor } from "../../utils/documentUtils";
 import { useAccentColor } from "@/contexts/AccentColorContext";
-import { ColumnDef } from "../../(incoming)/data"; // Adjust path if needed or move data to shared
+
 import { useRouter, useParams, usePathname } from "next/navigation";
 import { MoreHorizontal, Edit2, Trash2, RefreshCcw, ChevronRight } from "lucide-react";
 import { useState, useRef } from "react";
@@ -72,7 +72,7 @@ export function DocumentsTable({
         const value = doc[column.key];
 
         if (column.key === 'status') {
-            const statusColor = getStatusColor(value as any);
+            const statusColor = getStatusColor(value as Document["status"]);
             return (
                 <span
                     className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor} print:bg-opacity-100 print:text-zinc-900 print:border print:border-zinc-300 print:px-2 print:py-0.5 print:text-[9px] print:uppercase`}
@@ -83,7 +83,7 @@ export function DocumentsTable({
         }
 
         if (column.key === 'priority') {
-            const priorityColor = getPriorityColor(value as any);
+            const priorityColor = getPriorityColor(value as Document["priority"]);
             return (
                 <span
                     className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${priorityColor} print:bg-opacity-100 print:text-zinc-900 print:border print:border-zinc-300 print:px-2 print:py-0.5 print:text-[9px] print:uppercase`}
@@ -266,7 +266,7 @@ export function DocumentsTable({
                                                         }}
                                                         className="w-full text-left px-3 py-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl transition-all flex items-center gap-2.5 group/opt"
                                                     >
-                                                        <div className={`w-2 h-2 rounded-full ring-2 ring-offset-2 ring-transparent group-hover/opt:ring-zinc-200 dark:group-hover/opt:ring-zinc-700 transition-all ${getStatusColor(status as any).split(' ')[0].replace('bg-', 'bg-').replace('-100', '-500')}`} />
+                                                        <div className={`w-2 h-2 rounded-full ring-2 ring-offset-2 ring-transparent group-hover/opt:ring-zinc-200 dark:group-hover/opt:ring-zinc-700 transition-all ${getStatusColor(status as Document["status"]).split(' ')[0].replace('bg-', 'bg-').replace('-100', '-500')}`} />
                                                         <span className="capitalize">{status}</span>
                                                     </button>
                                                 ))}
@@ -279,7 +279,7 @@ export function DocumentsTable({
                             {isReceiving && (
                                 <div className="p-1.5">
                                     <button
-                                        onClick={(e) => handleAction(e, () => onDelete(doc.id))}
+                                        onClick={(e) => handleAction(e, () => onDelete(String(doc.id)))}
                                         className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
                                     >
                                         <div className="p-2 bg-red-100/50 dark:bg-red-900/30 rounded-lg text-red-600">
