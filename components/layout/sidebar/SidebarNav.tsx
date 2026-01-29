@@ -11,9 +11,10 @@ interface SidebarNavProps {
   accentColor: string;
   expanded: Set<string>;
   setExpanded: (next: Set<string>) => void;
+  onCloseMobile: () => void;
 }
 
-export function SidebarNav({ categories, isMinimized, pathname, accentColor, expanded, setExpanded }: SidebarNavProps) {
+export function SidebarNav({ categories, isMinimized, pathname, accentColor, expanded, setExpanded, onCloseMobile }: SidebarNavProps) {
   return (
     <nav className="flex-1 overflow-y-auto p-4">
       <div className="space-y-6">
@@ -66,6 +67,7 @@ export function SidebarNav({ categories, isMinimized, pathname, accentColor, exp
                               <li key={subItem.href}>
                                 <Link
                                   href={subItem.href}
+                                  onClick={onCloseMobile}
                                   className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 ${isSubActive ? "font-medium" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
                                   style={isSubActive ? { backgroundColor: `${accentColor}10`, color: accentColor } : undefined}
                                 >
@@ -96,6 +98,7 @@ export function SidebarNav({ categories, isMinimized, pathname, accentColor, exp
                   <li key={itemKey}>
                     <Link
                       href={item.href || "#"}
+                      onClick={onCloseMobile}
                       className={`flex items-center rounded-xl transition-all duration-200 group ${isMinimized ? "md:justify-center md:px-3 md:py-3" : "gap-3 px-4 py-3"} ${isActive ? "font-medium" : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
                       style={isActive ? { backgroundColor: `${accentColor}10`, color: accentColor } : undefined}
                       title={isMinimized ? item.name : undefined}

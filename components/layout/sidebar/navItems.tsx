@@ -34,6 +34,7 @@ export const defaultNavItems: NavItem[] = [
     submenu: [
       { name: "Receiving", href: "/dashboard/receiving" },
       { name: "Barangay Affairs", href: "/dashboard/barangay-affairs" },
+      { name: "Social Services", href: "/dashboard/social-services" },
       { name: "Financial Assistance", href: "/dashboard/financial-assistance" },
       { name: "Use of Facilities", href: "/dashboard/use-of-facilities" },
       { name: "Appointment Meeting", href: "/dashboard/appointment-meeting" },
@@ -43,7 +44,7 @@ export const defaultNavItems: NavItem[] = [
   },
   {
     name: "Social Services",
-    href: "/dashboard/social-service",
+    href: "/dashboard/social-services",
     category: "Department",
     icon: <HeartHandshake size={20} />,
   },
@@ -55,6 +56,7 @@ export const defaultNavItems: NavItem[] = [
     submenu: [
       { name: "Receiving", href: "/dashboard/outgoing/receiving" },
       { name: "Barangay Affairs", href: "/dashboard/outgoing/barangay-affairs" },
+      { name: "Social Services", href: "/dashboard/outgoing/social-services" },
       { name: "Financial Assistance", href: "/dashboard/outgoing/financial-assistance" },
       { name: "Use of Facilities", href: "/dashboard/outgoing/use-of-facilities" },
       { name: "Appointment Meeting", href: "/dashboard/outgoing/appointment-meeting" },
