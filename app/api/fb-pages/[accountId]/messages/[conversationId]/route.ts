@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 
 interface FacebookMessage {
     id: string;
@@ -210,6 +211,30 @@ export async function POST(
 
                 if (response.ok) {
                     console.log('Message sent successfully:', data);
+
+                    // Log to backend for ORM Analytics
+                    try {
+                        const cookieStore = await cookies();
+                        const token = cookieStore.get('token')?.value;
+
+                        await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'}/sms/fb-logs`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                fb_account_id: accountId,
+                                fb_conversation_id: conversationId,
+                                message: message,
+                                recipient_id: recipientId,
+                                recipient_name: 'Contact' // We don't have the name here easily, so we use a placeholder
+                            })
+                        });
+                    } catch (logError) {
+                        console.error('Failed to log FB message to backend:', logError);
+                    }
+
                     // Return the new message in our format
                     return NextResponse.json({
                         id: data.message_id || `msg_${Date.now()}`,
