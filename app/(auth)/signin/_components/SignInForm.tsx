@@ -4,17 +4,16 @@ import { ThemeToggle } from "@/components/common";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
+import Link from "next/link";
 
 export default function SignInForm() {
-  const [flow, setFlow] = useState<"signIn" | "signUp">("signIn");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { accentColorValue } = useAccentColor();
 
-  const heading = flow === "signIn" ? "Sign In" : "Create Account";
-  const subheading =
-    flow === "signIn" ? "Enter your credentials to continue" : "Create your account to get started";
+  const heading = "Sign In";
+  const subheading = "Enter your credentials to continue";
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,8 +46,8 @@ export default function SignInForm() {
       console.log("Logged in user:", data.user);
 
       router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.message || "An unexpected error occurred");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "An unexpected error occurred");
     } finally {
       setIsLoading(false);
     }
@@ -122,9 +121,6 @@ export default function SignInForm() {
               onBlur={(e) => (e.target.style.borderColor = "")}
               placeholder="••••••••"
             />
-            {flow === "signUp" && (
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Password must be at least 8 characters</p>
-            )}
           </div>
 
           {/* Submit Button */}
@@ -146,22 +142,21 @@ export default function SignInForm() {
                 style={{ backgroundColor: `${accentColorValue}dd` }}
               />
             )}
-            <span className="relative z-10">{isLoading ? "Authenticating..." : flow === "signIn" ? "Sign In" : "Sign Up"}</span>
+            <span className="relative z-10">{isLoading ? "Authenticating..." : "Sign In"}</span>
           </button>
         </form>
 
         {/* Divider */}
         <div className="mt-8 pt-8 border-t border-zinc-200 dark:border-zinc-700">
           <div className="flex flex-row gap-2 text-sm justify-center">
-            <span className="text-zinc-600 dark:text-zinc-400">{flow === "signIn" ? "Don't have an account?" : "Already have an account?"}</span>
-            <button
-              type="button"
-              onClick={() => setFlow(flow === "signIn" ? "signUp" : "signIn")}
+            <span className="text-zinc-600 dark:text-zinc-400">Don&apos;t have an account?</span>
+            <Link
+              href="/signup"
               className="font-medium underline decoration-2 underline-offset-2 hover:no-underline cursor-pointer transition-colors"
               style={{ color: accentColorValue }}
             >
-              {flow === "signIn" ? "Sign up" : "Sign in"}
-            </button>
+              Sign up
+            </Link>
           </div>
         </div>
       </div>
