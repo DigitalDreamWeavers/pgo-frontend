@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "live:build": "next build && pm2 reload 1",
     "start": "next start",
     "lint": "eslint ."
   },
