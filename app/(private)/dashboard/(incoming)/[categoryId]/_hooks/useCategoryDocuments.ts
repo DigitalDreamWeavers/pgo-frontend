@@ -1,15 +1,15 @@
-import { useState, useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useMemo } from "react";
+import useSWR from "swr";
+import { fetcher } from "@/lib/fetcher";
 import { Document, DocumentFilters } from "../../types";
 import { CategoryCard } from "../../data";
 
 interface UseCategoryDocumentsProps {
     category?: CategoryCard;
-    refreshTrigger: number;
+    refreshTrigger?: number;
 }
 
-export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDocumentsProps) {
-    const router = useRouter();
+export function useCategoryDocuments({ category }: UseCategoryDocumentsProps) {
     const [tableSearchQuery, setTableSearchQuery] = useState("");
     const [sortField, setSortField] = useState<string | null>(null);
     const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
@@ -21,78 +21,48 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
         municipality: "",
         barangay: "",
     });
-    const [documents, setDocuments] = useState<Document[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(10);
 
-    // Initialize documents from API when category changes or refreshed
-    useEffect(() => {
-        const fetchDocuments = async () => {
-            if (!category) return;
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+    const url = category
+        ? `${baseUrl}/my-department/records?category=${encodeURIComponent(category.name)}`
+        : null;
 
-            setIsLoading(true);
-            try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'}/my-department/records?category=${encodeURIComponent(category.name)}`, {
-                    credentials: 'include',
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                });
+    const { data, error, isLoading, mutate } = useSWR(url, fetcher);
 
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-
-                    if (response.status === 401) {
-                        localStorage.removeItem('user');
-                        router.push('/');
-                        return;
-                    }
-
-                    throw new Error(errorData.error || errorData.message || `Failed to fetch documents (Status: ${response.status})`);
-                }
-
-                const data = await response.json();
-                // Map backend fields to frontend Document interface if necessary
-                const mappedDocs = (data.records.data || []).map((record: any) => ({
-                    id: record.id.toString(),
-                    no: record.id,
-                    code: record.control_no,
-                    dateReceived: record.date ? new Date(record.date).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                    }) : '',
-                    particulars: record.particulars,
-                    status: record.status || 'pending',
-                    municipality: record.municipality_address,
-                    barangay: record.organization_barangay,
-                    requitioner: record.name,
-                    contactNumber: record.contact,
-                    action_taken: record.action_taken,
-                    category: record.category,
-                    approvedAmount: record.amount_approved,
-                    remarksHistory: record.remarks_history || [],
-                    ...record
-                }));
-
-                setDocuments(mappedDocs);
-            } catch (error) {
-                console.error("Error fetching documents:", error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchDocuments();
-    }, [category, refreshTrigger]);
+    // Map backend fields to frontend Document interface
+    const documents = useMemo(() => {
+        if (!data?.records?.data) return [];
+        return (data.records.data as any[]).map((record: any) => ({
+            id: record.id.toString(),
+            no: record.id,
+            code: record.control_no,
+            dateReceived: record.date ? new Date(record.date).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+            }) : '',
+            particulars: record.particulars,
+            status: record.status || 'pending',
+            municipality: record.municipality_address,
+            barangay: record.organization_barangay,
+            requitioner: record.name,
+            contactNumber: record.contact,
+            action_taken: record.action_taken,
+            category: record.category,
+            approvedAmount: record.amount_approved,
+            remarksHistory: record.remarks_history || [],
+            ...record
+        }));
+    }, [data]);
 
     // Filtering and Sorting Logic
     const filteredAndSortedDocuments = useMemo(() => {
-        let filtered = documents.filter((doc) => {
+        let filtered = documents.filter((doc: Document) => {
             const query = tableSearchQuery.toLowerCase();
             if (query) {
-                const searchableFields = category?.columns?.map(col => String(doc[col.key] || '').toLowerCase()) || [];
+                const searchableFields = category?.columns?.map(col => String(doc[col.key as keyof Document] || '').toLowerCase()) || [];
                 const matchesSearch = searchableFields.some(field => field.includes(query));
                 if (!matchesSearch) return false;
             }
@@ -104,7 +74,7 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
 
             let matchesDateRange = true;
             if (filters.dateFrom || filters.dateTo) {
-                const docDate = doc.dateSubmittedRaw || (doc.dateReceived ? new Date(doc.dateReceived) : null);
+                const docDate = (doc as any).dateSubmittedRaw || (doc.dateReceived ? new Date(doc.dateReceived) : null);
                 if (docDate) {
                     if (filters.dateFrom) {
                         const fromDate = new Date(filters.dateFrom);
@@ -124,12 +94,12 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
 
         if (sortField) {
             filtered = [...filtered].sort((a, b) => {
-                const aValue = a[sortField];
-                const bValue = b[sortField];
+                const aValue = a[sortField as keyof Document];
+                const bValue = b[sortField as keyof Document];
 
                 if (['dateSubmittedRaw', 'dateReceived', 'dateServedProcess'].includes(sortField)) {
-                    const aDate = sortField === 'dateSubmittedRaw' ? aValue as Date : new Date(aValue as string);
-                    const bDate = sortField === 'dateSubmittedRaw' ? bValue as Date : new Date(bValue as string);
+                    const aDate = sortField === 'dateSubmittedRaw' ? aValue as unknown as Date : new Date(aValue as string);
+                    const bDate = sortField === 'dateSubmittedRaw' ? bValue as unknown as Date : new Date(bValue as string);
                     const comparison = aDate.getTime() - bDate.getTime();
                     return sortDirection === "asc" ? comparison : -comparison;
                 }
@@ -153,11 +123,6 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
     const startIndex = (currentPage - 1) * itemsPerPage;
     const endIndex = Math.min(startIndex + itemsPerPage, filteredAndSortedDocuments.length);
     const paginatedDocuments = filteredAndSortedDocuments.slice(startIndex, startIndex + itemsPerPage);
-
-    // Reset to page 1 when filters or search changes
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [tableSearchQuery, filters, sortField, sortDirection]);
 
     const activeFilterCount = useMemo(() => {
         return filters.status.length +
@@ -206,7 +171,7 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
     const handleDeleteDocument = async (id: string) => {
         setIsDeleting(true);
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'}/receiving-records/${id}`, {
+            const response = await fetch(`${baseUrl}/receiving-records/${id}`, {
                 method: 'DELETE',
                 credentials: 'include',
                 headers: {
@@ -216,10 +181,10 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error || errorData.message || "Failed to delete document");
+                throw new Error(errorData.message || errorData.error || "Failed to delete document");
             }
 
-            setDocuments(prev => prev.filter(doc => doc.id !== id));
+            await mutate();
             return true;
         } catch (error) {
             console.error("Error deleting document:", error);
@@ -231,8 +196,8 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
 
     return {
         documents,
-        setDocuments,
         isLoading,
+        error: error || null,
         isDeleting,
         handleDeleteDocument,
         tableSearchQuery,
@@ -253,5 +218,6 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
         endIndex,
         totalCount: filteredAndSortedDocuments.length,
         activeFilterCount,
+        refresh: () => mutate(),
     };
 }

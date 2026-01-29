@@ -10,7 +10,7 @@ import { toast } from "sonner";
 // Shared Components - Updated Paths
 import { useCategoryDocuments } from "./_hooks/useCategoryDocuments";
 import { useDocumentActions } from "./_hooks/useDocumentActions";
-import { CategoryHeader } from "../../_components/category/CategoryHeader"; // Correct import path
+import { CategoryHeader } from "../../_components/category/CategoryHeader";
 import { UnifiedSearchAndFilters } from "@/components/common/UnifiedSearchAndFilters";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { DocumentsPagination } from "../_components/DocumentsPagination";
@@ -19,29 +19,28 @@ import { AddDocumentModal } from "../_components/AddDocumentModal";
 import { DeleteConfirmationModal } from "../_components/DeleteConfirmationModal";
 import { Document } from "../types";
 import { DocumentRecord } from "@/lib/schemas";
+import { Loader2 } from "lucide-react";
 
 export default function CategoryPage() {
   const params = useParams();
   const categoryId = params.categoryId as string;
   const router = useRouter();
   const { setCustomBreadcrumbs } = useBreadcrumb();
+  const { accentColorValue } = useAccentColor();
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingDocument, setEditingDocument] = useState<Document | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
-
-  const { accentColorValue } = useAccentColor();
 
   const [user, setUser] = useState<{ department: string; role: string } | null>(null);
-  const userDepartment = user?.department || "";
-  const userRole = user?.role || "";
+
+  // Find category by ID
+  const category = incomingCategories.find((cat) => cat.id === categoryId);
 
   useEffect(() => {
     const userStr = localStorage.getItem('user');
     const parsedUser = userStr ? JSON.parse(userStr) : null;
     if (parsedUser) {
-      // Use setTimeout to avoid synchronous setState in effect which triggers a lint error
       setTimeout(() => {
         setUser({
           department: parsedUser.department || "",
@@ -51,14 +50,11 @@ export default function CategoryPage() {
     }
   }, []);
 
-  // Find category by ID
-  const category = incomingCategories.find((cat) => cat.id === categoryId);
-
   // Access Control: Redirect if user doesn't belong to this category and isn't 'receiving' (Super Admin skips check)
   useEffect(() => {
     if (user && category) {
-      const deptLower = userDepartment.toLowerCase();
-      const roleLower = userRole.toLowerCase();
+      const deptLower = (user.department || "").toLowerCase();
+      const roleLower = (user.role || "").toLowerCase();
       const catNameLower = category.name.toLowerCase();
 
       const hasAccess =
@@ -71,10 +67,12 @@ export default function CategoryPage() {
         router.push("/dashboard");
       }
     }
-  }, [user, category, router, userDepartment, userRole]);
+  }, [user, category, router]);
 
   // Custom hook for all document-related logic
   const {
+    isLoading,
+    refresh,
     isDeleting,
     handleDeleteDocument,
     tableSearchQuery,
@@ -95,11 +93,11 @@ export default function CategoryPage() {
     endIndex,
     totalCount,
     activeFilterCount,
-  } = useCategoryDocuments({ category, refreshTrigger });
+  } = useCategoryDocuments({ category, refreshTrigger: 0 });
 
   // Reused actions hook
   const { handleStatusChange, handleMarkComplete } = useDocumentActions({
-    refreshData: () => setRefreshTrigger(prev => prev + 1)
+    refreshData: refresh
   });
 
   // Set breadcrumbs
@@ -113,8 +111,8 @@ export default function CategoryPage() {
     return () => setCustomBreadcrumbs(null);
   }, [category, setCustomBreadcrumbs]);
 
-  // Handlers
   const handleDeleteClick = (documentId: string) => setDeleteId(documentId);
+
   const handleEditClick = (document: Document) => {
     setEditingDocument(document);
     setShowAddModal(true);
@@ -131,11 +129,14 @@ export default function CategoryPage() {
       toast.error(error.message || "Failed to delete document");
     }
   };
-  const handleCancelDelete = () => setDeleteId(null);
 
   if (!category) {
     notFound();
   }
+
+  const userRole = user?.role || "";
+  const userDepartment = user?.department || "";
+  const canAdd = userRole.toLowerCase() === 'super admin' || userDepartment.toLowerCase().includes('receiving');
 
   return (
     <>
@@ -145,7 +146,7 @@ export default function CategoryPage() {
         searchQuery={tableSearchQuery}
         onSearchChange={setTableSearchQuery}
         actions={
-          (userRole.toLowerCase() === 'super admin' || userDepartment.toLowerCase().includes('receiving')) ? (
+          canAdd ? (
             <button
               onClick={() => {
                 setEditingDocument(null);
@@ -170,21 +171,32 @@ export default function CategoryPage() {
         onResetFilters={resetFilters}
       />
 
-      {category?.columns && (
-        <DocumentsTable
-          documents={paginatedDocuments}
-          columns={category.columns}
-          sortField={sortField}
-          sortDirection={sortDirection}
-          startIndex={startIndex}
-          onSort={handleSort}
-          onEdit={handleEditClick}
-          onStatusChange={handleStatusChange}
-          onDelete={handleDeleteClick}
-          onMarkComplete={handleMarkComplete}
-          userDepartment={userDepartment}
-        />
-      )}
+      <div className="relative min-h-[400px]">
+        {isLoading && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/50 dark:bg-zinc-900/50 backdrop-blur-[1px] rounded-xl">
+            <div className="flex flex-col items-center gap-3">
+              <Loader2 className="w-10 h-10 animate-spin" style={{ color: accentColorValue }} />
+              <p className="text-sm font-medium text-zinc-500">Loading documents...</p>
+            </div>
+          </div>
+        )}
+
+        {category?.columns && (
+          <DocumentsTable
+            documents={paginatedDocuments}
+            columns={category.columns}
+            sortField={sortField}
+            sortDirection={sortDirection}
+            startIndex={startIndex}
+            onSort={handleSort}
+            onEdit={handleEditClick}
+            onStatusChange={handleStatusChange}
+            onDelete={handleDeleteClick}
+            onMarkComplete={handleMarkComplete}
+            userDepartment={userDepartment}
+          />
+        )}
+      </div>
 
       <DocumentsPagination
         currentPage={currentPage}
@@ -206,7 +218,7 @@ export default function CategoryPage() {
           setShowAddModal(false);
           setEditingDocument(null);
         }}
-        onSuccess={() => setRefreshTrigger((prev) => prev + 1)}
+        onSuccess={refresh}
         initialCategory={category.name}
         editData={editingDocument as unknown as DocumentRecord}
         userDepartment={userDepartment}
@@ -214,7 +226,7 @@ export default function CategoryPage() {
 
       <DeleteConfirmationModal
         isOpen={!!deleteId}
-        onClose={handleCancelDelete}
+        onClose={() => setDeleteId(null)}
         onConfirm={handleConfirmDelete}
         isDeleting={isDeleting}
       />

@@ -1,4 +1,4 @@
-import React from "react";
+
 import { NavItem } from "./types";
 import {
   LayoutDashboard,
@@ -53,14 +53,9 @@ export const defaultNavItems: NavItem[] = [
     category: "Department",
     icon: <Send size={20} />,
     submenu: [
-      { name: "Receiving", href: "/dashboard/outgoing/receiving" },
-      { name: "Barangay Affairs", href: "/dashboard/outgoing/barangay-affairs" },
-      { name: "Social Services", href: "/dashboard/outgoing/social-services" },
-      { name: "Financial Assistance", href: "/dashboard/outgoing/financial-assistance" },
-      { name: "Use of Facilities", href: "/dashboard/outgoing/use-of-facilities" },
-      { name: "Appointment Meeting", href: "/dashboard/outgoing/appointment-meeting" },
-      { name: "Other Request", href: "/dashboard/outgoing/other-request" },
-      { name: "Use of Vehicle", href: "/dashboard/outgoing/use-of-vehicle" },
+      { name: "Legal Docs", href: "/dashboard/outgoing/legal-docs" },
+      { name: "Memo", href: "/dashboard/outgoing/memo" },
+      { name: "Fuel Requests", href: "/dashboard/outgoing/fuel-requests" },
     ],
   },
   {
