@@ -11,7 +11,7 @@ interface ReviewFieldsProps {
 export function ReviewFields({ form, isReceiving, editData }: ReviewFieldsProps) {
     const { register } = form;
 
-    if (isReceiving || !editData) return null;
+    if (!editData) return null;
 
     return (
         <>

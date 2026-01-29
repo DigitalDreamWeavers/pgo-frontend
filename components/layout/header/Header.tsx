@@ -57,7 +57,7 @@ export function Header({ onSearchChange: _onSearchChange, searchQuery: _searchQu
       console.error("Logout API call failed", err);
     } finally {
       localStorage.removeItem("user");
-      router.push("/signin");
+      router.push("/");
     }
   }
 

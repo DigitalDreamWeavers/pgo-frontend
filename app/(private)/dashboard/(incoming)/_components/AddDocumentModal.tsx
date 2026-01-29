@@ -35,7 +35,7 @@ export function AddDocumentModal({
     onSuccess,
   });
 
-  const isReceiving = userDepartment.toLowerCase() === 'receiving';
+  const isReceiving = userDepartment.toLowerCase().includes('receiving');
 
   const handleClose = () => {
     onClose();

@@ -11,7 +11,7 @@ import { Loader2 } from "lucide-react";
 // Shared Components & Hooks
 import { useCategoryDocuments } from "../../_hooks/useCategoryDocuments";
 import { CategoryHeader } from "../../_components/category/CategoryHeader";
-import { CategoryFilters } from "../../_components/category/CategoryFilters";
+import { UnifiedSearchAndFilters } from "@/components/common/UnifiedSearchAndFilters";
 import { CategoryPagination } from "../../_components/category/CategoryPagination";
 import { DocumentsTable } from "../../_components/category/DocumentsTable";
 import { AddDocumentModal } from "../../_components/category/AddDocumentModal";
@@ -174,20 +174,67 @@ export default function CategoryPage() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
       <CategoryHeader category={category} />
 
-      <CategoryFilters
+      <UnifiedSearchAndFilters
         searchQuery={tableSearchQuery}
         onSearchChange={setTableSearchQuery}
-        onAddClick={() => {
-          setDocumentToEdit(null);
-          setIsAddModalOpen(true);
-        }}
+        actions={
+          <div className="flex items-center gap-3">
+            {/* Add Document Button */}
+            {(userRole.toLowerCase() === 'super admin' || (userDepartment.toLowerCase().includes('receiving') && category?.name.toLowerCase() === 'receiving')) && (
+              <button
+                onClick={() => {
+                  setDocumentToEdit(null);
+                  setIsAddModalOpen(true);
+                }}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl border font-medium whitespace-nowrap transition-all hover:shadow-lg text-white print:hidden"
+                style={{
+                  backgroundColor: accentColorValue,
+                  borderColor: accentColorValue,
+                }}
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+                <span>Add Document</span>
+              </button>
+            )}
+
+            {/* Print Button */}
+            <button
+              onClick={() => window.print()}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:shadow-lg transition-all font-medium whitespace-nowrap print:hidden"
+            >
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+                />
+              </svg>
+              <span>Print</span>
+            </button>
+          </div>
+        }
         activeFilterCount={activeFilterCount}
         filters={filters}
         onFilterChange={handleFilterChange}
         onResetFilters={resetFilters}
-        accentColorValue={accentColorValue}
-        userDepartment={userDepartment}
-        isReceivingCategory={false} // Outgoing tab never shows Add button in category view
       />
 
       <DocumentsTable

@@ -11,7 +11,8 @@ import { toast } from "sonner";
 import { useCategoryDocuments } from "./_hooks/useCategoryDocuments";
 import { useDocumentActions } from "./_hooks/useDocumentActions";
 import { CategoryHeader } from "../../_components/category/CategoryHeader"; // Correct import path
-import { DocumentsSearchAndFilters } from "../_components/DocumentsSearchAndFilters";
+import { UnifiedSearchAndFilters } from "@/components/common/UnifiedSearchAndFilters";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 import { DocumentsPagination } from "../_components/DocumentsPagination";
 import { DocumentsTable } from "../_components/DocumentsTable";
 import { AddDocumentModal } from "../_components/AddDocumentModal";
@@ -29,7 +30,8 @@ export default function CategoryPage() {
   const [editingDocument, setEditingDocument] = useState<Document | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const [showFilters, setShowFilters] = useState(false);
+
+  const { accentColorValue } = useAccentColor();
 
   const [user, setUser] = useState<{ department: string; role: string } | null>(null);
   const userDepartment = user?.department || "";
@@ -139,19 +141,33 @@ export default function CategoryPage() {
     <>
       <CategoryHeader category={category} />
 
-      <DocumentsSearchAndFilters
+      <UnifiedSearchAndFilters
         searchQuery={tableSearchQuery}
         onSearchChange={setTableSearchQuery}
-        onAddDocument={() => {
-          setEditingDocument(null);
-          setShowAddModal(true);
-        }}
+        actions={
+          (userRole.toLowerCase() === 'super admin' || userDepartment.toLowerCase().includes('receiving')) ? (
+            <button
+              onClick={() => {
+                setEditingDocument(null);
+                setShowAddModal(true);
+              }}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl border font-medium whitespace-nowrap transition-all hover:shadow-lg text-white"
+              style={{
+                backgroundColor: accentColorValue,
+                borderColor: accentColorValue,
+              }}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Add Document</span>
+            </button>
+          ) : null
+        }
         activeFilterCount={activeFilterCount}
         filters={filters}
         onFilterChange={handleFilterChange}
         onResetFilters={resetFilters}
-        showFilters={showFilters}
-        onToggleFilters={() => setShowFilters(!showFilters)}
       />
 
       {category?.columns && (
