@@ -194,6 +194,7 @@ export default function CategoryPage() {
             onDelete={handleDeleteClick}
             onMarkComplete={handleMarkComplete}
             userDepartment={userDepartment}
+            userRole={userRole}
           />
         )}
       </div>

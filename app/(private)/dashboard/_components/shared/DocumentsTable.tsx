@@ -19,6 +19,7 @@ interface DocumentsTableProps {
     onDelete: (documentId: string) => void;
     onMarkComplete?: (document: Document) => void;
     userDepartment: string;
+    userRole?: string;
 }
 
 export function DocumentsTable({
@@ -33,6 +34,7 @@ export function DocumentsTable({
     onDelete,
     onMarkComplete,
     userDepartment,
+    userRole,
 }: DocumentsTableProps) {
     const { accentColorValue } = useAccentColor();
     const router = useRouter();
@@ -180,7 +182,7 @@ export function DocumentsTable({
                                             onStatusChange={onStatusChange}
                                             onDelete={onDelete}
                                             onMarkComplete={onMarkComplete}
-                                            isReceiving={isReceiving}
+                                            isReceiving={isReceiving || userRole?.toLowerCase() === 'super admin'}
                                         />
                                     </td>
                                 </tr>

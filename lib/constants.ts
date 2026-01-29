@@ -1,5 +1,4 @@
 export const DEPARTMENTS = [
-    "Receiving",
     "Governor's Office",
     "Barangay Affairs",
     "Accounting",

@@ -21,6 +21,22 @@ export default function OutgoingCategoryPage() {
     const { accentColorValue } = useAccentColor();
 
     const category = outgoingCategories.find((cat) => cat.id === categoryId);
+
+    const [user, setUser] = useState<{ department: string; role: string } | null>(null);
+
+    useState(() => {
+        if (typeof window !== 'undefined') {
+            const userStr = localStorage.getItem('user');
+            const parsedUser = userStr ? JSON.parse(userStr) : null;
+            if (parsedUser) {
+                setUser({
+                    department: parsedUser.department || "",
+                    role: parsedUser.role || ""
+                });
+            }
+        }
+    });
+
     if (!category) {
         notFound();
     }
@@ -79,6 +95,9 @@ export default function OutgoingCategoryPage() {
         // Add other required fields if missing in OutgoingDocument but required by Document
     })) as unknown as Document[];
 
+    const userRole = user?.role || "";
+    const userDepartment = user?.department || "";
+
     return (
         <>
             <div className="mb-6">
@@ -134,7 +153,8 @@ export default function OutgoingCategoryPage() {
                     onEdit={() => { }} // TODO: Implement Edit
                     onStatusChange={() => { }} // Outgoing might not have status change same as Incoming
                     onDelete={handleDeleteClick}
-                    userDepartment="" // Outgoing might not need this specific restriction logic here yet
+                    userDepartment={userDepartment}
+                    userRole={userRole}
                 />
             </div>
 
