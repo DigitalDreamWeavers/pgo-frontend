@@ -12,4 +12,5 @@ export interface User {
     department: string;
     position?: string;
     status?: string;
+    sms_credits?: number;
 }

@@ -91,6 +91,34 @@ export function useUserManagement() {
         }
     };
 
+    const addSmsCredits = async (userId: string | number, amount: number) => {
+        try {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/${userId}/sms-credits`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                },
+                credentials: "include",
+                body: JSON.stringify({ credit_amount: amount }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || data.error || "Failed to add SMS credits");
+            }
+
+            toast.success("SMS credits added successfully");
+            fetchUsers();
+            return true;
+        } catch (error: any) {
+            console.error(error);
+            toast.error(error.message);
+            return false;
+        }
+    };
+
     useEffect(() => {
         fetchUsers();
     }, [fetchUsers]);
@@ -101,5 +129,6 @@ export function useUserManagement() {
         fetchUsers,
         saveUser,
         deleteUser,
+        addSmsCredits,
     };
 }

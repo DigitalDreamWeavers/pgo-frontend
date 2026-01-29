@@ -6,6 +6,8 @@ import {
     Shield,
     ShieldAlert,
     ShieldCheck,
+    PlusCircle,
+    Coins,
 } from "lucide-react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { User } from "../_types";
@@ -15,9 +17,10 @@ interface UserTableProps {
     isLoading: boolean;
     onEdit: (user: User) => void;
     onDelete: (id: string | number) => void;
+    onAddCredit: (user: User) => void;
 }
 
-export function UserTable({ users, isLoading, onEdit, onDelete }: UserTableProps) {
+export function UserTable({ users, isLoading, onEdit, onDelete, onAddCredit }: UserTableProps) {
     const { accentColorValue } = useAccentColor();
 
     const getRoleBadge = (role: string) => {
@@ -62,6 +65,7 @@ export function UserTable({ users, isLoading, onEdit, onDelete }: UserTableProps
                             <th className="px-6 py-4 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-500 uppercase tracking-wider">User</th>
                             <th className="px-6 py-4 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-500 uppercase tracking-wider">Role</th>
                             <th className="px-6 py-4 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-500 uppercase tracking-wider">Department</th>
+                            <th className="px-6 py-4 text-left text-xs font-semibold text-zinc-500 dark:text-zinc-500 uppercase tracking-wider">SMS Balance</th>
                             <th className="px-6 py-4 text-right text-xs font-semibold text-zinc-500 dark:text-zinc-500 uppercase tracking-wider">Actions</th>
                         </tr>
                     </thead>
@@ -116,8 +120,25 @@ export function UserTable({ users, isLoading, onEdit, onDelete }: UserTableProps
                                             )}
                                         </div>
                                     </td>
+                                    <td className="px-6 py-4">
+                                        <div className="flex items-center gap-2">
+                                            <div className="p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800">
+                                                <Coins className="w-3.5 h-3.5" style={{ color: accentColorValue }} />
+                                            </div>
+                                            <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                                ₱{Number(user.sms_credits || 0).toFixed(2)}
+                                            </span>
+                                        </div>
+                                    </td>
                                     <td className="px-6 py-4 text-right">
                                         <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <button
+                                                onClick={() => onAddCredit(user)}
+                                                className="p-2 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 text-zinc-500 hover:text-green-600 dark:hover:text-green-400 transition-colors"
+                                                title="Add SMS Credit"
+                                            >
+                                                <PlusCircle className="w-4 h-4" />
+                                            </button>
                                             <button
                                                 onClick={() => onEdit(user)}
                                                 className="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"

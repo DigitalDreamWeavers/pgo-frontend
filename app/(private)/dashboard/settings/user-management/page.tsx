@@ -7,9 +7,10 @@ import { Header } from "./_components/header";
 import { Filters } from "./_components/filters";
 import { UserTable } from "./_components/user-table";
 import { UserFormModal } from "./_components/user-form-modal";
+import { SmsCreditModal } from "./_components/sms-credit-modal";
 
 export default function UserManagementPage() {
-  const { users, isLoading, saveUser, deleteUser } = useUserManagement();
+  const { users, isLoading, saveUser, deleteUser, addSmsCredits } = useUserManagement();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [filterRole, setFilterRole] = useState<RoleFilter>("all");
@@ -17,6 +18,10 @@ export default function UserManagementPage() {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
+
+  // SMS Credit Modal State
+  const [isCreditModalOpen, setIsCreditModalOpen] = useState(false);
+  const [selectedUserForCredit, setSelectedUserForCredit] = useState<User | null>(null);
 
   // Filtered Users
   const filteredUsers = useMemo(() => {
@@ -51,6 +56,11 @@ export default function UserManagementPage() {
     setIsModalOpen(true);
   };
 
+  const openCreditModal = (user: User) => {
+    setSelectedUserForCredit(user);
+    setIsCreditModalOpen(true);
+  };
+
   return (
     <>
       <Header onAddUser={openCreateModal} />
@@ -67,6 +77,7 @@ export default function UserManagementPage() {
         isLoading={isLoading}
         onEdit={openEditModal}
         onDelete={deleteUser}
+        onAddCredit={openCreditModal}
       />
 
       <UserFormModal
@@ -74,6 +85,13 @@ export default function UserManagementPage() {
         onClose={() => setIsModalOpen(false)}
         onSubmit={saveUser}
         initialData={editingUser}
+      />
+
+      <SmsCreditModal
+        isOpen={isCreditModalOpen}
+        onClose={() => setIsCreditModalOpen(false)}
+        onSubmit={addSmsCredits}
+        user={selectedUserForCredit}
       />
     </>
   );
