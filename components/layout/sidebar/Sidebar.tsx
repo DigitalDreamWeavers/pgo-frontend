@@ -47,6 +47,8 @@ export function Sidebar({ navItems = defaultNavItems }: SidebarProps) {
       .map((item) => {
         // 1. Handle "Incoming" and "Outgoing" submenus
         if ((item.name === "Incoming" || item.name === "Outgoing") && item.submenu) {
+          if (roleLower === "super admin") return item;
+
           return {
             ...item,
             submenu: item.submenu.filter((sub) => {

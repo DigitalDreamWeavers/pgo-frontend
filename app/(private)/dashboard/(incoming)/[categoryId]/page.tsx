@@ -29,13 +29,18 @@ export default function CategoryPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-  const [userDepartment, setUserDepartment] = useState<string>("");
+  const [user, setUser] = useState<{ department: string; role: string } | null>(null);
+  const userDepartment = user?.department || "";
+  const userRole = user?.role || "";
 
   useEffect(() => {
     const userStr = localStorage.getItem('user');
-    const user = userStr ? JSON.parse(userStr) : null;
-    if (user?.department) {
-      setUserDepartment(user.department);
+    const parsedUser = userStr ? JSON.parse(userStr) : null;
+    if (parsedUser) {
+      setUser({
+        department: parsedUser.department || "",
+        role: parsedUser.role || ""
+      });
     }
   }, []);
 
@@ -43,20 +48,24 @@ export default function CategoryPage() {
   const category = incomingCategories.find((cat) => cat.id === categoryId);
   const isReceivingCategory = categoryId === 'receiving';
 
-  // Access Control: Redirect if user doesn't belong to this category and isn't 'receiving'
+  // Access Control: Redirect if user doesn't belong to this category and isn't 'receiving' (Super Admin skips check)
   useEffect(() => {
-    if (userDepartment && category) {
+    if (user && category) {
       const deptLower = userDepartment.toLowerCase();
+      const roleLower = userRole.toLowerCase();
       const catNameLower = category.name.toLowerCase();
 
-      const hasAccess = deptLower === 'receiving' || catNameLower === deptLower;
+      const hasAccess =
+        roleLower === 'super admin' ||
+        deptLower === 'receiving' ||
+        catNameLower === deptLower;
 
       if (!hasAccess) {
         toast.error("You don't have permission to access this category.");
         router.push("/dashboard");
       }
     }
-  }, [userDepartment, category, categoryId]);
+  }, [user, category, router, userDepartment, userRole]);
 
   // Custom hook for all document-related logic
   const {

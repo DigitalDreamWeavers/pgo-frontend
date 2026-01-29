@@ -1,35 +1,51 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
+/**
+ * Middleware for handling authentication and routing.
+ * It checks for the 'token' cookie to determine if a user is authenticated.
+ */
 export function middleware(request: NextRequest) {
-    // Get the token from the cookies
-    const token = request.cookies.get('token')?.value
+    const token = request.cookies.get('token')?.value;
+    const { pathname } = request.nextUrl;
 
-    // Define paths to ignore (public paths) - mainly for assets, api, etc but 
-    // the matcher config below handles most of this.
-    // We specifically want to check authentication for /dashboard
+    // 1. Define sets of routes
+    const isAuthPage = pathname.startsWith('/signin') || pathname.startsWith('/signup');
+    const isProtectedPage = pathname.startsWith('/dashboard') || pathname.startsWith('/profile'); // Add other private routes as needed
 
-    const isDashboardPath = request.nextUrl.pathname.startsWith('/dashboard')
-    const isSignInPath = request.nextUrl.pathname === '/signin' || request.nextUrl.pathname === '/'
-
-    // 1. If trying to access dashboard without token -> transform to /signin
-    if (isDashboardPath && !token) {
-        const url = request.nextUrl.clone()
-        url.pathname = '/signin'
-        return NextResponse.redirect(url)
+    // 2. Logic for root path '/'
+    if (pathname === '/') {
+        if (token) {
+            return NextResponse.redirect(new URL('/dashboard', request.url));
+        } else {
+            return NextResponse.redirect(new URL('/signin', request.url));
+        }
     }
 
-    // 2. If trying to access signin/home WITH token -> redirect to /dashboard
-    if (isSignInPath && token) {
-        const url = request.nextUrl.clone()
-        url.pathname = '/dashboard'
-        return NextResponse.redirect(url)
+    // 3. If the user is on an auth page (/signin or /signup) but is already authenticated
+    if (isAuthPage && token) {
+        return NextResponse.redirect(new URL('/dashboard', request.url));
     }
 
-    return NextResponse.next()
+    // 4. If the user is trying to access a protected page but is NOT authenticated
+    if (isProtectedPage && !token) {
+        // We can also store the intended destination in searchParams if we want to redirect back after login
+        const signinUrl = new URL('/signin', request.url);
+        // signinUrl.searchParams.set('callbackUrl', pathname); 
+        return NextResponse.redirect(signinUrl);
+    }
+
+    return NextResponse.next();
 }
 
-// Configure the paths that this middleware should run on
+/**
+ * Matcher configuration for the middleware.
+ * It will run on all routes except for:
+ * - api routes
+ * - static files (_next/static, _next/image)
+ * - public assets (favicon.ico, manifest.json, etc.)
+ * - common image formats
+ */
 export const config = {
     matcher: [
         /*
@@ -38,8 +54,8 @@ export const config = {
          * - _next/static (static files)
          * - _next/image (image optimization files)
          * - favicon.ico (favicon file)
-         * - files with extensions (e.g. .svg, .png, .jpg, .jpeg, .gif, .webp)
+         * - public files (images, icons, etc.)
          */
-        '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+        '/((?!api|_next/static|_next/image|favicon.ico|manifest.json|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js)$).*)',
     ],
-}
+};

@@ -24,31 +24,40 @@ export default function CategoryPage() {
   const { accentColorValue } = useAccentColor();
   const { setCustomBreadcrumbs } = useBreadcrumb();
 
-  const [userDepartment, setUserDepartment] = useState<string>("");
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [documentToDelete, setDocumentToDelete] = useState<string | null>(null);
-  const [documentToEdit, setDocumentToEdit] = useState<any>(null);
+  const [user, setUser] = useState<{ department: string; role: string } | null>(null);
+  const userDepartment = user?.department || "";
+  const userRole = user?.role || "";
 
   useEffect(() => {
     const userStr = localStorage.getItem('user');
-    const user = userStr ? JSON.parse(userStr) : null;
-    if (user?.department) {
-      setUserDepartment(user.department);
+    const parsedUser = userStr ? JSON.parse(userStr) : null;
+    if (parsedUser) {
+      setUser({
+        department: parsedUser.department || "",
+        role: parsedUser.role || ""
+      });
     }
   }, []);
 
   // Find category by ID
   const category = outgoingCategories.find((cat) => cat.id === categoryId);
 
-  // Access Control: Redirect if user doesn't belong to this category and isn't 'receiving'
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [documentToDelete, setDocumentToDelete] = useState<string | null>(null);
+  const [documentToEdit, setDocumentToEdit] = useState<any>(null);
+
+  // Access Control: Redirect if user doesn't belong to this category and isn't 'receiving' (Super Admin skips check)
   useEffect(() => {
-    if (userDepartment && category) {
+    if (user && category) {
       const deptLower = userDepartment.toLowerCase();
+      const roleLower = userRole.toLowerCase();
       const catNameLower = category.name.toLowerCase();
 
-      const hasAccess = deptLower === 'receiving' ||
+      const hasAccess =
+        roleLower === 'super admin' ||
+        deptLower === 'receiving' ||
         catNameLower === deptLower ||
         (deptLower === "social service" && catNameLower === "social services") ||
         (deptLower === "appointment meeting" && catNameLower === "appointment/meeting") ||
@@ -59,7 +68,7 @@ export default function CategoryPage() {
         router.push("/dashboard/outgoing");
       }
     }
-  }, [userDepartment, category, router]);
+  }, [user, category, router, userDepartment, userRole]);
 
   // Set breadcrumbs
   useEffect(() => {
