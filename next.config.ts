@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     // Proxy API calls to Laravel backend
     // This allows cookies to work since API calls are same-origin from browser perspective
     return {
-      beforeFiles: [
+      afterFiles: [
         {
           source: '/api/:path*',
           destination: `${process.env.API_INTERNAL_URL || 'http://localhost:8000/api'}/:path*`,
