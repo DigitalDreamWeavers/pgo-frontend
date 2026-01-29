@@ -49,4 +49,6 @@ export interface DocumentFilters {
     priority: string[];
     dateFrom: string;
     dateTo: string;
+    municipality?: string;
+    barangay?: string;
 }

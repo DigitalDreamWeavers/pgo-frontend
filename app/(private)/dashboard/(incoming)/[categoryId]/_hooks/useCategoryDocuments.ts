@@ -18,6 +18,8 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
         priority: [],
         dateFrom: "",
         dateTo: "",
+        municipality: "",
+        barangay: "",
     });
     const [documents, setDocuments] = useState<Document[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -97,6 +99,8 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
 
             const matchesStatus = filters.status.length === 0 || filters.status.includes(String(doc.status || ''));
             const matchesPriority = filters.priority.length === 0 || filters.priority.includes(String(doc.priority || ''));
+            const matchesMunicipality = !filters.municipality || String(doc.municipality || '').toLowerCase() === filters.municipality.toLowerCase();
+            const matchesBarangay = !filters.barangay || String(doc.barangay || '').toLowerCase() === filters.barangay.toLowerCase();
 
             let matchesDateRange = true;
             if (filters.dateFrom || filters.dateTo) {
@@ -115,7 +119,7 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
                 }
             }
 
-            return matchesStatus && matchesPriority && matchesDateRange;
+            return matchesStatus && matchesPriority && matchesMunicipality && matchesBarangay && matchesDateRange;
         });
 
         if (sortField) {
@@ -156,7 +160,12 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
     }, [tableSearchQuery, filters, sortField, sortDirection]);
 
     const activeFilterCount = useMemo(() => {
-        return filters.status.length + filters.priority.length + (filters.dateFrom ? 1 : 0) + (filters.dateTo ? 1 : 0);
+        return filters.status.length +
+            filters.priority.length +
+            (filters.dateFrom ? 1 : 0) +
+            (filters.dateTo ? 1 : 0) +
+            (filters.municipality ? 1 : 0) +
+            (filters.barangay ? 1 : 0);
     }, [filters]);
 
     const handleSort = (field: string) => {
@@ -182,7 +191,14 @@ export function useCategoryDocuments({ category, refreshTrigger }: UseCategoryDo
     };
 
     const resetFilters = () => {
-        setFilters({ status: [], priority: [], dateFrom: "", dateTo: "" });
+        setFilters({
+            status: [],
+            priority: [],
+            dateFrom: "",
+            dateTo: "",
+            municipality: "",
+            barangay: ""
+        });
         setTableSearchQuery("");
     };
 
