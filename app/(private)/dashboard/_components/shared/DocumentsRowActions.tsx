@@ -2,8 +2,8 @@
 
 import { useState, useRef } from "react";
 import { MoreHorizontal, Edit2, Trash2, RefreshCcw, ChevronRight, CheckCircle } from "lucide-react";
-import { Document } from "../types";
-import { getStatusColor } from "../utils/documentUtils";
+import { Document } from "../../types";
+import { getStatusColor } from "../../utils/documentUtils";
 import { DOCUMENT_STATUSES } from "@/lib/constants";
 
 interface DocumentsRowActionsProps {

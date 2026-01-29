@@ -26,7 +26,7 @@ import {
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 import { toast } from "sonner";
-import { getStatusColor } from "../../utils/documentUtils";
+import { getStatusColor } from "../../../utils/documentUtils";
 
 export default function DocumentDetailedPage() {
     const params = useParams();

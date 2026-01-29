@@ -1,42 +1,55 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { X, Upload, CheckCircle, Loader2 } from "lucide-react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
-import { useOutgoingDocuments } from "../_hooks/useOutgoingDocuments";
+import { useOutgoingActions } from "../_hooks/useOutgoingActions";
 import { toast } from "sonner";
+import { outgoingCategories } from "../data";
 
 interface AddOutgoingModalProps {
     isOpen: boolean;
     onClose: () => void;
     onSuccess?: () => void;
-    category: "Legal Document" | "Memo" | "Fuel Request";
+    category: "Legal Docs" | "Memo" | "Fuel Requests"; // Match names from outgoingCategories
 }
 
 export function AddOutgoingModal({ isOpen, onClose, onSuccess, category }: AddOutgoingModalProps) {
     const { accentColorValue } = useAccentColor();
-    const { addDocument } = useOutgoingDocuments(
-        category === "Legal Document" ? "legal_docs" :
-            category === "Memo" ? "memo" : "fuel_requests"
-    );
+    const { addDocument } = useOutgoingActions();
 
     const [file, setFile] = useState<File | null>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // Form States
-    const [particulars, setParticulars] = useState("");
-    const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+    // Dynamic Form State
+    const [formData, setFormData] = useState<Record<string, string>>({});
 
-    // Specific Fields
-    const [type, setType] = useState(""); // Legal
-    const [recipient, setRecipient] = useState(""); // Memo
-    const [vehicle, setVehicle] = useState(""); // Fuel
-    const [driver, setDriver] = useState(""); // Fuel
-    const [amount, setAmount] = useState(""); // Fuel
+    const categoryConfig = outgoingCategories.find(c => c.name === category);
 
-    if (!isOpen) return null;
+    useEffect(() => {
+        if (isOpen) {
+            // Initialize form data with defaults
+            const initialData: Record<string, string> = {};
+            categoryConfig?.formFields.forEach(field => {
+                if (field.type === 'date') {
+                    initialData[field.name] = new Date().toISOString().split('T')[0];
+                } else {
+                    initialData[field.name] = "";
+                }
+            });
+            setFormData(initialData);
+            setFile(null);
+        }
+    }, [isOpen, categoryConfig]);
+
+
+    if (!isOpen || !categoryConfig) return null;
+
+    const handleInputChange = (name: string, value: string) => {
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
 
     const handleDragOver = (e: React.DragEvent) => {
         e.preventDefault();
@@ -61,45 +74,24 @@ export function AddOutgoingModal({ isOpen, onClose, onSuccess, category }: AddOu
         setIsSubmitting(true);
 
         try {
-            const formData = new FormData();
-            formData.append("date", date);
-            formData.append("particulars", particulars);
+            const submitData = new FormData();
 
-            // Map UI category to Backend category
-            const backendCategory =
-                category === "Legal Document" ? "legal_docs" :
-                    category === "Memo" ? "memo" : "fuel_requests";
+            // Append all dynamic fields
+            Object.entries(formData).forEach(([key, value]) => {
+                submitData.append(key, value);
+            });
 
-            formData.append("category", backendCategory);
-
-            if (category === "Legal Document") {
-                formData.append("type", type);
-            } else if (category === "Memo") {
-                formData.append("recipient", recipient);
-            } else if (category === "Fuel Request") {
-                formData.append("vehicle", vehicle);
-                formData.append("driver", driver);
-                formData.append("amount", amount);
-            }
+            // Backend Category
+            submitData.append("category", categoryConfig.backendCategory);
 
             if (file) {
-                formData.append("file", file);
+                submitData.append("file", file);
             }
 
-            await addDocument(formData);
+            await addDocument(submitData);
             toast.success(`${category} added successfully!`);
             if (onSuccess) onSuccess();
             onClose();
-
-            // Reset form
-            setParticulars("");
-            setFile(null);
-            setType("");
-            setRecipient("");
-            setVehicle("");
-            setDriver("");
-            setAmount("");
-            setDate(new Date().toISOString().split('T')[0]);
 
         } catch (error) {
             console.error(error);
@@ -117,7 +109,7 @@ export function AddOutgoingModal({ isOpen, onClose, onSuccess, category }: AddOu
                 <div className="flex items-center justify-between p-6 border-b border-zinc-100 dark:border-zinc-800">
                     <div>
                         <h3 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 font-cinzel">
-                            Add New {category}
+                            Add New {categoryConfig.name}
                         </h3>
                         <p className="text-sm text-zinc-500 mt-1">
                             Fill in the details and upload the document.
@@ -135,108 +127,32 @@ export function AddOutgoingModal({ isOpen, onClose, onSuccess, category }: AddOu
                 <div className="p-6 overflow-y-auto custom-scrollbar">
                     <form id="add-outgoing-form" onSubmit={handleSubmit} className="space-y-6">
 
-                        {/* Common: Date */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                Date
-                            </label>
-                            <input
-                                type="date"
-                                required
-                                value={date}
-                                onChange={(e) => setDate(e.target.value)}
-                                className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                            />
-                        </div>
-
-                        {/* Common: Particulars / Subject */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                {category === "Memo" ? "Subject" : "Particulars / Description"}
-                            </label>
-                            <textarea
-                                required
-                                value={particulars}
-                                onChange={(e) => setParticulars(e.target.value)}
-                                placeholder="Enter details..."
-                                className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all min-h-[100px] resize-none"
-                            />
-                        </div>
-
-                        {/* Feature Specific Fields */}
-                        {category === "Legal Document" && (
-                            <div className="space-y-2">
+                        {categoryConfig.formFields.map((field) => (
+                            <div key={field.name} className="space-y-2">
                                 <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                    Document Type
+                                    {field.label}
                                 </label>
-                                <input
-                                    type="text"
-                                    placeholder="e.g. MOA, Deed, Contract"
-                                    value={type}
-                                    onChange={(e) => setType(e.target.value)}
-                                    className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                                />
-                            </div>
-                        )}
-
-                        {category === "Memo" && (
-                            <div className="space-y-2">
-                                <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                    Recipient
-                                </label>
-                                <input
-                                    type="text"
-                                    placeholder="e.g. All Departments"
-                                    value={recipient}
-                                    onChange={(e) => setRecipient(e.target.value)}
-                                    className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                                />
-                            </div>
-                        )}
-
-                        {category === "Fuel Request" && (
-                            <>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                            Vehicle
-                                        </label>
-                                        <input
-                                            type="text"
-                                            placeholder="model/plate no."
-                                            value={vehicle}
-                                            onChange={(e) => setVehicle(e.target.value)}
-                                            className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                            Driver
-                                        </label>
-                                        <input
-                                            type="text"
-                                            placeholder="Name"
-                                            value={driver}
-                                            onChange={(e) => setDriver(e.target.value)}
-                                            className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                        Amount (PHP)
-                                    </label>
+                                {field.type === 'textarea' ? (
+                                    <textarea
+                                        required={field.required}
+                                        value={formData[field.name] || ''}
+                                        onChange={(e) => handleInputChange(field.name, e.target.value)}
+                                        placeholder={field.placeholder}
+                                        className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all min-h-[100px] resize-none"
+                                    />
+                                ) : (
                                     <input
-                                        type="number"
-                                        step="0.01"
-                                        placeholder="0.00"
-                                        value={amount}
-                                        onChange={(e) => setAmount(e.target.value)}
+                                        type={field.type}
+                                        required={field.required}
+                                        value={formData[field.name] || ''}
+                                        onChange={(e) => handleInputChange(field.name, e.target.value)}
+                                        placeholder={field.placeholder}
+                                        step={field.type === 'number' ? "0.01" : undefined}
                                         className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
                                     />
-                                </div>
-                            </>
-                        )}
+                                )}
+                            </div>
+                        ))}
 
                         {/* File Upload */}
                         <div className="space-y-2">

@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import useSWR from "swr";
 import { fetcher } from "@/lib/fetcher";
-import { Document, DocumentFilters } from "../../types";
+import { Document, DocumentFilters } from "../../../types";
 import { CategoryCard } from "../../data";
 
 interface UseCategoryDocumentsProps {

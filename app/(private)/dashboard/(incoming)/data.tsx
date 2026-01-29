@@ -1,7 +1,4 @@
-export interface ColumnDef {
-  key: string;
-  label: string;
-}
+import { ColumnDef } from "../types";
 export interface CategoryCard {
   id: string;
   name: string;

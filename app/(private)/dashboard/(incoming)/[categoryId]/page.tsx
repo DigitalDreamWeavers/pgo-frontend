@@ -13,11 +13,11 @@ import { useDocumentActions } from "./_hooks/useDocumentActions";
 import { CategoryHeader } from "../../_components/category/CategoryHeader";
 import { UnifiedSearchAndFilters } from "@/components/common/UnifiedSearchAndFilters";
 import { useAccentColor } from "@/contexts/AccentColorContext";
-import { DocumentsPagination } from "../_components/DocumentsPagination";
-import { DocumentsTable } from "../_components/DocumentsTable";
+import { DocumentsPagination } from "../../_components/shared/DocumentsPagination";
+import { DocumentsTable } from "../../_components/shared/DocumentsTable";
 import { AddDocumentModal } from "../_components/AddDocumentModal";
-import { DeleteConfirmationModal } from "../_components/DeleteConfirmationModal";
-import { Document } from "../types";
+import { DeleteConfirmationModal } from "../../_components/shared/DeleteConfirmationModal";
+import { Document } from "../../types";
 import { DocumentRecord } from "@/lib/schemas";
 import { Loader2 } from "lucide-react";
 

@@ -1,5 +1,12 @@
+
+export interface ColumnDef {
+    key: string;
+    label: string;
+    render?: (item: any) => React.ReactNode;
+}
+
 export interface Document {
-    id: string;
+    id: string | number;
     documentNumber?: string;
     title?: string;
     requester?: string;
