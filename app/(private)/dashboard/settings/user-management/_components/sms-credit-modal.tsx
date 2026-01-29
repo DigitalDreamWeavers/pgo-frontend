@@ -98,7 +98,7 @@ export function SmsCreditModal({ isOpen, onClose, onSubmit, user }: SmsCreditMod
                             <div className="flex items-center gap-2 px-1">
                                 <div className="h-1.5 w-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
                                 <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">
-                                    Current Balance: ₱{(user.sms_credits ?? 0).toFixed(2)}
+                                    Current Balance: ₱{Number(user.sms_credits ?? 0).toFixed(2)}
                                 </p>
                             </div>
                         </div>
