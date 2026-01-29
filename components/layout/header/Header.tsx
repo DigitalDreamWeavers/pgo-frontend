@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useAccentColor } from "@/contexts/AccentColorContext";
-import { HeaderProps } from "./types";
+import { User } from "@/types/user";
 import { SidebarToggle } from "./SidebarToggle";
 import { WelcomeUser } from "./WelcomeUser";
 import { EmailsMenu } from "./EmailsMenu";
@@ -12,13 +12,13 @@ import { NotificationsMenu } from "./NotificationsMenu";
 import { UserMenu } from "./UserMenu";
 import { SmsCreditMenu } from "./SmsCreditMenu";
 
-export function Header({ onSearchChange: _onSearchChange, searchQuery: _searchQuery }: HeaderProps) {
+export function Header() {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notificationCount, setNotificationCount] = useState(3);
   const [showEmails, setShowEmails] = useState(false);
   const [emailCount, setEmailCount] = useState(5);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
 
   const router = useRouter();
   const { isMinimized, toggleMinimize } = useSidebar();
@@ -35,8 +35,6 @@ export function Header({ onSearchChange: _onSearchChange, searchQuery: _searchQu
     }
   }, []);
 
-  void _onSearchChange;
-  void _searchQuery;
 
   const userEmail = user?.email || "";
   const userInitial = user?.first_name ? user.first_name[0].toUpperCase() : (user?.email ? user.email[0].toUpperCase() : "U");
