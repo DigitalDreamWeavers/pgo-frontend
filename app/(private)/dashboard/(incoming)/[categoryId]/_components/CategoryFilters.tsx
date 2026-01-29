@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { DocumentFilters } from "../../types";
+import { DocumentFilters } from "../../../types";
 
 export interface CategoryFiltersProps {
     searchQuery: string;
