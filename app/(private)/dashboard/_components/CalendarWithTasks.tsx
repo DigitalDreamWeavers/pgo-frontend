@@ -150,7 +150,6 @@ export function CalendarWithTasks() {
         const isToday = date.toDateString() === new Date().toDateString();
         const isSelected = date.toDateString() === selectedDate.toDateString();
         const dayTasks = getTasksForDate(date);
-        const hasActiveTasks = dayTasks.some(task => !task.completed);
 
         calendarDays.push(
             <button

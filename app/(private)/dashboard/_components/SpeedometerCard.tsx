@@ -17,7 +17,6 @@ export function SpeedometerCard({
   value, // 0-100
   icon,
   subtitle,
-  color = "green",
   maxValue = 100,
 }: SpeedometerCardProps) {
   // Clamp value between 0 and maxValue

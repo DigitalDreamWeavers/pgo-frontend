@@ -10,25 +10,33 @@ interface SmsCreditMenuProps {
     accentColor: string;
 }
 
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { SmsSchema } from "@/lib/schemas";
+
 export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [balance, setBalance] = useState<number | null>(null);
-    const [isSending, setIsSending] = useState(false);
     const [mounted, setMounted] = useState(false);
 
-    useEffect(() => {
-        setMounted(true);
-        fetchBalance();
-    }, []);
-
-    const [form, setForm] = useState({
-        contact_number: "",
-        message: "",
+    const {
+        register,
+        handleSubmit,
+        reset,
+        control,
+        formState: { errors, isSubmitting },
+    } = useForm<z.infer<typeof SmsSchema>>({
+        resolver: zodResolver(SmsSchema),
+        defaultValues: {
+            contact_number: "",
+            message: "",
+        },
     });
 
-    const [errors, setErrors] = useState({
-        contact_number: "",
-        message: "",
+    const watchedMessage = useWatch({
+        control,
+        name: "message",
     });
 
     const fetchBalance = async () => {
@@ -51,11 +59,13 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
         }
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsSending(true);
-        setErrors({ contact_number: "", message: "" });
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setMounted(true);
+        fetchBalance();
+    }, []);
 
+    const onFormSubmit = async (data: z.infer<typeof SmsSchema>) => {
         try {
             const response = await fetch(
                 `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/sms/send-one`,
@@ -66,33 +76,26 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
                         "Content-Type": "application/json",
                     },
                     body: JSON.stringify({
-                        contact_number: form.contact_number,
-                        message: form.message,
-                        recipient: form.contact_number
+                        contact_number: data.contact_number,
+                        message: data.message,
+                        recipient: data.contact_number
                     }),
                 }
             );
 
-            const data = await response.json();
+            const responseData = await response.json();
 
             if (response.ok) {
                 toast.success("SMS sent successfully!");
-                setForm({ contact_number: "", message: "" });
+                reset();
                 setIsOpen(false);
                 fetchBalance();
             } else {
-                if (data.errors) {
-                    setErrors({
-                        contact_number: data.errors.contact_number?.[0] || "",
-                        message: data.errors.message?.[0] || "",
-                    });
-                }
-                toast.error(data.message || "Failed to send SMS.");
+                toast.error(responseData.message || "Failed to send SMS.");
             }
-        } catch (error: any) {
-            toast.error(error.message || "An error occurred while sending SMS.");
-        } finally {
-            setIsSending(false);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "An error occurred while sending SMS.";
+            toast.error(message);
         }
     };
 
@@ -135,7 +138,7 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
                                 </button>
                             </div>
 
-                            <form onSubmit={handleSubmit} className="space-y-6">
+                            <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-6">
                                 <div className="space-y-2">
                                     <label className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 ml-1">
                                         Recipient Number
@@ -144,14 +147,13 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
                                         <input
                                             type="text"
                                             placeholder="09XXXXXXXXX"
-                                            value={form.contact_number}
-                                            onChange={(e) => setForm({ ...form, contact_number: e.target.value })}
+                                            {...register("contact_number")}
                                             className={`w-full px-4 py-3 rounded-2xl border bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-4 transition-all text-sm font-medium ${errors.contact_number ? "border-red-500 ring-red-500/10" : "focus:ring-zinc-500/5 focus:border-zinc-400 dark:focus:border-zinc-600"
                                                 }`}
                                         />
                                     </div>
                                     {errors.contact_number && (
-                                        <p className="text-xs text-red-500 font-medium ml-1">{errors.contact_number}</p>
+                                        <p className="text-xs text-red-500 font-medium ml-1">{errors.contact_number.message}</p>
                                     )}
                                 </div>
 
@@ -162,34 +164,33 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
                                     <textarea
                                         rows={5}
                                         placeholder="Write your message here..."
-                                        value={form.message}
-                                        onChange={(e) => setForm({ ...form, message: e.target.value })}
+                                        {...register("message")}
                                         className={`w-full px-4 py-3 rounded-2xl border bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-4 transition-all resize-none text-sm font-medium leading-relaxed ${errors.message ? "border-red-500 ring-red-500/10" : "focus:ring-zinc-500/5 focus:border-zinc-400 dark:focus:border-zinc-600"
                                             }`}
                                     />
                                     {errors.message && (
-                                        <p className="text-xs text-red-500 font-medium ml-1">{errors.message}</p>
+                                        <p className="text-xs text-red-500 font-medium ml-1">{errors.message.message}</p>
                                     )}
                                     <div className="flex justify-between items-center px-1">
                                         <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">
-                                            {form.message.length} characters
+                                            {(watchedMessage || "").length} characters
                                         </span>
                                         <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">
-                                            Est. Cost: ₱{(Math.ceil(form.message.length / 150) * 0.40).toFixed(2)}
+                                            Est. Cost: ₱{(Math.ceil((watchedMessage || "").length / 150) * 0.40).toFixed(2)}
                                         </span>
                                     </div>
                                 </div>
 
                                 <button
                                     type="submit"
-                                    disabled={isSending}
+                                    disabled={isSubmitting}
                                     className="w-full py-4 rounded-2xl text-white font-bold flex items-center justify-center gap-3 transition-all hover:translate-y-[-2px] hover:shadow-xl active:translate-y-[0] disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none"
                                     style={{
                                         backgroundColor: accentColor,
                                         boxShadow: `0 10px 20px -5px ${accentColor}40`
                                     }}
                                 >
-                                    {isSending ? (
+                                    {isSubmitting ? (
                                         <Loader2 size={20} className="animate-spin" />
                                     ) : (
                                         <>

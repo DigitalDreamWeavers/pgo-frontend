@@ -2,8 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
-import { incomingCategories, assignableCategories } from "../../(incoming)/data"; // Adjust path or move data
+import { assignableCategories } from "../../(incoming)/data"; // Adjust path or move data
 import { toast } from "sonner";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { DocumentSchema } from "@/lib/schemas";
 
 interface AddDocumentModalProps {
   isOpen: boolean;
@@ -50,7 +54,6 @@ export function AddDocumentModal({
   userDepartment = "",
 }: AddDocumentModalProps) {
   const { accentColorValue } = useAccentColor();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
   const isReceiving = userDepartment.toLowerCase() === 'receiving';
@@ -61,33 +64,47 @@ export function AddDocumentModal({
     ? initialCategory
     : "Receiving";
 
-  const [formData, setFormData] = useState({
-    control_no: "",
-    date: new Date().toISOString().split("T")[0],
-    particulars: "",
-    department: initialDept,
-    category: initialCategory || (assignableCategories[0]?.name || ""),
-    organization_barangay: "",
-    municipality_address: "",
-    name: "",
-    contact: "",
-    action_taken: "",
-    amount_approved: "",
-    status: "pending",
-    type: "",
-    district: "",
-    requisitioner: "",
-    remarks: "",
-    new_remark: "",
-    province: "Tarlac",
-    images: [] as File[],
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    watch,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<z.infer<typeof DocumentSchema>>({
+    resolver: zodResolver(DocumentSchema),
+    defaultValues: {
+      control_no: "",
+      date: new Date().toISOString().split("T")[0],
+      particulars: "",
+      department: initialDept,
+      category: initialCategory || (assignableCategories[0]?.name || ""),
+      organization_barangay: "",
+      municipality_address: "",
+      name: "",
+      contact: "",
+      action_taken: "",
+      amount_approved: "",
+      status: "pending",
+      type: "",
+      district: "",
+      requisitioner: "",
+      remarks: "",
+      new_remark: "",
+      province: "Tarlac",
+      images: [],
+    }
   });
+
+  const watchedCategory = watch("category");
+  const watchedImages = watch("images");
 
   // Reset form when modal opens or initialCategory changes
   useEffect(() => {
     if (isOpen) {
       if (editData) {
-        setFormData({
+        reset({
           control_no: editData.control_no || editData.code || "",
           date: editData.date ? new Date(editData.date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
           particulars: editData.particulars || "",
@@ -109,7 +126,7 @@ export function AddDocumentModal({
           images: [],
         });
       } else {
-        setFormData({
+        reset({
           control_no: "",
           date: new Date().toISOString().split("T")[0],
           particulars: "",
@@ -132,7 +149,7 @@ export function AddDocumentModal({
         });
       }
     }
-  }, [isOpen, initialCategory, initialDept, editData]);
+  }, [isOpen, initialCategory, initialDept, editData, reset]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -140,26 +157,45 @@ export function AddDocumentModal({
     }
   }, [isOpen]);
 
+  // Effect to update department when category changes
+  useEffect(() => {
+    const value = watchedCategory;
+    if (value) {
+      const matchingDept = DEPARTMENTS.find(d =>
+        d.toLowerCase().replace(/\s/g, '') === value.toLowerCase().replace(/\s/g, '') ||
+        (value === "Financial Assistance" && d === "Financial Assistance") ||
+        (value === "Barangay Affairs" && d === "Barangay Affairs") ||
+        (value === "Use of Facilities" && d === "Use Of Facilities") ||
+        (value === "Use of Vehicle and Ambulance" && d === "Use of Vehicle Ambulance") ||
+        (value === "Appointment/Meeting" && d === "Appointment Meeting") ||
+        (value === "Other Request" && d === "Other Request")
+      );
+      if (matchingDept) {
+        setValue("department", matchingDept);
+      }
+    }
+  }, [watchedCategory, setValue]);
+
+
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
+  const onFormSubmit = async (data: z.infer<typeof DocumentSchema>) => {
     try {
       const url = editData
         ? `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/my-department/records/${editData.id}`
         : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/receiving-records`;
 
       const formDataToSend = new FormData();
-      Object.entries(formData).forEach(([key, value]) => {
+      Object.entries(data).forEach(([key, value]) => {
         if (key === 'images') {
-          (value as File[]).forEach((file) => {
-            formDataToSend.append('images[]', file);
-          });
+          if (Array.isArray(value)) {
+            (value as File[]).forEach((file) => {
+              formDataToSend.append('images[]', file);
+            });
+          }
         } else if (key === 'amount_approved') {
           formDataToSend.append(key, value ? String(parseFloat(value as string)) : '');
-        } else {
+        } else if (value !== undefined && value !== null) {
           formDataToSend.append(key, String(value));
         }
       });
@@ -178,20 +214,20 @@ export function AddDocumentModal({
         body: formDataToSend,
       });
 
-      const data = await response.json();
+      const responseData = await response.json();
 
       if (!response.ok) {
         if (response.status === 401) {
           throw new Error("Session expired or invalid. Please log in again.");
         }
         if (response.status === 403) {
-          throw new Error(data.error || "You do not have permission to perform this action.");
+          throw new Error(responseData.error || "You do not have permission to perform this action.");
         }
-        if (response.status === 422 && data.errors) {
-          const errorMessages = Object.values(data.errors).flat().join(". ");
+        if (response.status === 422 && responseData.errors) {
+          const errorMessages = Object.values(responseData.errors).flat().join(". ");
           throw new Error(errorMessages || "Validation failed");
         }
-        throw new Error(data.message || data.error || `Failed to ${editData ? 'update' : 'create'} document`);
+        throw new Error(responseData.message || responseData.error || `Failed to ${editData ? 'update' : 'create'} document`);
       }
 
       toast.success(`Document ${editData ? 'updated' : 'created'} successfully`);
@@ -200,52 +236,12 @@ export function AddDocumentModal({
     } catch (error: any) {
       console.error("Error creating document:", error);
       toast.error(error.message || "An unexpected error occurred");
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   const handleClose = () => {
     setIsSuccess(false);
     onClose();
-  };
-
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
-    const { name, value, type } = e.target as HTMLInputElement;
-
-    if (type === 'file') {
-      const files = (e.target as HTMLInputElement).files;
-      if (files) {
-        setFormData(prev => ({
-          ...prev,
-          images: Array.from(files)
-        }));
-      }
-      return;
-    }
-
-    setFormData((prev) => {
-      const newData = { ...prev, [name]: value };
-      if (name === "category") {
-        const matchingDept = DEPARTMENTS.find(d =>
-          d.toLowerCase().replace(/\s/g, '') === value.toLowerCase().replace(/\s/g, '') ||
-          (value === "Financial Assistance" && d === "Financial Assistance") ||
-          (value === "Barangay Affairs" && d === "Barangay Affairs") ||
-          (value === "Use of Facilities" && d === "Use Of Facilities") ||
-          (value === "Use of Vehicle and Ambulance" && d === "Use of Vehicle Ambulance") ||
-          (value === "Appointment/Meeting" && d === "Appointment Meeting") ||
-          (value === "Other Request" && d === "Other Request")
-        );
-        if (matchingDept) {
-          newData.department = matchingDept;
-        }
-      }
-      return newData;
-    });
   };
 
   return (
@@ -298,80 +294,85 @@ export function AddDocumentModal({
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+            <form onSubmit={handleSubmit(onFormSubmit)} className="flex-1 overflow-y-auto p-6 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {isReceiving && (
                   <>
                     <div>
                       <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Date *</label>
-                      <input type="date" name="date" required value={formData.date} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
+                      <input type="date" {...register("date")} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
+                      {errors.date && <p className="text-xs text-red-500 mt-1">{errors.date.message}</p>}
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Control No *</label>
-                      <input type="text" name="control_no" required value={formData.control_no} onChange={handleChange} placeholder="REC-2024-001" className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
+                      <input type="text" {...register("control_no")} placeholder="REC-2024-001" className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
+                      {errors.control_no && <p className="text-xs text-red-500 mt-1">{errors.control_no.message}</p>}
                     </div>
                   </>
                 )}
                 <div>
                   <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Barangay</label>
-                  <input type="text" name="organization_barangay" value={formData.organization_barangay} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
+                  <input type="text" {...register("organization_barangay")} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Municipal</label>
-                  <input type="text" name="municipality_address" value={formData.municipality_address} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
+                  <input type="text" {...register("municipality_address")} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Province</label>
-                  <input type="text" name="province" value={formData.province} readOnly className="w-full px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-500 dark:text-zinc-400 cursor-not-allowed font-medium" />
+                  <input type="text" {...register("province")} readOnly className="w-full px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-500 dark:text-zinc-400 cursor-not-allowed font-medium" />
                 </div>
 
                 {isBarangayAffairs && (
                   <>
                     <div>
                       <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">District *</label>
-                      <select name="district" required value={formData.district} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-semibold">
+                      <select {...register("district")} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-semibold">
                         <option value="">Select District</option>
                         {DISTRICTS.map((d) => (
                           <option key={d} value={d}>{d}</option>
                         ))}
                       </select>
+                      {errors.district && <p className="text-xs text-red-500 mt-1">{errors.district.message}</p>}
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Request Type *</label>
-                      <select name="type" required value={formData.type} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-semibold">
+                      <select {...register("type")} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-semibold">
                         <option value="">Select Type</option>
                         {REQUEST_TYPES.map((t) => (
                           <option key={t} value={t}>{t}</option>
                         ))}
                       </select>
+                      {errors.type && <p className="text-xs text-red-500 mt-1">{errors.type.message}</p>}
                     </div>
                   </>
                 )}
 
                 <div>
                   <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Name</label>
-                  <input type="text" name="name" value={formData.name} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
+                  <input type="text" {...register("name")} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Contact</label>
-                  <input type="text" name="contact" value={formData.contact} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
+                  <input type="text" {...register("contact")} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-medium" />
                 </div>
 
                 {isReceiving && (
                   <div>
                     <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Action Taken</label>
-                    <input type="text" name="action_taken" value={formData.action_taken} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all" />
+                    <input type="text" {...register("action_taken")} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all" />
                   </div>
                 )}
                 {isReceiving && (
                   <>
                     <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Assign To *</label>
-                      <select name="category" required value={formData.category} onChange={handleChange} className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-semibold" style={{ color: accentColorValue }}>
+                      <select {...register("category")} className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-semibold" style={{ color: accentColorValue }}>
                         {assignableCategories.map((cat) => (
                           <option key={cat.id} value={cat.name}>{cat.name}</option>
                         ))}
                       </select>
+                      {errors.category && <p className="text-xs text-red-500 mt-1">{errors.category.message}</p>}
                     </div>
 
                     {editData && (
@@ -382,8 +383,8 @@ export function AddDocumentModal({
                             Review Status (Read Only)
                           </label>
                           <div className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-700 dark:text-zinc-300 font-bold uppercase text-xs flex items-center gap-2">
-                            <div className={`w-2 h-2 rounded-full ${formData.status === 'approved' ? 'bg-green-500' : formData.status === 'disapproved' ? 'bg-red-500' : 'bg-yellow-500'}`} />
-                            {formData.status}
+                            <div className={`w-2 h-2 rounded-full ${watch('status') === 'approved' ? 'bg-green-500' : watch('status') === 'disapproved' ? 'bg-red-500' : 'bg-yellow-500'}`} />
+                            {watch('status')}
                           </div>
                         </div>
 
@@ -392,7 +393,7 @@ export function AddDocumentModal({
                             Approved Amount (Read Only)
                           </label>
                           <div className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-700 dark:text-zinc-300 font-bold">
-                            {formData.amount_approved ? `₱${parseFloat(formData.amount_approved).toLocaleString()}` : '-'}
+                            {watch('amount_approved') ? `₱${parseFloat(watch('amount_approved')!).toLocaleString()}` : '-'}
                           </div>
                         </div>
                       </>
@@ -405,7 +406,7 @@ export function AddDocumentModal({
                   <>
                     <div>
                       <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 font-bold uppercase tracking-wider text-[11px]">Review Action *</label>
-                      <select name="status" required value={formData.status} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all capitalize font-black">
+                      <select {...register("status")} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all capitalize font-black">
                         {STATUSES.map((status) => (
                           <option key={status} value={status}>{status}</option>
                         ))}
@@ -413,7 +414,7 @@ export function AddDocumentModal({
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 font-bold uppercase tracking-wider text-[11px]">Approved Amount</label>
-                      <input type="number" name="amount_approved" value={formData.amount_approved} onChange={handleChange} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-black" />
+                      <input type="number" {...register("amount_approved")} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-black" />
                     </div>
                   </>
                 )}
@@ -421,16 +422,14 @@ export function AddDocumentModal({
                 {(!isBarangayAffairs && !isReceiving) && (
                   <div className="md:col-span-2 pt-4 border-t border-zinc-100 dark:border-zinc-800">
                     <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Particulars</label>
-                    <textarea name="particulars" value={formData.particulars} onChange={handleChange} rows={3} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all resize-none italic" />
+                    <textarea {...register("particulars")} rows={3} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all resize-none italic" />
                   </div>
                 )}
                 {isReceiving && !editData && (
                   <div className="md:col-span-2 pt-4 border-t border-zinc-100 dark:border-zinc-800">
                     <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Initial Remarks</label>
                     <textarea
-                      name="remarks"
-                      value={formData.remarks}
-                      onChange={handleChange}
+                      {...register("remarks")}
                       rows={3}
                       placeholder="Add any initial notes or details here..."
                       className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all resize-none"
@@ -442,10 +441,16 @@ export function AddDocumentModal({
                   <div className="flex flex-col gap-3">
                     <input
                       type="file"
-                      name="images"
                       multiple
                       accept="image/*"
-                      onChange={handleChange}
+                      onChange={(e) => {
+                        const files = e.target.files;
+                        if (files) {
+                          const currentImages = (watchedImages || []) as File[];
+                          setValue("images", [...currentImages, ...Array.from(files)]);
+                        }
+                        e.target.value = ""; // Reset input
+                      }}
                       className="block w-full text-sm text-zinc-500 dark:text-zinc-400
                                                 file:mr-4 file:py-2 file:px-4
                                                 file:rounded-xl file:border-0
@@ -455,14 +460,14 @@ export function AddDocumentModal({
                                                 hover:file:bg-zinc-200 dark:hover:file:bg-zinc-700
                                                 cursor-pointer transition-all"
                     />
-                    {formData.images.length > 0 && (
+                    {Array.isArray(watchedImages) && watchedImages.length > 0 && (
                       <div className="flex flex-wrap gap-2">
-                        {formData.images.map((file, idx) => (
+                        {watchedImages.map((file: File, idx: number) => (
                           <div key={idx} className="px-3 py-1 bg-zinc-100 dark:bg-zinc-800 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 flex items-center gap-2">
                             <span className="truncate max-w-[150px]">{file.name}</span>
                             <button
                               type="button"
-                              onClick={() => setFormData(p => ({ ...p, images: p.images.filter((_, i) => i !== idx) }))}
+                              onClick={() => setValue("images", (watchedImages as File[]).filter((_, i) => i !== idx))}
                               className="text-red-500 hover:text-red-600"
                             >
                               ×
@@ -491,7 +496,7 @@ export function AddDocumentModal({
                   </div>
                   <div className="space-y-2">
                     <label className="block text-sm font-medium">Add New Remark</label>
-                    <textarea name="new_remark" value={formData.new_remark} onChange={handleChange} rows={2} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm" />
+                    <textarea {...register("new_remark")} rows={2} className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm" />
                   </div>
                 </div>
               )}

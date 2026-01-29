@@ -5,24 +5,29 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { SignInSchema } from "@/lib/schemas";
 
 export default function SignInForm() {
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
   const router = useRouter();
   const { accentColorValue } = useAccentColor();
 
   const heading = "Sign In";
   const subheading = "Enter your credentials to continue";
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError(null);
-    setIsLoading(true);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<z.infer<typeof SignInSchema>>({
+    resolver: zodResolver(SignInSchema),
+  });
 
-    const formData = new FormData(e.currentTarget);
-    const email = formData.get("email");
-    const password = formData.get("password");
+  async function onSubmit(data: z.infer<typeof SignInSchema>) {
+    setServerError(null);
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/login`, {
@@ -32,24 +37,22 @@ export default function SignInForm() {
           Accept: "application/json",
         },
         credentials: "include", // Essential for HttpOnly cookies
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(data),
       });
 
-      const data = await response.json();
+      const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || data.message || "Failed to sign in");
+        throw new Error(result.error || result.message || "Failed to sign in");
       }
 
       // User data is returned, token is now in a secure HttpOnly cookie
-      localStorage.setItem("user", JSON.stringify(data.user));
-      console.log("Logged in user:", data.user);
+      localStorage.setItem("user", JSON.stringify(result.user));
+      console.log("Logged in user:", result.user);
 
       router.push("/dashboard");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "An unexpected error occurred");
-    } finally {
-      setIsLoading(false);
+      setServerError(err instanceof Error ? err.message : "An unexpected error occurred");
     }
   }
 
@@ -68,14 +71,14 @@ export default function SignInForm() {
         </div>
 
         {/* Error Message */}
-        {error && (
+        {serverError && (
           <div role="alert" className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300">
-            {error}
+            {serverError}
           </div>
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Email Field */}
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-zinc-900 dark:text-zinc-100 mb-2">
@@ -84,19 +87,27 @@ export default function SignInForm() {
             <input
               id="email"
               type="email"
-              name="email"
-              required
               autoComplete="email"
-              disabled={isLoading}
-              className="w-full px-4 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{
+              disabled={isSubmitting}
+              className={`w-full px-4 py-3 rounded-xl border ${errors.email ? 'border-red-500 focus:ring-red-500' : 'border-zinc-300 dark:border-zinc-700'} bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed`}
+              style={!errors.email ? {
                 "--tw-ring-color": accentColorValue,
                 borderColor: undefined,
-              } as React.CSSProperties & { "--tw-ring-color": string }}
-              onFocus={(e) => (e.target.style.borderColor = accentColorValue)}
-              onBlur={(e) => (e.target.style.borderColor = "")}
-              placeholder="you@example.com"
+              } as React.CSSProperties & { "--tw-ring-color": string } : {}}
+              {...(() => {
+                const { onBlur, ...rest } = register("email");
+                return {
+                  ...rest,
+                  onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
+                    onBlur(e);
+                    if (!errors.email) {
+                      e.target.style.borderColor = "";
+                    }
+                  }
+                };
+              })()}
             />
+            {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email.message}</p>}
           </div>
 
           {/* Password Field */}
@@ -107,42 +118,49 @@ export default function SignInForm() {
             <input
               id="password"
               type="password"
-              name="password"
-              required
-              minLength={8}
               autoComplete="current-password"
-              disabled={isLoading}
-              className="w-full px-4 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{
+              disabled={isSubmitting}
+              className={`w-full px-4 py-3 rounded-xl border ${errors.password ? 'border-red-500 focus:ring-red-500' : 'border-zinc-300 dark:border-zinc-700'} bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed`}
+              style={!errors.password ? {
                 "--tw-ring-color": accentColorValue,
                 borderColor: undefined,
-              } as React.CSSProperties & { "--tw-ring-color": string }}
-              onFocus={(e) => (e.target.style.borderColor = accentColorValue)}
-              onBlur={(e) => (e.target.style.borderColor = "")}
-              placeholder="••••••••"
+              } as React.CSSProperties & { "--tw-ring-color": string } : {}}
+              {...(() => {
+                const { onBlur, ...rest } = register("password");
+                return {
+                  ...rest,
+                  onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
+                    onBlur(e);
+                    if (!errors.password) {
+                      e.target.style.borderColor = "";
+                    }
+                  }
+                };
+              })()}
             />
+            {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password.message}</p>}
           </div>
 
           {/* Submit Button */}
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isSubmitting}
             className="w-full py-3 rounded-xl text-white font-medium transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden"
             style={{
               backgroundColor: accentColorValue,
-              filter: isLoading ? "brightness(0.9)" : "brightness(1)",
+              filter: isSubmitting ? "brightness(0.9)" : "brightness(1)",
             }}
             onMouseEnter={(e) => (e.currentTarget.style.filter = "brightness(0.85)")}
             onMouseLeave={(e) => (e.currentTarget.style.filter = "brightness(1)")}
           >
             {/* Progress Bar Overlay */}
-            {isLoading && (
+            {isSubmitting && (
               <div
                 className="absolute animate-progress-bar"
                 style={{ backgroundColor: `${accentColorValue}dd` }}
               />
             )}
-            <span className="relative z-10">{isLoading ? "Authenticating..." : "Sign In"}</span>
+            <span className="relative z-10">{isSubmitting ? "Authenticating..." : "Sign In"}</span>
           </button>
         </form>
 

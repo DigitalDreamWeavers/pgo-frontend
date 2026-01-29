@@ -3,6 +3,7 @@ import { Cinzel, Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AccentColorProvider } from "@/contexts/AccentColorContext";
+import { Toaster } from "sonner";
 
 const cinzel = Cinzel({
   subsets: ["latin"],
@@ -35,6 +36,7 @@ export default function RootLayout({
         <ThemeProvider>
           <AccentColorProvider>
             {children}
+            <Toaster position="top-center" richColors />
           </AccentColorProvider>
         </ThemeProvider>
       </body>

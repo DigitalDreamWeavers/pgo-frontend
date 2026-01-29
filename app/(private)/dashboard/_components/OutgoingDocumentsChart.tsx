@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
-import { useAccentColor } from "@/contexts/AccentColorContext";
 
 const COLORS = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#6366f1', '#14b8a6'];
 
@@ -12,7 +11,6 @@ interface ChartData {
 }
 
 export function OutgoingDocumentsChart() {
-    const { accentColorValue } = useAccentColor();
     const [data, setData] = useState<ChartData[]>([]);
     const [loading, setLoading] = useState(true);
 

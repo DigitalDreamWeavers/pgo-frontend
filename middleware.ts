@@ -13,15 +13,6 @@ export function middleware(request: NextRequest) {
     const isAuthPage = pathname.startsWith('/signin') || pathname.startsWith('/signup');
     const isProtectedPage = pathname.startsWith('/dashboard') || pathname.startsWith('/profile'); // Add other private routes as needed
 
-    // 2. Logic for root path '/'
-    if (pathname === '/') {
-        if (token) {
-            return NextResponse.redirect(new URL('/dashboard', request.url));
-        } else {
-            return NextResponse.redirect(new URL('/signin', request.url));
-        }
-    }
-
     // 3. If the user is on an auth page (/signin or /signup) but is already authenticated
     if (isAuthPage && token) {
         return NextResponse.redirect(new URL('/dashboard', request.url));

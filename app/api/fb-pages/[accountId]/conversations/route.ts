@@ -1,18 +1,5 @@
 import { NextResponse } from 'next/server';
 
-interface FacebookConversation {
-    id: string;
-    participants: {
-        data: Array<{
-            id: string;
-            name: string;
-        }>;
-    };
-    snippet?: string;
-    updated_time: string;
-    unread_count?: number;
-}
-
 export async function GET(
     request: Request,
     context: { params: Promise<{ accountId: string }> }

@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, Loader2 } from "lucide-react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { ROLES, DEPARTMENTS } from "@/lib/constants";
 import { User } from "../_types";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { UserSchema } from "@/lib/schemas";
 
 interface UserFormModalProps {
     isOpen: boolean;
@@ -13,42 +17,59 @@ interface UserFormModalProps {
 
 export function UserFormModal({ isOpen, onClose, onSubmit, initialData }: UserFormModalProps) {
     const { accentColorValue } = useAccentColor();
-    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors, isSubmitting },
+    } = useForm<z.infer<typeof UserSchema>>({
+        resolver: zodResolver(UserSchema),
+        defaultValues: {
+            first_name: "",
+            middle_name: "",
+            last_name: "",
+            email: "",
+            role: "user",
+            department: "",
+            position: "",
+            password: "",
+        }
+    });
+
+    useEffect(() => {
+        if (isOpen) {
+            reset({
+                first_name: initialData?.first_name || "",
+                middle_name: initialData?.middle_name || "",
+                last_name: initialData?.last_name || "",
+                email: initialData?.email || "",
+                role: (initialData?.role as any) || "user",
+                department: initialData?.department || "",
+                position: initialData?.position || "",
+                password: "", // Always reset password
+            });
+        }
+    }, [isOpen, initialData, reset]);
 
     if (!isOpen) return null;
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-
-        const formData = new FormData(e.currentTarget);
-        const payload: any = {
-            email: formData.get("email"),
-            first_name: formData.get("first_name"),
-            last_name: formData.get("last_name"),
-            middle_name: formData.get("middle_name"),
-            role: formData.get("role"),
-            department: formData.get("department"),
-            position: formData.get("position"),
-        };
+    const onFormSubmit = async (data: z.infer<typeof UserSchema>) => {
+        const payload: any = { ...data };
 
         // Add ID if editing
         if (initialData?.id) {
             payload.id = initialData.id;
         }
 
-        const password = formData.get("password");
-        if (password) {
-            payload.password = password;
+        // If password is empty string (and we are editing), remove it so it doesn't update
+        if (initialData && !payload.password) {
+            delete payload.password;
         }
 
-        try {
-            const success = await onSubmit(payload, !!initialData);
-            if (success) {
-                onClose();
-            }
-        } finally {
-            setIsSubmitting(false);
+        const success = await onSubmit(payload, !!initialData);
+        if (success) {
+            onClose();
         }
     };
 
@@ -70,7 +91,7 @@ export function UserFormModal({ isOpen, onClose, onSubmit, initialData }: UserFo
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-6 overflow-y-auto max-h-[80vh]">
+                <form onSubmit={handleSubmit(onFormSubmit)} className="p-6 overflow-y-auto max-h-[80vh]">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                         {/* Personal Info */}
@@ -80,31 +101,28 @@ export function UserFormModal({ isOpen, onClose, onSubmit, initialData }: UserFo
                                 <div className="space-y-2">
                                     <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">First Name</label>
                                     <input
-                                        name="first_name"
-                                        defaultValue={initialData?.first_name}
-                                        required
-                                        className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2"
-                                        style={{ '--tw-ring-color': accentColorValue } as React.CSSProperties}
+                                        className={`w-full px-3 py-2 rounded-lg border ${errors.first_name ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'} bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2 transition-all`}
+                                        style={!errors.first_name ? { '--tw-ring-color': accentColorValue } as React.CSSProperties : {}}
+                                        {...register("first_name")}
                                     />
+                                    {errors.first_name && <p className="text-xs text-red-500">{errors.first_name.message}</p>}
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Middle Name</label>
                                     <input
-                                        name="middle_name"
-                                        defaultValue={initialData?.middle_name}
-                                        className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2"
+                                        className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2 transition-all"
                                         style={{ '--tw-ring-color': accentColorValue } as React.CSSProperties}
+                                        {...register("middle_name")}
                                     />
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Last Name</label>
                                     <input
-                                        name="last_name"
-                                        defaultValue={initialData?.last_name}
-                                        required
-                                        className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2"
-                                        style={{ '--tw-ring-color': accentColorValue } as React.CSSProperties}
+                                        className={`w-full px-3 py-2 rounded-lg border ${errors.last_name ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'} bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2 transition-all`}
+                                        style={!errors.last_name ? { '--tw-ring-color': accentColorValue } as React.CSSProperties : {}}
+                                        {...register("last_name")}
                                     />
+                                    {errors.last_name && <p className="text-xs text-red-500">{errors.last_name.message}</p>}
                                 </div>
                             </div>
                         </div>
@@ -117,12 +135,11 @@ export function UserFormModal({ isOpen, onClose, onSubmit, initialData }: UserFo
                                     <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Email Address</label>
                                     <input
                                         type="email"
-                                        name="email"
-                                        defaultValue={initialData?.email}
-                                        required
-                                        className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2"
-                                        style={{ '--tw-ring-color': accentColorValue } as React.CSSProperties}
+                                        className={`w-full px-3 py-2 rounded-lg border ${errors.email ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'} bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2 transition-all`}
+                                        style={!errors.email ? { '--tw-ring-color': accentColorValue } as React.CSSProperties : {}}
+                                        {...register("email")}
                                     />
+                                    {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
@@ -130,12 +147,11 @@ export function UserFormModal({ isOpen, onClose, onSubmit, initialData }: UserFo
                                     </label>
                                     <input
                                         type="password"
-                                        name="password"
-                                        required={!initialData}
-                                        minLength={8}
-                                        className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2"
-                                        style={{ '--tw-ring-color': accentColorValue } as React.CSSProperties}
+                                        className={`w-full px-3 py-2 rounded-lg border ${errors.password ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'} bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2 transition-all`}
+                                        style={!errors.password ? { '--tw-ring-color': accentColorValue } as React.CSSProperties : {}}
+                                        {...register("password")}
                                     />
+                                    {errors.password && <p className="text-xs text-red-500">{errors.password.message}</p>}
                                 </div>
                             </div>
                         </div>
@@ -147,39 +163,37 @@ export function UserFormModal({ isOpen, onClose, onSubmit, initialData }: UserFo
                                 <div className="space-y-2">
                                     <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Role</label>
                                     <select
-                                        name="role"
-                                        defaultValue={initialData?.role || "user"}
-                                        className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2"
-                                        style={{ '--tw-ring-color': accentColorValue } as React.CSSProperties}
+                                        className={`w-full px-3 py-2 rounded-lg border ${errors.role ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'} bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2 transition-all`}
+                                        style={!errors.role ? { '--tw-ring-color': accentColorValue } as React.CSSProperties : {}}
+                                        {...register("role")}
                                     >
                                         {ROLES.map((role) => (
                                             <option key={role.value} value={role.value}>{role.label}</option>
                                         ))}
                                     </select>
+                                    {errors.role && <p className="text-xs text-red-500">{errors.role.message}</p>}
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Department</label>
                                     <select
-                                        name="department"
-                                        defaultValue={initialData?.department}
-                                        required
-                                        className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2"
-                                        style={{ '--tw-ring-color': accentColorValue } as React.CSSProperties}
+                                        className={`w-full px-3 py-2 rounded-lg border ${errors.department ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'} bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2 transition-all`}
+                                        style={!errors.department ? { '--tw-ring-color': accentColorValue } as React.CSSProperties : {}}
+                                        {...register("department")}
                                     >
                                         <option value="">Select Department</option>
                                         {DEPARTMENTS.map((dept) => (
                                             <option key={dept} value={dept}>{dept}</option>
                                         ))}
                                     </select>
+                                    {errors.department && <p className="text-xs text-red-500">{errors.department.message}</p>}
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Position</label>
                                     <input
-                                        name="position"
-                                        defaultValue={initialData?.position}
                                         placeholder="e.g. Officer"
-                                        className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2"
+                                        className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2 transition-all"
                                         style={{ '--tw-ring-color': accentColorValue } as React.CSSProperties}
+                                        {...register("position")}
                                     />
                                 </div>
                             </div>

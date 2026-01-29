@@ -34,7 +34,6 @@ export const defaultNavItems: NavItem[] = [
     submenu: [
       { name: "Receiving", href: "/dashboard/receiving" },
       { name: "Barangay Affairs", href: "/dashboard/barangay-affairs" },
-      { name: "Social Services", href: "/dashboard/social-services" },
       { name: "Financial Assistance", href: "/dashboard/financial-assistance" },
       { name: "Use of Facilities", href: "/dashboard/use-of-facilities" },
       { name: "Appointment Meeting", href: "/dashboard/appointment-meeting" },

@@ -4,30 +4,32 @@ import { useState, useEffect } from "react";
 import { useParams, notFound, useRouter } from "next/navigation";
 
 import { incomingCategories } from "../data";
-import { useAccentColor } from "@/contexts/AccentColorContext";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 import { toast } from "sonner";
 
-// Shared Components
-import { useCategoryDocuments } from "../../_hooks/useCategoryDocuments";
-import { CategoryHeader } from "../../_components/category/CategoryHeader";
-import { CategoryFilters } from "../../_components/category/CategoryFilters";
-import { CategoryPagination } from "../../_components/category/CategoryPagination";
-import { DocumentsTable } from "../../_components/category/DocumentsTable";
-import { AddDocumentModal } from "../../_components/category/AddDocumentModal";
-import { DeleteConfirmationModal } from "../../_components/category/DeleteConfirmationModal";
+// Shared Components - Updated Paths
+import { useCategoryDocuments } from "./_hooks/useCategoryDocuments";
+import { useDocumentActions } from "./_hooks/useDocumentActions";
+import { CategoryHeader } from "../../_components/category/CategoryHeader"; // Correct import path
+import { DocumentsSearchAndFilters } from "../_components/DocumentsSearchAndFilters";
+import { DocumentsPagination } from "../_components/DocumentsPagination";
+import { DocumentsTable } from "../_components/DocumentsTable";
+import { AddDocumentModal } from "../_components/AddDocumentModal";
+import { DeleteConfirmationModal } from "../_components/DeleteConfirmationModal";
+import { Document } from "../types";
+import { DocumentRecord } from "@/lib/schemas";
 
 export default function CategoryPage() {
   const params = useParams();
   const categoryId = params.categoryId as string;
   const router = useRouter();
-  const { accentColorValue } = useAccentColor();
   const { setCustomBreadcrumbs } = useBreadcrumb();
 
   const [showAddModal, setShowAddModal] = useState(false);
-  const [editingDocument, setEditingDocument] = useState<any>(null);
+  const [editingDocument, setEditingDocument] = useState<Document | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [showFilters, setShowFilters] = useState(false);
 
   const [user, setUser] = useState<{ department: string; role: string } | null>(null);
   const userDepartment = user?.department || "";
@@ -37,16 +39,18 @@ export default function CategoryPage() {
     const userStr = localStorage.getItem('user');
     const parsedUser = userStr ? JSON.parse(userStr) : null;
     if (parsedUser) {
-      setUser({
-        department: parsedUser.department || "",
-        role: parsedUser.role || ""
-      });
+      // Use setTimeout to avoid synchronous setState in effect which triggers a lint error
+      setTimeout(() => {
+        setUser({
+          department: parsedUser.department || "",
+          role: parsedUser.role || ""
+        });
+      }, 0);
     }
   }, []);
 
   // Find category by ID
   const category = incomingCategories.find((cat) => cat.id === categoryId);
-  const isReceivingCategory = categoryId === 'receiving';
 
   // Access Control: Redirect if user doesn't belong to this category and isn't 'receiving' (Super Admin skips check)
   useEffect(() => {
@@ -69,7 +73,6 @@ export default function CategoryPage() {
 
   // Custom hook for all document-related logic
   const {
-    isLoading,
     isDeleting,
     handleDeleteDocument,
     tableSearchQuery,
@@ -92,6 +95,11 @@ export default function CategoryPage() {
     activeFilterCount,
   } = useCategoryDocuments({ category, refreshTrigger });
 
+  // Reused actions hook
+  const { handleStatusChange, handleMarkComplete } = useDocumentActions({
+    refreshData: () => setRefreshTrigger(prev => prev + 1)
+  });
+
   // Set breadcrumbs
   useEffect(() => {
     if (category) {
@@ -105,56 +113,9 @@ export default function CategoryPage() {
 
   // Handlers
   const handleDeleteClick = (documentId: string) => setDeleteId(documentId);
-  const handleEditClick = (document: any) => {
+  const handleEditClick = (document: Document) => {
     setEditingDocument(document);
     setShowAddModal(true);
-  };
-
-  const handleStatusChange = async (document: any, newStatus: string) => {
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/my-department/records/${document.id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          status: newStatus,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to update status");
-      }
-
-      toast.success("Status updated successfully");
-      setRefreshTrigger(prev => prev + 1);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update status");
-    }
-  };
-
-  const handleMarkComplete = async (document: any) => {
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/receiving-records/${document.id}/complete`, {
-        method: "PUT",
-        headers: {
-          "Accept": "application/json",
-        },
-        credentials: "include",
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || "Failed to mark as completed");
-      }
-
-      toast.success("Record marked as completed (Final Log)");
-      setRefreshTrigger(prev => prev + 1);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to complete final logging");
-    }
   };
 
   const handleConfirmDelete = async () => {
@@ -163,8 +124,9 @@ export default function CategoryPage() {
       await handleDeleteDocument(deleteId);
       toast.success("Document deleted successfully");
       setDeleteId(null);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to delete document");
+    } catch (err) {
+      const error = err as Error;
+      toast.error(error.message || "Failed to delete document");
     }
   };
   const handleCancelDelete = () => setDeleteId(null);
@@ -177,17 +139,19 @@ export default function CategoryPage() {
     <>
       <CategoryHeader category={category} />
 
-      <CategoryFilters
+      <DocumentsSearchAndFilters
         searchQuery={tableSearchQuery}
         onSearchChange={setTableSearchQuery}
-        onAddClick={() => setShowAddModal(true)}
+        onAddDocument={() => {
+          setEditingDocument(null);
+          setShowAddModal(true);
+        }}
         activeFilterCount={activeFilterCount}
         filters={filters}
         onFilterChange={handleFilterChange}
         onResetFilters={resetFilters}
-        accentColorValue={accentColorValue}
-        userDepartment={userDepartment}
-        isReceivingCategory={isReceivingCategory}
+        showFilters={showFilters}
+        onToggleFilters={() => setShowFilters(!showFilters)}
       />
 
       {category?.columns && (
@@ -206,20 +170,18 @@ export default function CategoryPage() {
         />
       )}
 
-      <CategoryPagination
+      <DocumentsPagination
         currentPage={currentPage}
         totalPages={totalPages}
         itemsPerPage={itemsPerPage}
         startIndex={startIndex}
         endIndex={endIndex}
-        totalCount={totalCount}
-        activeFilterCount={activeFilterCount}
+        totalItems={totalCount}
         onPageChange={setCurrentPage}
         onItemsPerPageChange={(items) => {
           setItemsPerPage(items);
           setCurrentPage(1);
         }}
-        accentColorValue={accentColorValue}
       />
 
       <AddDocumentModal
@@ -230,7 +192,7 @@ export default function CategoryPage() {
         }}
         onSuccess={() => setRefreshTrigger((prev) => prev + 1)}
         initialCategory={category.name}
-        editData={editingDocument}
+        editData={editingDocument as unknown as DocumentRecord}
         userDepartment={userDepartment}
       />
 

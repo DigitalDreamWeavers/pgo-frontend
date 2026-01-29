@@ -1,7 +1,5 @@
 "use client";
 
-import { useAccentColor } from "@/contexts/AccentColorContext";
-
 interface DeleteConfirmationModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -15,7 +13,6 @@ export function DeleteConfirmationModal({
     onConfirm,
     isDeleting,
 }: DeleteConfirmationModalProps) {
-    const { accentColorValue } = useAccentColor();
 
     if (!isOpen) return null;
 

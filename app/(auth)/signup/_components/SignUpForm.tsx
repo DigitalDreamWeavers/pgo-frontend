@@ -5,11 +5,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { SignUpSchema } from "@/lib/schemas";
 
 export default function SignUpForm() {
-    const [error, setError] = useState<string | null>(null);
+    const [serverError, setServerError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
     const { accentColorValue } = useAccentColor();
 
@@ -31,26 +34,21 @@ export default function SignUpForm() {
         { label: "User", value: "user" }
     ];
 
-    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        setError(null);
-        setSuccess(null);
-        setIsLoading(true);
-
-        const formData = new FormData(e.currentTarget);
-        const firstName = formData.get("first_name");
-        const lastName = formData.get("last_name");
-        const email = formData.get("email");
-        const password = formData.get("password");
-        const passwordConfirmation = formData.get("password_confirmation");
-        const role = formData.get("role");
-        const department = formData.get("department");
-
-        if (password !== passwordConfirmation) {
-            setError("Passwords do not match");
-            setIsLoading(false);
-            return;
+    const {
+        register,
+        handleSubmit,
+        formState: { errors, isSubmitting },
+    } = useForm<z.infer<typeof SignUpSchema>>({
+        resolver: zodResolver(SignUpSchema),
+        defaultValues: {
+            role: "",
+            department: "",
         }
+    });
+
+    async function onSubmit(data: z.infer<typeof SignUpSchema>) {
+        setServerError(null);
+        setSuccess(null);
 
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/register`, {
@@ -59,21 +57,13 @@ export default function SignUpForm() {
                     "Content-Type": "application/json",
                     Accept: "application/json",
                 },
-                body: JSON.stringify({
-                    first_name: firstName,
-                    last_name: lastName,
-                    email,
-                    password,
-                    password_confirmation: passwordConfirmation,
-                    role,
-                    department,
-                }),
+                body: JSON.stringify(data),
             });
 
-            const data = await response.json();
+            const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || data.error || "Failed to sign up");
+                throw new Error(result.message || result.error || "Failed to sign up");
             }
 
             setSuccess("Account created successfully! Redirecting to sign in...");
@@ -81,9 +71,7 @@ export default function SignUpForm() {
                 router.push("/signin");
             }, 2000);
         } catch (err: unknown) {
-            setError(err instanceof Error ? err.message : "An unexpected error occurred");
-        } finally {
-            setIsLoading(false);
+            setServerError(err instanceof Error ? err.message : "An unexpected error occurred");
         }
     }
 
@@ -102,9 +90,9 @@ export default function SignUpForm() {
                 </div>
 
                 {/* Message Display */}
-                {error && (
+                {serverError && (
                     <div role="alert" className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 transition-all">
-                        {error}
+                        {serverError}
                     </div>
                 )}
                 {success && (
@@ -114,7 +102,7 @@ export default function SignUpForm() {
                 )}
 
                 {/* Signup Form */}
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                         {/* First Name */}
                         <div>
@@ -124,13 +112,13 @@ export default function SignUpForm() {
                             <input
                                 id="first_name"
                                 type="text"
-                                name="first_name"
-                                required
-                                disabled={isLoading}
-                                className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50"
-                                style={{ "--tw-ring-color": accentColorValue } as React.CSSProperties}
+                                disabled={isSubmitting}
+                                className={`w-full px-4 py-2 rounded-xl border ${errors.first_name ? 'border-red-500 focus:ring-red-500' : 'border-zinc-300 dark:border-zinc-700'} bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50`}
+                                style={!errors.first_name ? { "--tw-ring-color": accentColorValue } as React.CSSProperties : {}}
                                 placeholder="John"
+                                {...register("first_name")}
                             />
+                            {errors.first_name && <p className="text-xs text-red-500 mt-1">{errors.first_name.message}</p>}
                         </div>
                         {/* Last Name */}
                         <div>
@@ -140,13 +128,13 @@ export default function SignUpForm() {
                             <input
                                 id="last_name"
                                 type="text"
-                                name="last_name"
-                                required
-                                disabled={isLoading}
-                                className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50"
-                                style={{ "--tw-ring-color": accentColorValue } as React.CSSProperties}
+                                disabled={isSubmitting}
+                                className={`w-full px-4 py-2 rounded-xl border ${errors.last_name ? 'border-red-500 focus:ring-red-500' : 'border-zinc-300 dark:border-zinc-700'} bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50`}
+                                style={!errors.last_name ? { "--tw-ring-color": accentColorValue } as React.CSSProperties : {}}
                                 placeholder="Doe"
+                                {...register("last_name")}
                             />
+                            {errors.last_name && <p className="text-xs text-red-500 mt-1">{errors.last_name.message}</p>}
                         </div>
                     </div>
 
@@ -158,14 +146,14 @@ export default function SignUpForm() {
                         <input
                             id="email"
                             type="email"
-                            name="email"
-                            required
                             autoComplete="email"
-                            disabled={isLoading}
-                            className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50"
-                            style={{ "--tw-ring-color": accentColorValue } as React.CSSProperties}
+                            disabled={isSubmitting}
+                            className={`w-full px-4 py-2 rounded-xl border ${errors.email ? 'border-red-500 focus:ring-red-500' : 'border-zinc-300 dark:border-zinc-700'} bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50`}
+                            style={!errors.email ? { "--tw-ring-color": accentColorValue } as React.CSSProperties : {}}
                             placeholder="you@example.com"
+                            {...register("email")}
                         />
+                        {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email.message}</p>}
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
@@ -176,18 +164,17 @@ export default function SignUpForm() {
                             </label>
                             <select
                                 id="role"
-                                name="role"
-                                required
-                                defaultValue=""
-                                disabled={isLoading}
-                                className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 transition-all disabled:opacity-50 appearance-none"
-                                style={{ "--tw-ring-color": accentColorValue } as React.CSSProperties}
+                                disabled={isSubmitting}
+                                className={`w-full px-4 py-2 rounded-xl border ${errors.role ? 'border-red-500 focus:ring-red-500' : 'border-zinc-300 dark:border-zinc-700'} bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 transition-all disabled:opacity-50 appearance-none`}
+                                style={!errors.role ? { "--tw-ring-color": accentColorValue } as React.CSSProperties : {}}
+                                {...register("role")}
                             >
                                 <option value="" disabled>Select Role</option>
                                 {roles.map((role) => (
                                     <option key={role.value} value={role.value}>{role.label}</option>
                                 ))}
                             </select>
+                            {errors.role && <p className="text-xs text-red-500 mt-1">{errors.role.message}</p>}
                         </div>
 
                         {/* Department Field */}
@@ -197,18 +184,17 @@ export default function SignUpForm() {
                             </label>
                             <select
                                 id="department"
-                                name="department"
-                                required
-                                defaultValue=""
-                                disabled={isLoading}
-                                className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 transition-all disabled:opacity-50 appearance-none"
-                                style={{ "--tw-ring-color": accentColorValue } as React.CSSProperties}
+                                disabled={isSubmitting}
+                                className={`w-full px-4 py-2 rounded-xl border ${errors.department ? 'border-red-500 focus:ring-red-500' : 'border-zinc-300 dark:border-zinc-700'} bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 transition-all disabled:opacity-50 appearance-none`}
+                                style={!errors.department ? { "--tw-ring-color": accentColorValue } as React.CSSProperties : {}}
+                                {...register("department")}
                             >
                                 <option value="" disabled>Select Dept</option>
                                 {departments.map((dept) => (
                                     <option key={dept} value={dept.toLowerCase()}>{dept}</option>
                                 ))}
                             </select>
+                            {errors.department && <p className="text-xs text-red-500 mt-1">{errors.department.message}</p>}
                         </div>
                     </div>
 
@@ -221,14 +207,13 @@ export default function SignUpForm() {
                             <input
                                 id="password"
                                 type="password"
-                                name="password"
-                                required
-                                minLength={8}
-                                disabled={isLoading}
-                                className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50"
-                                style={{ "--tw-ring-color": accentColorValue } as React.CSSProperties}
+                                disabled={isSubmitting}
+                                className={`w-full px-4 py-2 rounded-xl border ${errors.password ? 'border-red-500 focus:ring-red-500' : 'border-zinc-300 dark:border-zinc-700'} bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50`}
+                                style={!errors.password ? { "--tw-ring-color": accentColorValue } as React.CSSProperties : {}}
                                 placeholder="••••••••"
+                                {...register("password")}
                             />
+                            {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password.message}</p>}
                         </div>
                         <div>
                             <label htmlFor="password_confirmation" className="block text-sm font-medium text-zinc-900 dark:text-zinc-100 mb-1">
@@ -237,28 +222,27 @@ export default function SignUpForm() {
                             <input
                                 id="password_confirmation"
                                 type="password"
-                                name="password_confirmation"
-                                required
-                                minLength={8}
-                                disabled={isLoading}
-                                className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50"
-                                style={{ "--tw-ring-color": accentColorValue } as React.CSSProperties}
+                                disabled={isSubmitting}
+                                className={`w-full px-4 py-2 rounded-xl border ${errors.password_confirmation ? 'border-red-500 focus:ring-red-500' : 'border-zinc-300 dark:border-zinc-700'} bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 transition-all disabled:opacity-50`}
+                                style={!errors.password_confirmation ? { "--tw-ring-color": accentColorValue } as React.CSSProperties : {}}
                                 placeholder="••••••••"
+                                {...register("password_confirmation")}
                             />
+                            {errors.password_confirmation && <p className="text-xs text-red-500 mt-1">{errors.password_confirmation.message}</p>}
                         </div>
                     </div>
 
                     {/* Submit Button */}
                     <button
                         type="submit"
-                        disabled={isLoading}
+                        disabled={isSubmitting}
                         className="w-full py-3 mt-4 rounded-xl text-white font-medium transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden"
                         style={{
                             backgroundColor: accentColorValue,
-                            filter: isLoading ? "brightness(0.9)" : "brightness(1)",
+                            filter: isSubmitting ? "brightness(0.9)" : "brightness(1)",
                         }}
                     >
-                        <span className="relative z-10">{isLoading ? "Creating Account..." : "Sign Up"}</span>
+                        <span className="relative z-10">{isSubmitting ? "Creating Account..." : "Sign Up"}</span>
                     </button>
                 </form>
 

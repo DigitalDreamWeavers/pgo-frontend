@@ -1,7 +1,9 @@
 "use client";
 
-import { Document, DocumentFilters } from "../types";
+import { DocumentFilters } from "../types";
 import { useAccentColor } from "@/contexts/AccentColorContext";
+import { FilterCheckboxGroup, FilterDateInput } from "./DocumentsFilterComponents";
+import { DOCUMENT_STATUSES, PRIORITY_OPTIONS } from "@/lib/constants";
 
 interface DocumentsSearchAndFiltersProps {
   searchQuery: string;
@@ -137,114 +139,39 @@ export function DocumentsSearchAndFilters({
         <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Status Filter */}
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
-                Status
-              </label>
-              <div className="space-y-2">
-                {["pending", "in-progress", "completed", "rejected"].map((status) => (
-                  <label
-                    key={status}
-                    className="flex items-center gap-2 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={filters.status.includes(status)}
-                      onChange={() => onFilterChange("status", status)}
-                      className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 focus:ring-2 transition-all"
-                      style={
-                        {
-                          accentColor: accentColorValue,
-                          "--tw-ring-color": accentColorValue,
-                        } as React.CSSProperties
-                      }
-                    />
-                    <span className="text-sm text-zinc-700 dark:text-zinc-300 capitalize">
-                      {status.replace("-", " ")}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
+            <FilterCheckboxGroup
+              title="Status"
+              options={[...DOCUMENT_STATUSES]}
+              selectedValues={filters.status}
+              onChange={(value) => onFilterChange("status", value)}
+              accentColor={accentColorValue}
+              getLabel={(val) => val.replace("-", " ")}
+            />
 
             {/* Priority Filter */}
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
-                Priority
-              </label>
-              <div className="space-y-2">
-                {["low", "medium", "high"].map((priority) => (
-                  <label
-                    key={priority}
-                    className="flex items-center gap-2 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={filters.priority.includes(priority)}
-                      onChange={() => onFilterChange("priority", priority)}
-                      className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 focus:ring-2 transition-all"
-                      style={
-                        {
-                          accentColor: accentColorValue,
-                          "--tw-ring-color": accentColorValue,
-                        } as React.CSSProperties
-                      }
-                    />
-                    <span className="text-sm text-zinc-700 dark:text-zinc-300 capitalize">
-                      {priority}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
+            <FilterCheckboxGroup
+              title="Priority"
+              options={[...PRIORITY_OPTIONS]}
+              selectedValues={filters.priority}
+              onChange={(value) => onFilterChange("priority", value)}
+              accentColor={accentColorValue}
+            />
 
             {/* Date From */}
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
-                Date From
-              </label>
-              <input
-                type="date"
-                value={filters.dateFrom}
-                onChange={(e) => onFilterChange("dateFrom", e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 transition-all"
-                style={
-                  {
-                    "--tw-ring-color": accentColorValue,
-                  } as React.CSSProperties
-                }
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = accentColorValue;
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = "";
-                }}
-              />
-            </div>
+            <FilterDateInput
+              label="Date From"
+              value={filters.dateFrom}
+              onChange={(value) => onFilterChange("dateFrom", value)}
+              accentColor={accentColorValue}
+            />
 
             {/* Date To */}
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
-                Date To
-              </label>
-              <input
-                type="date"
-                value={filters.dateTo}
-                onChange={(e) => onFilterChange("dateTo", e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 transition-all"
-                style={
-                  {
-                    "--tw-ring-color": accentColorValue,
-                  } as React.CSSProperties
-                }
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = accentColorValue;
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = "";
-                }}
-              />
-            </div>
+            <FilterDateInput
+              label="Date To"
+              value={filters.dateTo}
+              onChange={(value) => onFilterChange("dateTo", value)}
+              accentColor={accentColorValue}
+            />
           </div>
         </div>
       )}

@@ -15,7 +15,7 @@ export function DeleteConfirmationModal({
     onConfirm,
     isDeleting,
 }: DeleteConfirmationModalProps) {
-    const { accentColorValue } = useAccentColor();
+    useAccentColor();
 
     if (!isOpen) return null;
 

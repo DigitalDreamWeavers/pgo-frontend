@@ -30,7 +30,6 @@ export function DetailedMetricCard({
   color,
   trend,
   target,
-  description,
   details,
 }: DetailedMetricCardProps) {
   const { accentColorValue } = useAccentColor();

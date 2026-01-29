@@ -5,7 +5,7 @@ import { getStatusColor, getPriorityColor } from "../../utils/documentUtils";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { ColumnDef } from "../../(incoming)/data"; // Adjust path if needed or move data to shared
 import { useRouter, useParams, usePathname } from "next/navigation";
-import { MoreHorizontal, Edit2, Trash2, RefreshCcw, ChevronRight, Printer } from "lucide-react";
+import { MoreHorizontal, Edit2, Trash2, RefreshCcw, ChevronRight } from "lucide-react";
 import { useState, useRef } from "react";
 
 interface DocumentsTableProps {

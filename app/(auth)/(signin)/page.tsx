@@ -1,7 +1,7 @@
 "use client";
 
-import SignInLeftPanel from "@/app/(auth)/signin/_components/SignInLeftPanel";
-import SignInForm from "@/app/(auth)/signin/_components/SignInForm";
+import SignInLeftPanel from "@/app/(auth)/(signin)/_components/SignInLeftPanel";
+import SignInForm from "@/app/(auth)/(signin)/_components/SignInForm";
 import { FloatingBackground } from "@/components/common/FloatingIcon";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 
