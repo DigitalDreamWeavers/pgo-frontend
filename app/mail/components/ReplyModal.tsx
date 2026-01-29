@@ -13,7 +13,6 @@ interface ReplyModalProps {
 }
 
 export function ReplyModal({
-  replyToEmail,
   composeData,
   onDataChange,
   onClose,

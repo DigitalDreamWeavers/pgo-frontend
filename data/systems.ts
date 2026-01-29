@@ -11,13 +11,7 @@ import {
   Folder,
   Bell,
   Search,
-  ClipboardList,
-  Building,
-  ClipboardCheck,
-  Calendar,
-  MapPin,
-  Camera,
-  Newspaper,
+  ClipboardList
 } from "lucide-react";
 
 export interface System {
