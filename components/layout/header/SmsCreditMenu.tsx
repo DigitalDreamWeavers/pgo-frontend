@@ -30,6 +30,7 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
         resolver: zodResolver(SmsSchema),
         defaultValues: {
             contact_number: "",
+            recipient_name: "",
             message: "",
         },
     });
@@ -42,7 +43,7 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
     const fetchBalance = async () => {
         try {
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/sms/balance`,
+                `/api/sms/balance`,
                 {
                     credentials: "include",
                     headers: {
@@ -53,14 +54,20 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
             if (response.ok) {
                 const data = await response.json();
                 setBalance(data.sms_credits);
+            } else if (response.status === 401) {
+                console.error("Unauthorized: Please login to view SMS balance");
+                setBalance(0);
+            } else {
+                console.error("Failed to fetch SMS balance:", response.status);
+                setBalance(0);
             }
         } catch (error) {
             console.error("Failed to fetch SMS balance", error);
+            setBalance(0);
         }
     };
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setMounted(true);
         fetchBalance();
     }, []);
@@ -68,7 +75,7 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
     const onFormSubmit = async (data: z.infer<typeof SmsSchema>) => {
         try {
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/sms/send-one`,
+                `/api/sms/send-one`,
                 {
                     method: "POST",
                     credentials: "include",
@@ -78,7 +85,7 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
                     body: JSON.stringify({
                         contact_number: data.contact_number,
                         message: data.message,
-                        recipient: data.contact_number
+                        recipient: data.recipient_name
                     }),
                 }
             );
@@ -154,6 +161,24 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
                                     </div>
                                     {errors.contact_number && (
                                         <p className="text-xs text-red-500 font-medium ml-1">{errors.contact_number.message}</p>
+                                    )}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 ml-1">
+                                        Recipient Name
+                                    </label>
+                                    <div className="relative">
+                                        <input
+                                            type="text"
+                                            placeholder="Juan Dela Cruz"
+                                            {...register("recipient_name")}
+                                            className={`w-full px-4 py-3 rounded-2xl border bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-4 transition-all text-sm font-medium ${errors.recipient_name ? "border-red-500 ring-red-500/10" : "focus:ring-zinc-500/5 focus:border-zinc-400 dark:focus:border-zinc-600"
+                                                }`}
+                                        />
+                                    </div>
+                                    {errors.recipient_name && (
+                                        <p className="text-xs text-red-500 font-medium ml-1">{errors.recipient_name.message}</p>
                                     )}
                                 </div>
 

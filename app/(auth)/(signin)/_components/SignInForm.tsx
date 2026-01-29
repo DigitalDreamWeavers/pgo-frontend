@@ -30,13 +30,13 @@ export default function SignInForm() {
     setServerError(null);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/login`, {
+      const response = await fetch(`/api/login`, {
         method: "POST",
+        credentials: "include", // ✅ send cookies
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        credentials: "include", // Essential for HttpOnly cookies
         body: JSON.stringify(data),
       });
 
@@ -50,6 +50,8 @@ export default function SignInForm() {
       localStorage.setItem("user", JSON.stringify(result.user));
       console.log("Logged in user:", result.user);
 
+      // Wait a brief moment to ensure cookie is set before redirecting
+      await new Promise(resolve => setTimeout(resolve, 100));
       router.push("/dashboard");
     } catch (err: unknown) {
       setServerError(err instanceof Error ? err.message : "An unexpected error occurred");

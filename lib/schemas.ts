@@ -93,5 +93,6 @@ export interface DocumentRecord extends Partial<DocumentFormData> {
 
 export const SmsSchema = z.object({
     contact_number: z.string().min(11, "Contact number must be at least 11 digits").max(13, "Contact number is too long"),
+    recipient_name: z.string().min(1, "Recipient name is required"),
     message: z.string().min(1, "Message is required"),
 });

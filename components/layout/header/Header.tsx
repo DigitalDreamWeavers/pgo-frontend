@@ -43,7 +43,7 @@ export function Header() {
 
   async function handleLogout() {
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/logout`, {
+      await fetch(`/api/logout`, {
         method: "POST",
         credentials: "include", // Ensure cookie is sent for invalidation
         headers: {

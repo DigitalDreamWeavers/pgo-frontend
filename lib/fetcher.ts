@@ -4,11 +4,12 @@ export interface FetchError extends Error {
 }
 
 export async function fetcher(url: string) {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
-    const fullUrl = url.startsWith("http") ? url : `${baseUrl}${url}`;
+    // Always use local /api endpoint which is proxied to Laravel backend via next.config.ts rewrites
+    // This ensures cookies work since the API appears to be same-origin
+    const fullUrl = url.startsWith("http") ? url : `/api${url.startsWith("/") ? url : "/" + url}`;
 
     const res = await fetch(fullUrl, {
-        credentials: "include",
+        credentials: "include", // Include cookies automatically
         headers: {
             "Accept": "application/json",
             "Content-Type": "application/json",
