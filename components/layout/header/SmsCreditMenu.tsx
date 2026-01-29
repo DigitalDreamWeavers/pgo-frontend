@@ -43,7 +43,7 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
     const fetchBalance = async () => {
         try {
             const response = await fetch(
-                `/api/sms/balance`,
+                `${process.env.NEXT_PUBLIC_API_URL || "https://api-pgo.tarlac.ph/api"}/sms/balance`,
                 {
                     credentials: "include",
                     headers: {
@@ -53,7 +53,7 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
             );
             if (response.ok) {
                 const data = await response.json();
-                setBalance(data.sms_credits);
+                setBalance(parseFloat(data.sms_credits ?? 0));
             } else if (response.status === 401) {
                 console.error("Unauthorized: Please login to view SMS balance");
                 setBalance(0);
@@ -81,6 +81,7 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
                     credentials: "include",
                     headers: {
                         "Content-Type": "application/json",
+                        'Accept': 'application/json'
                     },
                     body: JSON.stringify({
                         contact_number: data.contact_number,
@@ -245,7 +246,7 @@ export function SmsCreditMenu({ accentColor }: SmsCreditMenuProps) {
                 <div className="hidden lg:flex flex-col items-start leading-none text-left">
                     <span className="text-[10px] uppercase font-bold text-zinc-400 dark:text-zinc-500 tracking-wider">Credits</span>
                     <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                        ₱{balance !== null ? Number(balance).toFixed(2) : "0.00"}
+                        ₱{balance !== null ? Number(balance).toFixed(2) : "..."}
                     </span>
                 </div>
             </button>
