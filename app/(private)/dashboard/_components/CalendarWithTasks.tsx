@@ -1,62 +1,24 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 
 interface Task {
-    id: string;
+    id: number;
     title: string;
-    date: Date;
+    date: string; // The API returns date string
     completed: boolean;
     priority: "low" | "medium" | "high";
 }
-
-// Mock tasks data
-const initialTasks: Task[] = [
-    {
-        id: "1",
-        title: "Review incoming documents",
-        date: new Date(2026, 0, 27),
-        completed: false,
-        priority: "high",
-    },
-    {
-        id: "2",
-        title: "Process financial assistance requests",
-        date: new Date(2026, 0, 27),
-        completed: true,
-        priority: "medium",
-    },
-    {
-        id: "3",
-        title: "Meeting with barangay affairs",
-        date: new Date(2026, 0, 28),
-        completed: false,
-        priority: "high",
-    },
-    {
-        id: "4",
-        title: "Update ORM reports",
-        date: new Date(2026, 0, 29),
-        completed: false,
-        priority: "low",
-    },
-    {
-        id: "5",
-        title: "Archive completed documents",
-        date: new Date(2026, 0, 30),
-        completed: false,
-        priority: "medium",
-    },
-];
 
 export function CalendarWithTasks() {
     const { accentColorValue } = useAccentColor();
     const [currentDate, setCurrentDate] = useState(new Date());
     const [selectedDate, setSelectedDate] = useState(new Date());
-    const [tasks, setTasks] = useState<Task[]>(initialTasks);
+    const [tasks, setTasks] = useState<Task[]>([]);
     const [newTaskTitle, setNewTaskTitle] = useState("");
     const [newTaskPriority, setNewTaskPriority] = useState<"low" | "medium" | "high">("medium");
+    const [loading, setLoading] = useState(true);
 
     // Calendar calculations
     const year = currentDate.getFullYear();
@@ -73,13 +35,44 @@ export function CalendarWithTasks() {
 
     const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+    // Fetch tasks from API
+    useEffect(() => {
+        fetchTasks();
+    }, []);
+
+    const fetchTasks = async () => {
+        try {
+            const response = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/tasks`,
+                {
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+
+            if (response.ok) {
+                const data = await response.json();
+                setTasks(data);
+            }
+        } catch (error) {
+            console.error("Error fetching tasks:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     // Get tasks for a specific date
     const getTasksForDate = (date: Date) => {
-        return tasks.filter(task =>
-            task.date.getDate() === date.getDate() &&
-            task.date.getMonth() === date.getMonth() &&
-            task.date.getFullYear() === date.getFullYear()
-        );
+        return tasks.filter(task => {
+            const taskDate = new Date(task.date);
+            return (
+                taskDate.getDate() === date.getDate() &&
+                taskDate.getMonth() === date.getMonth() &&
+                taskDate.getFullYear() === date.getFullYear()
+            );
+        });
     };
 
     // Get tasks for selected date
@@ -103,28 +96,83 @@ export function CalendarWithTasks() {
     };
 
     // Task handlers
-    const addTask = () => {
+    const addTask = async () => {
         if (newTaskTitle.trim()) {
-            const newTask: Task = {
-                id: Date.now().toString(),
-                title: newTaskTitle,
-                date: selectedDate,
-                completed: false,
-                priority: newTaskPriority,
-            };
-            setTasks([...tasks, newTask]);
-            setNewTaskTitle("");
+            try {
+                // Determine the correct date:
+                // selectedDate is currently at 00:00:00 local time usually.
+                // We want to save it as the selected date.
+                // To avoid timezone issues showing up as previous day, ensuring we send a proper ISO string or date format.
+                // For simplicity let's stick to sending the ISO string of the date object.
+                const response = await fetch(
+                    `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/tasks`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            title: newTaskTitle,
+                            date: selectedDate.toISOString(),
+                            priority: newTaskPriority,
+                        }),
+                    }
+                );
+
+                if (response.ok) {
+                    const newTask = await response.json();
+                    setTasks([...tasks, newTask]);
+                    setNewTaskTitle("");
+                }
+            } catch (error) {
+                console.error("Error adding task:", error);
+            }
         }
     };
 
-    const toggleTask = (taskId: string) => {
-        setTasks(tasks.map(task =>
-            task.id === taskId ? { ...task, completed: !task.completed } : task
-        ));
+    const toggleTask = async (taskId: number) => {
+        const task = tasks.find(t => t.id === taskId);
+        if (!task) return;
+
+        try {
+            const response = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/tasks/${taskId}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        completed: !task.completed,
+                    }),
+                }
+            );
+
+            if (response.ok) {
+                setTasks(tasks.map(t =>
+                    t.id === taskId ? { ...t, completed: !t.completed } : t
+                ));
+            }
+        } catch (error) {
+            console.error("Error updating task:", error);
+        }
     };
 
-    const deleteTask = (taskId: string) => {
-        setTasks(tasks.filter(task => task.id !== taskId));
+    const deleteTask = async (taskId: number) => {
+        try {
+            const response = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/tasks/${taskId}`,
+                {
+                    method: "DELETE",
+                }
+            );
+
+            if (response.ok) {
+                setTasks(tasks.filter(task => task.id !== taskId));
+            }
+        } catch (error) {
+            console.error("Error deleting task:", error);
+        }
     };
 
     const getPriorityColor = (priority: string) => {
@@ -156,8 +204,8 @@ export function CalendarWithTasks() {
                 key={day}
                 onClick={() => setSelectedDate(date)}
                 className={`aspect-square p-2 rounded-lg text-sm font-medium transition-all relative ${isSelected
-                        ? "shadow-md"
-                        : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                    ? "shadow-md"
+                    : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
                     } ${isToday
                         ? "ring-2 ring-offset-2 ring-zinc-300 dark:ring-zinc-600"
                         : ""
@@ -279,7 +327,9 @@ export function CalendarWithTasks() {
 
                 {/* Task list */}
                 <div className="space-y-2 max-h-96 overflow-y-auto">
-                    {selectedDateTasks.length === 0 ? (
+                    {loading ? (
+                        <div className="text-center py-8 text-zinc-500 text-sm">Loading tasks...</div>
+                    ) : selectedDateTasks.length === 0 ? (
                         <div className="text-center py-8 text-zinc-500 dark:text-zinc-400 text-sm">
                             No tasks for this day
                         </div>
@@ -295,8 +345,8 @@ export function CalendarWithTasks() {
                                 >
                                     <div
                                         className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${task.completed
-                                                ? "bg-zinc-400 border-zinc-400"
-                                                : "border-zinc-300 dark:border-zinc-600 hover:border-zinc-400"
+                                            ? "bg-zinc-400 border-zinc-400"
+                                            : "border-zinc-300 dark:border-zinc-600 hover:border-zinc-400"
                                             }`}
                                     >
                                         {task.completed && (
@@ -309,8 +359,8 @@ export function CalendarWithTasks() {
                                 <div className="flex-1 min-w-0">
                                     <p
                                         className={`text-sm font-medium ${task.completed
-                                                ? "line-through text-zinc-500 dark:text-zinc-400"
-                                                : "text-zinc-900 dark:text-zinc-100"
+                                            ? "line-through text-zinc-500 dark:text-zinc-400"
+                                            : "text-zinc-900 dark:text-zinc-100"
                                             }`}
                                     >
                                         {task.title}
