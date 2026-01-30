@@ -8,6 +8,7 @@ interface ChartData {
     name: string;
     pending: number;
     approved: number;
+    completed: number;
     rejected: number;
 }
 
@@ -88,6 +89,7 @@ export function IncomingDocumentsChart() {
                         />
                         <Bar dataKey="pending" fill="#fbbf24" name="Pending" radius={[4, 4, 0, 0]} />
                         <Bar dataKey="approved" fill={accentColorValue || "#10b981"} name="Approved" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="completed" fill="#0ea5e9" name="Completed" radius={[4, 4, 0, 0]} />
                         <Bar dataKey="rejected" fill="#ef4444" name="Rejected" radius={[4, 4, 0, 0]} />
                     </BarChart>
                 </ResponsiveContainer>
