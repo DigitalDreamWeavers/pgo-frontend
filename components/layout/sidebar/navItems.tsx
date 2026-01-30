@@ -35,9 +35,9 @@ export const defaultNavItems: NavItem[] = [
       { name: "Barangay Affairs", href: "/dashboard/barangay-affairs" },
       { name: "Financial Assistance", href: "/dashboard/financial-assistance" },
       { name: "Use of Facilities", href: "/dashboard/use-of-facilities" },
+      { name: "Use of Vehicle", href: "/dashboard/use-of-vehicle" },
       { name: "Appointment Meeting", href: "/dashboard/appointment-meeting" },
       { name: "Other Request", href: "/dashboard/other-request" },
-      { name: "Use of Vehicle", href: "/dashboard/use-of-vehicle" },
     ],
   },
   {
