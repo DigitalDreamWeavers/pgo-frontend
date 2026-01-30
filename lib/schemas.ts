@@ -45,24 +45,25 @@ export const UserSchema = z.object({
 
 // We define a flexible schema because the fields change based on Department
 export const DocumentSchema = z.object({
-    control_no: z.string().optional(), // Required for Receiving
-    date: z.string().optional(), // Required for Receiving
-    particulars: z.string().optional(),
+    control_no: z.string().optional(), // System generated
+    date: z.string().min(1, "Date is required"),
+    particulars: z.string().min(1, "Particulars/Subject is required"),
     department: z.string().min(1, "Department is required"),
-    category: z.string().min(1, "Category is required"),
+    category: z.string().min(1, "Category is required"), // Assign To
     organization_barangay: z.string().optional(),
-    municipality_address: z.string().optional(),
-    name: z.string().optional(),
-    contact: z.string().optional(),
+    municipality_address: z.string().min(1, "Municipality is required"),
+    name: z.string().min(1, "Name/Sender is required"),
+    contact: z.string().optional().refine((val) => !val || /^09\d{9}$/.test(val.replace(/-/g, "")), {
+        message: "Invalid contact number format (must be 09XXXXXXXXX)",
+    }),
     action_taken: z.string().optional(),
-    amount_approved: z.string().optional(), // Validated as number string
+    amount_approved: z.string().optional(),
     status: z.string().optional(),
-    type: z.string().optional(), // For Barangay Affairs
-    district: z.string().optional(), // For Barangay Affairs
+    type: z.string().optional(),
+    district: z.string().optional(),
     requisitioner: z.string().optional(),
     remarks: z.string().optional(),
     province: z.string().optional(),
-    // Images handled separately or as any for now since File list is browser specific
     images: z.any().optional(),
     new_remark: z.string().optional(),
 });
@@ -81,14 +82,20 @@ export interface RemarkHistoryItem {
 }
 
 export interface DocumentRecord extends Partial<DocumentFormData> {
-    id: string;
+    id: number | string;
     code?: string;
-    barangay?: string;
-    municipality?: string;
-    requitioner?: string;
-    contactNumber?: string;
+    barangay?: string; // Legacy/Alias
+    municipality?: string; // Legacy/Alias
+    requitioner?: string; // Legacy/Alias
+    contactNumber?: string; // Legacy/Alias
     remarksHistory?: RemarkHistoryItem[];
-    [key: string]: unknown; // Allow loose typing for now to match backend flexibility, but specialized enough for UI
+    user?: {
+        name: string;
+        department: string;
+    };
+    processed_at?: string;
+    approved_at?: string;
+    [key: string]: unknown; // Keeping for safety against extra backend fields
 }
 
 export const SmsSchema = z.object({

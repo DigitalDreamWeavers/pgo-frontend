@@ -10,8 +10,8 @@ export const documentService = {
         return this.submit(data, "POST");
     },
 
-    async update(id: string, data: DocumentFormData) {
-        return this.submit(data, "PUT", id);
+    async update(id: string | number, data: DocumentFormData) {
+        return this.submit(data, "PUT", String(id));
         // Note: Laravel often requires method spoofing with _method=PUT in POST requests for FormData
         // We handle this inside submit if we decide to use POST for everything
     },

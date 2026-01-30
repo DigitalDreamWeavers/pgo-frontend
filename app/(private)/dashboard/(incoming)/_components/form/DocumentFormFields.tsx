@@ -100,7 +100,7 @@ export function DocumentFormFields({ form, isReceiving }: DocumentFormFieldsProp
             {/* Municipal */}
             <div>
                 <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Municipal {loadingMunicipalities && <span className="text-xs text-zinc-400 animate-pulse ml-2">Loading...</span>}
+                    Municipal * {loadingMunicipalities && <span className="text-xs text-zinc-400 animate-pulse ml-2">Loading...</span>}
                 </label>
                 <select
                     {...register("municipality_address")}
@@ -143,7 +143,7 @@ export function DocumentFormFields({ form, isReceiving }: DocumentFormFieldsProp
             {/* Name */}
             <div>
                 <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Name
+                    Name *
                 </label>
                 <input
                     type="text"
