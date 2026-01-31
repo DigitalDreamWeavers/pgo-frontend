@@ -116,7 +116,7 @@ export function MunicipalityHeatmap() {
                             return { ...item, lat: coords.lat, lng: coords.lng };
                         }
                         return item;
-                    });
+                    }).filter(item => item.total > 0);
 
                     setData(validData);
                 }
@@ -135,7 +135,7 @@ export function MunicipalityHeatmap() {
     }, [data]);
 
     // Tarlac province center coordinates
-    const tarlacCenter: [number, number] = [15.48, 120.52];
+    const tarlacCenter: [number, number] = [15.48, 120.59];
 
     if (!mapReady) {
         return (
@@ -148,9 +148,9 @@ export function MunicipalityHeatmap() {
                         Geographic distribution of requests across Tarlac
                     </p>
                 </div>
-                <div className="h-[350px] flex items-center justify-center text-zinc-500">
+                <div className="h-[400px] flex items-center justify-center text-zinc-500 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg">
                     <div className="flex flex-col items-center gap-2">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-zinc-400"></div>
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500"></div>
                         <span>Loading map...</span>
                     </div>
                 </div>
@@ -160,34 +160,42 @@ export function MunicipalityHeatmap() {
 
     return (
         <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-sm">
-            <div className="mb-4">
-                <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
-                    Municipality Heatmap
-                </h2>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                    Geographic distribution of requests across Tarlac
-                </p>
+            <div className="mb-4 flex items-center justify-between">
+                <div>
+                    <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
+                        Municipality Heatmap
+                    </h2>
+                    <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                        Geographic distribution of requests across Tarlac
+                    </p>
+                </div>
+                {data.length > 0 && (
+                    <div className="text-xs font-medium px-2.5 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-full">
+                        {data.length} Active Areas
+                    </div>
+                )}
             </div>
 
             {loading ? (
-                <div className="h-[350px] flex items-center justify-center text-zinc-500">
+                <div className="h-[400px] flex items-center justify-center text-zinc-500 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg">
                     <div className="flex flex-col items-center gap-2">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-zinc-400"></div>
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500"></div>
                         <span>Loading map data...</span>
                     </div>
                 </div>
             ) : (
-                <>
-                    <div className="h-[350px] rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700">
+                <div className="relative group">
+                    <div className="h-[400px] rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700 shadow-inner">
                         <MapContainer
                             center={tarlacCenter}
                             zoom={10}
-                            style={{ height: "100%", width: "100%" }}
+                            style={{ height: "100%", width: "100%", zIndex: 0 }}
                             scrollWheelZoom={true}
+                            zoomControl={false}
                         >
                             <TileLayer
-                                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                                url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
                             />
                             {data.map((item) => (
                                 <CircleMarker
@@ -196,27 +204,37 @@ export function MunicipalityHeatmap() {
                                     radius={getRadius(item.total, maxTotal)}
                                     pathOptions={{
                                         fillColor: getColor(item.total, maxTotal),
-                                        color: '#047857',
-                                        weight: 2,
-                                        opacity: 0.8,
-                                        fillOpacity: 0.6,
+                                        color: '#ffffff',
+                                        weight: 1,
+                                        opacity: 0.9,
+                                        fillOpacity: 0.7,
                                     }}
                                 >
-                                    <Tooltip direction="top" offset={[0, -10]} opacity={0.95}>
-                                        <div className="text-sm">
-                                            <strong>{item.municipality}</strong>
-                                            <br />
-                                            Total: {item.total}
+                                    <Tooltip direction="top" offset={[0, -10]} opacity={1} className="custom-tooltip">
+                                        <div className="text-xs font-semibold px-1">
+                                            {item.municipality} ({item.total})
                                         </div>
                                     </Tooltip>
-                                    <Popup>
-                                        <div className="p-1">
-                                            <h3 className="font-bold text-base mb-2">{item.municipality}</h3>
-                                            <div className="space-y-1 text-sm">
-                                                <p>Total Requests: <strong>{item.total}</strong></p>
-                                                <p className="text-orange-600">Pending: {item.pending}</p>
-                                                <p className="text-green-600">Approved: {item.approved}</p>
-                                                <p className="text-red-600">Rejected: {item.rejected}</p>
+                                    <Popup className="custom-popup">
+                                        <div className="p-2 min-w-[150px]">
+                                            <h3 className="font-bold text-lg mb-3 border-b pb-2 border-zinc-100 dark:border-zinc-700 text-zinc-900">{item.municipality}</h3>
+                                            <div className="space-y-2 text-sm">
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-zinc-500">Total Requests</span>
+                                                    <span className="font-bold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded-md">{item.total}</span>
+                                                </div>
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-zinc-500">Pending</span>
+                                                    <span className="font-medium text-orange-600">{item.pending}</span>
+                                                </div>
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-zinc-500">Approved</span>
+                                                    <span className="font-medium text-emerald-600">{item.approved}</span>
+                                                </div>
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-zinc-500">Rejected</span>
+                                                    <span className="font-medium text-red-600">{item.rejected}</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </Popup>
@@ -225,25 +243,23 @@ export function MunicipalityHeatmap() {
                         </MapContainer>
                     </div>
 
-                    {/* Legend */}
-                    <div className="mt-4 flex items-center justify-center gap-6 text-xs text-zinc-600 dark:text-zinc-400">
-                        <div className="flex items-center gap-2">
-                            <span>Low</span>
-                            <div className="flex">
-                                <div className="w-4 h-4 rounded-l" style={{ backgroundColor: '#d1fae5' }}></div>
-                                <div className="w-4 h-4" style={{ backgroundColor: '#6ee7b7' }}></div>
-                                <div className="w-4 h-4" style={{ backgroundColor: '#34d399' }}></div>
-                                <div className="w-4 h-4" style={{ backgroundColor: '#10b981' }}></div>
-                                <div className="w-4 h-4" style={{ backgroundColor: '#059669' }}></div>
-                                <div className="w-4 h-4 rounded-r" style={{ backgroundColor: '#047857' }}></div>
+                    {/* Overlay Legend */}
+                    <div className="absolute bottom-4 right-4 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-sm p-3 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-lg text-xs z-[400]">
+                        <div className="font-semibold text-zinc-800 dark:text-zinc-200 mb-2">Request Volume</div>
+                        <div className="flex items-center gap-2 mb-1">
+                            <span className="text-zinc-500">Low</span>
+                            <div className="flex h-3 w-24">
+                                <div className="flex-1 bg-emerald-100"></div>
+                                <div className="flex-1 bg-emerald-300"></div>
+                                <div className="flex-1 bg-emerald-400"></div>
+                                <div className="flex-1 bg-emerald-500"></div>
+                                <div className="flex-1 bg-emerald-600"></div>
+                                <div className="flex-1 bg-emerald-700"></div>
                             </div>
-                            <span>High</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <span className="text-zinc-500">Circle size = request volume</span>
+                            <span className="text-zinc-500">High</span>
                         </div>
                     </div>
-                </>
+                </div>
             )}
         </div>
     );

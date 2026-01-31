@@ -38,7 +38,7 @@ export function MunicipalityStatsChart() {
 
                 if (response.ok) {
                     const apiData = await response.json();
-                    setData(apiData);
+                    setData(apiData.filter((item: MunicipalityData) => item.total > 0));
                 }
             } catch (error) {
                 console.error("Error fetching municipality stats:", error);
