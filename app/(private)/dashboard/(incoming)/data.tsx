@@ -10,6 +10,22 @@ export interface CategoryCard {
 
 export const incomingCategories: CategoryCard[] = [
   {
+    id: "receiving",
+    name: "Receiving",
+    description: "All received documents across departments",
+    count: 0, // This should probably be dynamic or just a placeholder
+    icon: "/incoming_icons/receiving.png", // Assuming an icon exists or I should duplicate one or leave it
+    columns: [
+      { key: "dateReceived", label: "Date" },
+      { key: "code", label: "Control No" },
+      { key: "particulars", label: "Particulars" },
+      { key: "category", label: "Assign To" },
+      { key: "status", label: "Status" },
+      { key: "approvedAmount", label: "Approved Amount" },
+      { key: "remarks", label: "Remarks" },
+    ],
+  },
+  {
     id: "barangay-affairs",
     name: "Barangay Affairs",
     description: "Local governance and community matters",

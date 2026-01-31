@@ -60,7 +60,8 @@ export default function CategoryPage() {
       const hasAccess =
         roleLower === 'super admin' ||
         deptLower === 'receiving' ||
-        catNameLower === deptLower;
+        catNameLower === deptLower ||
+        category.id === "receiving";
 
       if (!hasAccess) {
         toast.error("You don't have permission to access this category.");
