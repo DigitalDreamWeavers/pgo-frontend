@@ -1,10 +1,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { useSmsLogs, FilterType } from "@/hooks/useSmsLogs";
-import { DateFilterTabs } from "@/components/contact/DateFilterTabs";
-import { SmsLogsTable } from "@/components/contact/SmsLogsTable";
+
+const DateFilterTabs = dynamic(
+  () => import("@/components/contact/DateFilterTabs").then((mod) => mod.DateFilterTabs),
+  { ssr: false }
+);
+
+const SmsLogsTable = dynamic(
+  () => import("@/components/contact/SmsLogsTable").then((mod) => mod.SmsLogsTable),
+  { ssr: false }
+);
 
 export default function ContactPage() {
   const { accentColorValue } = useAccentColor();
