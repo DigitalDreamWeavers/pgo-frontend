@@ -119,8 +119,15 @@ export function DocumentsTable({
             );
         }
 
-        if (column.key === 'approvedAmount' && typeof value === 'number') {
-            return `₱${value.toLocaleString()}`;
+        if (column.key === 'approvedAmount') {
+            const amount = typeof value === 'string' ? parseFloat(value) : (typeof value === 'number' ? value : null);
+            if (amount !== null && !isNaN(amount)) {
+                return (
+                    <span className="font-normal tabular-nums text-zinc-600 dark:text-zinc-400">
+                        ₱{amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                );
+            }
         }
 
         return value || '-';
@@ -132,7 +139,7 @@ export function DocumentsTable({
         "served",
         "for releasing",
         "approved",
-        "disapproved",
+        "rejected",
     ];
 
     const RowActions = ({ doc }: { doc: Document }) => {
@@ -290,7 +297,7 @@ export function DocumentsTable({
                                 </div>
                             )}
 
-                            {isReceiving && ['approved', 'disapproved'].includes(doc.status || '') && onMarkComplete && (
+                            {isReceiving && ['approved', 'rejected'].includes(doc.status || '') && onMarkComplete && (
                                 <div className="p-1.5 pt-0">
                                     <button
                                         onClick={(e) => handleAction(e, () => onMarkComplete(doc))}

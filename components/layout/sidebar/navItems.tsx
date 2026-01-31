@@ -32,6 +32,7 @@ export const defaultNavItems: NavItem[] = [
     category: "Department",
     icon: <Inbox size={20} />,
     submenu: [
+      { name: "Receiving", href: "/dashboard/receiving" },
       { name: "Barangay Affairs", href: "/dashboard/barangay-affairs" },
       { name: "Financial Assistance", href: "/dashboard/financial-assistance" },
       { name: "Use of Facilities", href: "/dashboard/use-of-facilities" },

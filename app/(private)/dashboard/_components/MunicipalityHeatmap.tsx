@@ -25,6 +25,28 @@ const Tooltip = dynamic(
     { ssr: false }
 );
 
+// Accurate coordinates for Tarlac municipalities
+const MUNICIPALITY_COORDINATES: Record<string, { lat: number; lng: number }> = {
+    "Anao": { lat: 15.7293, lng: 120.6281 },
+    "Bamban": { lat: 15.2732, lng: 120.5668 },
+    "Camiling": { lat: 15.6866, lng: 120.4128 },
+    "Capas": { lat: 15.3361, lng: 120.5899 },
+    "Concepcion": { lat: 15.3401, lng: 120.6890 },
+    "Gerona": { lat: 15.6069, lng: 120.5985 },
+    "La Paz": { lat: 15.4411, lng: 120.7288 },
+    "Mayantoc": { lat: 15.6193, lng: 120.3798 },
+    "Moncada": { lat: 15.7336, lng: 120.5726 },
+    "Paniqui": { lat: 15.6686, lng: 120.5858 },
+    "Pura": { lat: 15.6236, lng: 120.6469 },
+    "Ramos": { lat: 15.6658, lng: 120.6397 },
+    "San Clemente": { lat: 15.7114, lng: 120.3608 },
+    "San Jose": { lat: 15.4200, lng: 120.2974 },
+    "San Manuel": { lat: 15.7989, lng: 120.6068 },
+    "Santa Ignacia": { lat: 15.6149, lng: 120.4364 },
+    "Tarlac City": { lat: 15.4802, lng: 120.5979 },
+    "Victoria": { lat: 15.5770, lng: 120.6812 },
+};
+
 interface MunicipalityData {
     municipality: string;
     lat: number;
@@ -80,8 +102,23 @@ export function MunicipalityHeatmap() {
                 );
 
                 if (response.ok) {
-                    const apiData = await response.json();
-                    setData(apiData);
+                    const apiData: MunicipalityData[] = await response.json();
+
+                    // Merge with accurate coordinates
+                    const validData = apiData.map(item => {
+                        // Try exact match or case-insensitive match
+                        const municipalityName = Object.keys(MUNICIPALITY_COORDINATES).find(
+                            key => key.toLowerCase() === item.municipality.toLowerCase()
+                        );
+
+                        if (municipalityName) {
+                            const coords = MUNICIPALITY_COORDINATES[municipalityName];
+                            return { ...item, lat: coords.lat, lng: coords.lng };
+                        }
+                        return item;
+                    });
+
+                    setData(validData);
                 }
             } catch (error) {
                 console.error("Error fetching municipality stats:", error);

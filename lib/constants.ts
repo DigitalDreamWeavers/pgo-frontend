@@ -26,7 +26,7 @@ export const DOCUMENT_STATUSES = [
     "served",
     "for releasing",
     "approved",
-    "disapproved",
+    "rejected",
 ] as const;
 
 export type DocumentStatus = typeof DOCUMENT_STATUSES[number];

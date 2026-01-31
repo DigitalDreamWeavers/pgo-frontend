@@ -112,7 +112,7 @@ export default function MunicipalityDetailPage() {
                 </span>
             );
         }
-        if (["approved", "served", "for releasing"].includes(statusLower)) {
+        if (["approved", "served"].includes(statusLower)) {
             return (
                 <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
                     <CheckCircle className="h-3 w-3" />
@@ -120,7 +120,7 @@ export default function MunicipalityDetailPage() {
                 </span>
             );
         }
-        if (statusLower === "disapproved") {
+        if (statusLower === "rejected") {
             return (
                 <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
                     <XCircle className="h-3 w-3" />
@@ -242,7 +242,7 @@ export default function MunicipalityDetailPage() {
                         <option value="approved">Approved</option>
                         <option value="served">Served</option>
                         <option value="for releasing">For Releasing</option>
-                        <option value="disapproved">Disapproved</option>
+                        <option value="rejected">Rejected</option>
                     </select>
 
                     {/* Department Filter */}

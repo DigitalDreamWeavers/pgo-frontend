@@ -49,6 +49,21 @@ export function DocumentFormFields({ form, isReceiving }: DocumentFormFieldsProp
         fetchBarangays();
     }, [watchedMunicipality, municipalities]);
 
+    // Recommended Fix: Sync display after loading data
+    // This solves the race condition where form values are set before the options are fetched
+    useEffect(() => {
+        if (!loadingMunicipalities && municipalities.length > 0 && watchedMunicipality) {
+            setValue("municipality_address", watchedMunicipality);
+        }
+    }, [loadingMunicipalities, municipalities, watchedMunicipality, setValue]);
+
+    const watchedBarangay = watch("organization_barangay");
+    useEffect(() => {
+        if (!loadingBarangays && barangays.length > 0 && watchedBarangay) {
+            setValue("organization_barangay", watchedBarangay);
+        }
+    }, [loadingBarangays, barangays, watchedBarangay, setValue]);
+
     return (
         <>
             {isReceiving && (

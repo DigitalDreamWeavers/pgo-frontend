@@ -9,9 +9,26 @@ interface ReviewFieldsProps {
 }
 
 export function ReviewFields({ form, isReceiving, editData }: ReviewFieldsProps) {
-    const { register } = form;
+    const { register, setValue, watch } = form;
+    const amountValue = watch("amount_approved");
 
     if (!editData) return null;
+
+    const formatAmount = (value: string) => {
+        if (!value) return "";
+        // Remove non-numeric characters except dots
+        const cleanValue = value.replace(/[^\d.]/g, "");
+        const parts = cleanValue.split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return parts.length > 1 ? `${parts[0]}.${parts[1].slice(0, 2)}` : parts[0];
+    };
+
+    const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value.replace(/,/g, "");
+        if (value === "" || /^\d*\.?\d*$/.test(value)) {
+            setValue("amount_approved", value);
+        }
+    };
 
     return (
         <>
@@ -22,7 +39,7 @@ export function ReviewFields({ form, isReceiving, editData }: ReviewFieldsProps)
                 </label>
                 <select
                     {...register("status")}
-                    className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-black uppercase text-xs"
+                    className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-semibold uppercase text-xs"
                 >
                     {DOCUMENT_STATUSES.map((status) => (
                         <option key={status} value={status}>
@@ -40,10 +57,11 @@ export function ReviewFields({ form, isReceiving, editData }: ReviewFieldsProps)
                     Approved Amount (if applicable)
                 </label>
                 <input
-                    type="number"
-                    {...register("amount_approved")}
+                    type="text"
+                    value={formatAmount(amountValue || "")}
+                    onChange={handleAmountChange}
                     placeholder="0.00"
-                    className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-black"
+                    className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all font-semibold"
                 />
                 {/* Amount Error */}
                 {form.formState.errors.amount_approved && <p className="text-xs text-red-500 mt-1">{form.formState.errors.amount_approved.message as string}</p>}
