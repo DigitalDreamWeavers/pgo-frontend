@@ -46,10 +46,10 @@ export function AddDocumentModal({
   return (
     <>
       <div
-        className="fixed inset-0 bg-black/50 z-[60] backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/50 z-[120] backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
-      <div className="fixed inset-0 flex items-center justify-center z-[70] p-4 pointer-events-none">
+      <div className="fixed inset-0 flex items-center justify-center z-[130] p-4 pointer-events-none">
         <div
           className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl pointer-events-auto flex flex-col"
           onClick={(e) => e.stopPropagation()}

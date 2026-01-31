@@ -9,7 +9,7 @@ export function ImageLightbox({ imageUrl, onClose }: ImageLightboxProps) {
     if (!imageUrl) return null;
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/90 animate-in fade-in duration-300">
             <button
                 onClick={onClose}
                 className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"

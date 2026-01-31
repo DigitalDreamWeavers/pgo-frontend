@@ -27,10 +27,14 @@ export function ImageGallery({ images, onImageClick }: ImageGalleryProps) {
             <div className="p-8">
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     {images.map((img: any) => {
-                        const imageUrl = `${storageUrl}/${img.file_path}`;
+                        const path = img.file_path || img;
+                        const imageUrl = path.startsWith('http')
+                            ? path
+                            : `${storageUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
+
                         return (
                             <div
-                                key={img.id}
+                                key={img.id || path}
                                 className="group relative aspect-square rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 cursor-pointer"
                                 onClick={() => onImageClick(imageUrl)}
                             >

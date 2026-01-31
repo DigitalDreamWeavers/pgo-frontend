@@ -60,7 +60,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-[1000] bg-[#f8f8f8]/95 dark:bg-zinc-900/95 backdrop-blur-sm border-b border-zinc-200 dark:border-zinc-800 print:hidden">
+    <header className="sticky top-0 z-40 bg-[#f8f8f8]/95 dark:bg-zinc-900/95 backdrop-blur-sm border-b border-zinc-200 dark:border-zinc-800 print:hidden">
       <div className="px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 py-4">
           <div className="flex items-center gap-4 flex-1">

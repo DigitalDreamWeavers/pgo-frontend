@@ -66,10 +66,10 @@ const DialogContent = React.forwardRef<
     if (!open) return null
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center">
             {/* Overlay */}
             <div
-                className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-all duration-100 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:fade-in"
+                className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm transition-all duration-100 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:fade-in"
                 onClick={() => onOpenChange(false)}
             />
 
@@ -77,7 +77,7 @@ const DialogContent = React.forwardRef<
             <div
                 ref={ref}
                 className={cn(
-                    "fixed z-50 grid w-full max-w-lg scale-100 gap-4 border bg-white p-6 opacity-100 shadow-lg duration-200 sm:rounded-lg md:w-full dark:bg-zinc-950 dark:border-zinc-800",
+                    "fixed z-[100] grid w-full max-w-lg scale-100 gap-4 border bg-white p-6 opacity-100 shadow-lg duration-200 sm:rounded-lg md:w-full dark:bg-zinc-950 dark:border-zinc-800",
                     className
                 )}
                 {...props}

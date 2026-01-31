@@ -7,7 +7,7 @@ import { OutgoingDocumentsChart } from "./_components/OutgoingDocumentsChart";
 import { MunicipalityStatsChart } from "./_components/MunicipalityStatsChart";
 import { MunicipalityHeatmap } from "./_components/MunicipalityHeatmap";
 import { ORMAnalyticsChart } from "./_components/ORMAnalyticsChart";
-import { TrendingUp } from "lucide-react";
+import { FileText, Send, MessageSquare, Clock } from "lucide-react";
 import { CalendarWithTasks } from "./_components/CalendarWithTasks";
 
 interface QuickStats {
@@ -22,6 +22,7 @@ interface QuickStats {
 }
 
 export default function DashboardPage() {
+  const [period, setPeriod] = useState<"day" | "week" | "month" | "year">("month");
   const [stats, setStats] = useState<QuickStats>({
     totalIncoming: 0,
     incomingTrend: 0,
@@ -36,11 +37,12 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const fetchQuickStats = async () => {
+      setLoading(true);
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/quick-stats`,
+          `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/quick-stats?period=${period}`,
           {
-            credentials: "include", // Send HttpOnly cookies automatically
+            credentials: "include",
             headers: {
               "Content-Type": "application/json",
             },
@@ -65,17 +67,41 @@ export default function DashboardPage() {
     };
 
     fetchQuickStats();
-  }, []);
+  }, [period]);
+
+  const periods = [
+    { id: "day", label: "Day" },
+    { id: "week", label: "Week" },
+    { id: "month", label: "Month" },
+    { id: "year", label: "Year" },
+  ] as const;
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-          Dashboard
-        </h1>
-        <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-          Overview of document management system
-        </p>
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+            Dashboard
+          </h1>
+          <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+            Overview of document management system
+          </p>
+        </div>
+
+        <div className="flex bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl border border-zinc-200 dark:border-zinc-700">
+          {periods.map((p) => (
+            <button
+              key={p.id}
+              onClick={() => setPeriod(p.id)}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${period === p.id
+                  ? "bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm"
+                  : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
       </header>
 
       {/* Quick Stats Section */}
@@ -84,28 +110,28 @@ export default function DashboardPage() {
           title="Incoming Documents"
           value={stats.totalIncoming}
           trend={stats.incomingTrend}
-          icon={TrendingUp}
+          icon={FileText}
           loading={loading}
         />
         <QuickStatsCard
           title="Outgoing Documents"
           value={stats.totalOutgoing}
           trend={stats.outgoingTrend}
-          icon={TrendingUp}
+          icon={Send}
           loading={loading}
         />
         <QuickStatsCard
           title="ORM Submissions"
           value={stats.ormSubmissions}
           trend={stats.ormTrend}
-          icon={TrendingUp}
+          icon={MessageSquare}
           loading={loading}
         />
         <QuickStatsCard
           title="Pending Action"
           value={stats.pendingAction}
           trend={stats.pendingTrend}
-          icon={TrendingUp}
+          icon={Clock}
           loading={loading}
         />
       </div>
