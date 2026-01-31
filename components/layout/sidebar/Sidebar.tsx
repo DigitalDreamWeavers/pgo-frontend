@@ -62,7 +62,7 @@ export function Sidebar({ navItems = defaultNavItems }: SidebarProps) {
                   (subNameLower === "social services" || subNameLower === "social service" || subNameLower === "social-service")) ||
                 (deptLower === "financial assistance" &&
                   (subNameLower === "financial assistance" || subNameLower === "financial-assistance")) ||
-                (deptLower === "receiving" && subNameLower === "receiving")
+                subNameLower === "receiving"
               );
             }),
           };
