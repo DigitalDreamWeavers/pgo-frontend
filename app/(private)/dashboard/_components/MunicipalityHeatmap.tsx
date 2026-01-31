@@ -137,6 +137,8 @@ export function MunicipalityHeatmap() {
     // Tarlac province center coordinates
     const tarlacCenter: [number, number] = [15.48, 120.59];
 
+
+
     if (!mapReady) {
         return (
             <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-sm">
@@ -194,9 +196,10 @@ export function MunicipalityHeatmap() {
                             zoomControl={false}
                         >
                             <TileLayer
-                                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                                url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                             />
+
                             {data.map((item) => (
                                 <CircleMarker
                                     key={item.municipality}
@@ -264,3 +267,4 @@ export function MunicipalityHeatmap() {
         </div>
     );
 }
+
