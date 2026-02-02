@@ -200,7 +200,7 @@ export function DocumentsRowActions({
                                                 </button>
                                             )}
 
-                                            {isReceiving && (
+                                            {(isReceiving || isSuperAdmin) && (
                                                 <>
                                                     <div className="my-1 h-px bg-zinc-100 dark:bg-zinc-800" />
                                                     <button

@@ -3,7 +3,7 @@
 import { Document, ColumnDef } from "../../types";
 import { getStatusColor, getPriorityColor } from "../../utils/documentUtils";
 import { useAccentColor } from "@/contexts/AccentColorContext";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useParams, usePathname } from "next/navigation";
 import { DocumentsRowActions } from "./DocumentsRowActions";
 import { Priority } from "@/lib/constants";
 
@@ -21,6 +21,7 @@ interface DocumentsTableProps {
     userDepartment: string;
     userRole?: string;
     isSuperAdmin?: boolean;
+    isOutgoing?: boolean;
 }
 
 export function DocumentsTable({
@@ -37,6 +38,7 @@ export function DocumentsTable({
     userDepartment,
     userRole,
     isSuperAdmin = false,
+    isOutgoing = false,
 }: DocumentsTableProps) {
     const { accentColorValue } = useAccentColor();
     const router = useRouter();
@@ -167,7 +169,14 @@ export function DocumentsTable({
                             documents.map((document, index) => (
                                 <tr
                                     key={document.id}
-                                    onClick={() => router.push(`/dashboard/${categoryId}/${document.id}`)}
+                                    onClick={() => {
+                                        const isDocOutgoing = document.isOutgoing || isOutgoing;
+                                        const slug = document.categorySlug || categoryId;
+                                        const detailPath = isDocOutgoing
+                                            ? `/dashboard/outgoing/${slug}/${document.id}`
+                                            : `/dashboard/${slug}/${document.id}`;
+                                        router.push(detailPath);
+                                    }}
                                     className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors cursor-pointer group/row print:border-b print:border-zinc-100"
                                 >
                                     {columns.map((column) => (

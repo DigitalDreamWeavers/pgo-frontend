@@ -196,6 +196,7 @@ export default function CategoryPage() {
             onMarkComplete={handleMarkComplete}
             userDepartment={userDepartment}
             userRole={userRole}
+            isOutgoing={false}
           />
         )}
       </div>

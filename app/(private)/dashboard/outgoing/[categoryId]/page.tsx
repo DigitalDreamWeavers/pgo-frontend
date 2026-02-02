@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, notFound } from "next/navigation";
 import { outgoingCategories } from "../data";
 import { useOutgoingCategoryDocuments } from "../_hooks/useOutgoingCategoryDocuments";
@@ -10,6 +10,7 @@ import { DocumentsPagination } from "../../_components/shared/DocumentsPaginatio
 import { AddOutgoingModal } from "../_components/AddOutgoingModal";
 import { UnifiedSearchAndFilters } from "@/components/common/UnifiedSearchAndFilters";
 import { useAccentColor } from "@/contexts/AccentColorContext";
+import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 import { Loader2 } from "lucide-react";
 import { Document } from "../../types";
 import { OutgoingDocument } from "../types";
@@ -21,11 +22,23 @@ export default function OutgoingCategoryPage() {
     // const router = useRouter(); // Unused
     const categoryId = params.categoryId as string;
     const { accentColorValue } = useAccentColor();
+    const { setCustomBreadcrumbs } = useBreadcrumb();
 
 
     const category = outgoingCategories.find((cat) => cat.id === categoryId);
 
     const { userRole, userDepartment, isSuperAdmin } = useUser();
+
+    useEffect(() => {
+        if (category) {
+            setCustomBreadcrumbs([
+                { label: "Home", href: "/dashboard" },
+                { label: "Outgoing", href: "/dashboard/outgoing" },
+                { label: category.name },
+            ]);
+        }
+        return () => setCustomBreadcrumbs(null);
+    }, [category, setCustomBreadcrumbs]);
 
     if (!category) {
         notFound();
@@ -80,6 +93,8 @@ export default function OutgoingCategoryPage() {
     const tableDocuments = documents.map((doc: OutgoingDocument) => ({
         ...doc,
         status: 'completed', // Default status if missing
+        isOutgoing: true,
+        categorySlug: categoryId,
     })) as unknown as Document[];
 
     return (
@@ -140,6 +155,7 @@ export default function OutgoingCategoryPage() {
                     userDepartment={userDepartment}
                     userRole={userRole}
                     isSuperAdmin={isSuperAdmin}
+                    isOutgoing={true}
                 />
             </div>
 
