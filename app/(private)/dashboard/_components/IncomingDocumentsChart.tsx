@@ -12,7 +12,11 @@ interface ChartData {
     rejected: number;
 }
 
-export function IncomingDocumentsChart() {
+interface IncomingDocumentsChartProps {
+    period: "day" | "week" | "month" | "year";
+}
+
+export function IncomingDocumentsChart({ period }: IncomingDocumentsChartProps) {
     const { accentColorValue } = useAccentColor();
     const [data, setData] = useState<ChartData[]>([]);
     const [loading, setLoading] = useState(true);
@@ -21,7 +25,7 @@ export function IncomingDocumentsChart() {
         const fetchData = async () => {
             try {
                 const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/incoming-analytics`,
+                    `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/incoming-analytics?period=${period}`,
                     {
                         credentials: "include",
                         headers: {
@@ -47,7 +51,7 @@ export function IncomingDocumentsChart() {
         };
 
         fetchData();
-    }, []);
+    }, [period]);
 
     return (
         <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-sm">

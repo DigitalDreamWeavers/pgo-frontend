@@ -14,7 +14,11 @@ interface MunicipalityData {
     rejected: number;
 }
 
-export function MunicipalityStatsChart() {
+interface MunicipalityStatsChartProps {
+    period: "day" | "week" | "month" | "year";
+}
+
+export function MunicipalityStatsChart({ period }: MunicipalityStatsChartProps) {
     const router = useRouter();
     const [data, setData] = useState<MunicipalityData[]>([]);
     const [loading, setLoading] = useState(true);
@@ -27,7 +31,7 @@ export function MunicipalityStatsChart() {
         const fetchData = async () => {
             try {
                 const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/municipality-stats`,
+                    `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/municipality-stats?period=${period}`,
                     {
                         credentials: "include",
                         headers: {
@@ -51,7 +55,7 @@ export function MunicipalityStatsChart() {
         };
 
         fetchData();
-    }, []);
+    }, [period]);
 
     const totalRequests = data.reduce((sum, item) => sum + item.total, 0);
     const totalPending = data.reduce((sum, item) => sum + item.pending, 0);

@@ -10,7 +10,11 @@ interface ChartData {
     value: number;
 }
 
-export function OutgoingDocumentsChart() {
+interface OutgoingDocumentsChartProps {
+    period: "day" | "week" | "month" | "year";
+}
+
+export function OutgoingDocumentsChart({ period }: OutgoingDocumentsChartProps) {
     const [data, setData] = useState<ChartData[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -18,7 +22,7 @@ export function OutgoingDocumentsChart() {
         const fetchData = async () => {
             try {
                 const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/outgoing-analytics`,
+                    `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/outgoing-analytics?period=${period}`,
                     {
                         credentials: "include",
                         headers: {
@@ -39,7 +43,7 @@ export function OutgoingDocumentsChart() {
         };
 
         fetchData();
-    }, []);
+    }, [period]);
 
     return (
         <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-sm">

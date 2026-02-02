@@ -94,8 +94,8 @@ export default function DashboardPage() {
               key={p.id}
               onClick={() => setPeriod(p.id)}
               className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${period === p.id
-                  ? "bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm"
-                  : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm"
+                : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
                 }`}
             >
               {p.label}
@@ -138,14 +138,14 @@ export default function DashboardPage() {
 
       {/* Analytics Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <IncomingDocumentsChart />
-        <OutgoingDocumentsChart />
+        <IncomingDocumentsChart period={period} />
+        <OutgoingDocumentsChart period={period} />
       </div>
 
       {/* Municipality Statistics Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <MunicipalityStatsChart />
-        <MunicipalityHeatmap />
+        <MunicipalityStatsChart period={period} />
+        <MunicipalityHeatmap period={period} />
       </div>
 
       {/* ORM Analytics Section */}

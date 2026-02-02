@@ -57,6 +57,10 @@ interface MunicipalityData {
     rejected: number;
 }
 
+interface MunicipalityHeatmapProps {
+    period: "day" | "week" | "month" | "year";
+}
+
 // Color scale from light to dark based on intensity
 function getColor(value: number, maxValue: number): string {
     if (maxValue === 0) return '#10b981';
@@ -77,7 +81,7 @@ function getRadius(value: number, maxValue: number): number {
     return minRadius + (value / maxValue) * (maxRadius - minRadius);
 }
 
-export function MunicipalityHeatmap() {
+export function MunicipalityHeatmap({ period }: MunicipalityHeatmapProps) {
     const [data, setData] = useState<MunicipalityData[]>([]);
     const [loading, setLoading] = useState(true);
     const [mapReady, setMapReady] = useState(false);
@@ -92,7 +96,7 @@ export function MunicipalityHeatmap() {
         const fetchData = async () => {
             try {
                 const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/municipality-stats`,
+                    `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/dashboard/municipality-stats?period=${period}`,
                     {
                         credentials: "include",
                         headers: {
@@ -128,7 +132,7 @@ export function MunicipalityHeatmap() {
         };
 
         fetchData();
-    }, []);
+    }, [period]);
 
     const maxTotal = useMemo(() => {
         return data.length > 0 ? Math.max(...data.map(d => d.total)) : 0;
