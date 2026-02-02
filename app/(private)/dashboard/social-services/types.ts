@@ -31,6 +31,7 @@ export interface HospitalBill {
     type_of_assistance: string;
     cdr: string;
     remarks: string;
+    status: string;
     created_at?: string;
     updated_at?: string;
 }

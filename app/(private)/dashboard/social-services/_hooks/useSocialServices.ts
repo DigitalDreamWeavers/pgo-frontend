@@ -31,11 +31,11 @@ export function useSocialServices({ serviceType }: UseSocialServicesProps) {
     const fetchServices = async () => {
         setIsLoading(true);
         try {
-            const token = localStorage.getItem('token');
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/social-services/${serviceType}`, {
+            // Use relative path to leverage Next.js rewrite proxy and handle cookies correctly
+            const response = await fetch(`/api/social-services/${serviceType}`, {
                 headers: {
-                    'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                 },
             });
 
@@ -181,12 +181,12 @@ export function useSocialServices({ serviceType }: UseSocialServicesProps) {
     const deleteService = async (id: string) => {
         setIsDeleting(true);
         try {
-            const token = localStorage.getItem('token');
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/social-services/${serviceType}/${id}`, {
+            // Use relative path to leverage Next.js rewrite proxy and handle cookies correctly
+            const response = await fetch(`/api/social-services/${serviceType}/${id}`, {
                 method: 'DELETE',
                 headers: {
-                    'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                 },
             });
 

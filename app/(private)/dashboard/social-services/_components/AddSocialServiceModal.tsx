@@ -25,28 +25,39 @@ export function AddSocialServiceModal({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
 
-    const { register, handleSubmit, reset, formState: { errors } } = useForm({
+    const { register, handleSubmit, reset, setError, formState: { errors } } = useForm({
         defaultValues: editData || {},
     });
 
     const onSubmit = async (data: any) => {
         setIsSubmitting(true);
         try {
-            const token = localStorage.getItem('token');
-            const endpoint = `${process.env.NEXT_PUBLIC_API_URL}/social-services/${serviceType}${editData ? `/${editData.id}` : ''}`;
+            // Use relative path to leverage Next.js rewrite proxy and handle cookies correctly
+            const endpoint = `/api/social-services/${serviceType}${editData ? `/${editData.id}` : ''}`;
             const method = editData ? 'PUT' : 'POST';
 
             const response = await fetch(endpoint, {
                 method,
                 headers: {
-                    'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                 },
                 body: JSON.stringify(data),
             });
 
             if (!response.ok) {
                 const errorData = await response.json();
+
+                if (response.status === 422 && errorData.errors) {
+                    Object.keys(errorData.errors).forEach((key) => {
+                        setError(key, {
+                            type: "server",
+                            message: errorData.errors[key][0]
+                        });
+                    });
+                    throw new Error("Please check the form for errors");
+                }
+
                 throw new Error(errorData.message || 'Failed to save record');
             }
 
@@ -187,7 +198,20 @@ function AssistiveDeviceFields({ register, errors }: any) {
             <FormField label="Type of Device" name="type_of_assistive_device" register={register} errors={errors} required />
             <FormField label="Date Received" name="date_received" type="date" register={register} errors={errors} />
             <FormField label="Delivery" name="delivery" register={register} errors={errors} required />
-            <FormField label="Status" name="status" register={register} errors={errors} required />
+            <FormField
+                label="Status"
+                name="status"
+                register={register}
+                errors={errors}
+                required
+                type="select"
+                options={[
+                    { value: "pending", label: "Pending" },
+                    { value: "received", label: "Received" },
+                    { value: "processing", label: "Processing" },
+                    { value: "completed", label: "Completed" },
+                ]}
+            />
         </>
     );
 }
@@ -208,6 +232,20 @@ function HospitalBillFields({ register, errors }: any) {
             <FormField label="Type of Assistance" name="type_of_assistance" register={register} errors={errors} />
             <FormField label="CDR" name="cdr" register={register} errors={errors} />
             <FormField label="Remarks" name="remarks" register={register} errors={errors} className="md:col-span-2" />
+            <FormField
+                label="Status"
+                name="status"
+                register={register}
+                errors={errors}
+                required
+                type="select"
+                options={[
+                    { value: "pending", label: "Pending" },
+                    { value: "approved", label: "Approved" },
+                    { value: "processing", label: "Processing" },
+                    { value: "completed", label: "Completed" },
+                ]}
+            />
         </>
     );
 }
@@ -225,7 +263,20 @@ function MedicineRequestFields({ register, errors }: any) {
             <FormField label="Contact Number" name="contact_number" register={register} errors={errors} required />
             <FormField label="Date Received" name="date_received" type="date" register={register} errors={errors} />
             <FormField label="Delivery" name="delivery" register={register} errors={errors} required />
-            <FormField label="Status" name="status" register={register} errors={errors} required />
+            <FormField
+                label="Status"
+                name="status"
+                register={register}
+                errors={errors}
+                required
+                type="select"
+                options={[
+                    { value: "pending", label: "Pending" },
+                    { value: "received", label: "Received" },
+                    { value: "processing", label: "Processing" },
+                    { value: "completed", label: "Completed" },
+                ]}
+            />
             <FormField label="Count" name="count" type="number" register={register} errors={errors} />
             <FormField label="Care Of" name="care_of" register={register} errors={errors} className="md:col-span-2" />
             <FormField label="Medications" name="meds" register={register} errors={errors} className="md:col-span-2" />
@@ -234,17 +285,38 @@ function MedicineRequestFields({ register, errors }: any) {
 }
 
 // Reusable form field component
-function FormField({ label, name, register, errors, required = false, type = "text", className = "" }: any) {
+function FormField({ label, name, register, errors, required = false, type = "text", className = "", options = [] }: any) {
     return (
         <div className={className}>
             <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                 {label} {required && <span className="text-red-500">*</span>}
             </label>
-            <input
-                type={type}
-                {...register(name, { required: required ? `${label} is required` : false })}
-                className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
-            />
+            {type === "select" ? (
+                <div className="relative">
+                    <select
+                        {...register(name, { required: required ? `${label} is required` : false })}
+                        className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all appearance-none"
+                    >
+                        <option value="">Select {label}</option>
+                        {options.map((option: any) => (
+                            <option key={option.value} value={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
+                    </select>
+                    <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                        <svg className="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                </div>
+            ) : (
+                <input
+                    type={type}
+                    {...register(name, { required: required ? `${label} is required` : false })}
+                    className="w-full px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all"
+                />
+            )}
             {errors[name] && (
                 <p className="text-xs text-red-500 mt-1">{errors[name].message}</p>
             )}
