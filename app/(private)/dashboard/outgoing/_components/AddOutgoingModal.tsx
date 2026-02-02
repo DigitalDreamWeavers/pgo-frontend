@@ -12,11 +12,12 @@ interface AddOutgoingModalProps {
     onClose: () => void;
     onSuccess?: () => void;
     category: "Legal Docs" | "Memo" | "Fuel Requests"; // Match names from outgoingCategories
+    document?: any; // Add this for editing
 }
 
-export function AddOutgoingModal({ isOpen, onClose, onSuccess, category }: AddOutgoingModalProps) {
+export function AddOutgoingModal({ isOpen, onClose, onSuccess, category, document }: AddOutgoingModalProps) {
     const { accentColorValue } = useAccentColor();
-    const { addDocument } = useOutgoingActions();
+    const { addDocument, updateDocument } = useOutgoingActions();
 
     const [file, setFile] = useState<File | null>(null);
     const [isDragging, setIsDragging] = useState(false);
@@ -30,19 +31,28 @@ export function AddOutgoingModal({ isOpen, onClose, onSuccess, category }: AddOu
 
     useEffect(() => {
         if (isOpen) {
-            // Initialize form data with defaults
-            const initialData: Record<string, string> = {};
-            categoryConfig?.formFields.forEach(field => {
-                if (field.type === 'date') {
-                    initialData[field.name] = new Date().toISOString().split('T')[0];
-                } else {
-                    initialData[field.name] = "";
-                }
-            });
-            setFormData(initialData);
+            if (document) {
+                // Pre-fill with existing document data
+                const initialData: Record<string, string> = {};
+                categoryConfig?.formFields.forEach(field => {
+                    initialData[field.name] = document[field.name] || "";
+                });
+                setFormData(initialData);
+            } else {
+                // Initialize form data with defaults for adding
+                const initialData: Record<string, string> = {};
+                categoryConfig?.formFields.forEach(field => {
+                    if (field.type === 'date') {
+                        initialData[field.name] = new Date().toISOString().split('T')[0];
+                    } else {
+                        initialData[field.name] = "";
+                    }
+                });
+                setFormData(initialData);
+            }
             setFile(null);
         }
-    }, [isOpen, categoryConfig]);
+    }, [isOpen, categoryConfig, document]);
 
 
     if (!isOpen || !categoryConfig) return null;
@@ -88,14 +98,20 @@ export function AddOutgoingModal({ isOpen, onClose, onSuccess, category }: AddOu
                 submitData.append("file", file);
             }
 
-            await addDocument(submitData);
-            toast.success(`${category} added successfully!`);
+            if (document) {
+                await updateDocument(document.id, submitData);
+                toast.success(`${category} updated successfully!`);
+            } else {
+                await addDocument(submitData);
+                toast.success(`${category} added successfully!`);
+            }
+
             if (onSuccess) onSuccess();
             onClose();
 
         } catch (error) {
             console.error(error);
-            toast.error("Failed to add document. Please try again.");
+            toast.error(`Failed to ${document ? 'update' : 'add'} document. Please try again.`);
         } finally {
             setIsSubmitting(false);
         }
@@ -109,10 +125,10 @@ export function AddOutgoingModal({ isOpen, onClose, onSuccess, category }: AddOu
                 <div className="flex items-center justify-between p-6 border-b border-zinc-100 dark:border-zinc-800">
                     <div>
                         <h3 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 font-cinzel">
-                            Add New {categoryConfig.name}
+                            {document ? 'Edit' : 'Add New'} {categoryConfig.name}
                         </h3>
                         <p className="text-sm text-zinc-500 mt-1">
-                            Fill in the details and upload the document.
+                            {document ? 'Update' : 'Fill in'} the details and upload the document.
                         </p>
                     </div>
                     <button
@@ -157,7 +173,7 @@ export function AddOutgoingModal({ isOpen, onClose, onSuccess, category }: AddOu
                         {/* File Upload */}
                         <div className="space-y-2">
                             <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                Upload Document
+                                {document ? 'Replace Document (Optional)' : 'Upload Document'}
                             </label>
                             <div
                                 onDragOver={handleDragOver}
@@ -200,12 +216,12 @@ export function AddOutgoingModal({ isOpen, onClose, onSuccess, category }: AddOu
                                         <div className="w-12 h-12 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-500 group-hover:scale-110 transition-transform">
                                             <Upload size={24} />
                                         </div>
-                                        <div className="text-center">
+                                        <div className="text-center px-4">
                                             <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                                Click to upload or drag and drop
+                                                {document ? 'Click to replace existing file' : 'Click to upload or drag and drop'}
                                             </p>
                                             <p className="text-xs text-zinc-500 mt-1">
-                                                PDF, IMG, DOCX up to 10MB
+                                                {document ? 'Leave empty to keep existing file' : 'PDF, IMG, DOCX up to 10MB'}
                                             </p>
                                         </div>
                                     </>
@@ -234,7 +250,7 @@ export function AddOutgoingModal({ isOpen, onClose, onSuccess, category }: AddOu
                         style={{ backgroundColor: accentColorValue }}
                     >
                         {isSubmitting && <Loader2 size={16} className="animate-spin" />}
-                        {isSubmitting ? "Saving..." : "Save Document"}
+                        {isSubmitting ? "Saving..." : (document ? "Update Record" : "Save Record")}
                     </button>
                 </div>
             </div>
