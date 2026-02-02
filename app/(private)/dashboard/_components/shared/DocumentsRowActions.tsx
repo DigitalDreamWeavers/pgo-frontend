@@ -23,6 +23,7 @@ interface DocumentsRowActionsProps {
     onDelete: (documentId: string) => void;
     onMarkComplete?: (document: Document) => void;
     isReceiving: boolean;
+    isSuperAdmin?: boolean;
 }
 
 export function DocumentsRowActions({
@@ -32,6 +33,7 @@ export function DocumentsRowActions({
     onDelete,
     onMarkComplete,
     isReceiving,
+    isSuperAdmin = false,
 }: DocumentsRowActionsProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [view, setView] = useState<'main' | 'status'>('main');
@@ -180,7 +182,7 @@ export function DocumentsRowActions({
                                                 </button>
                                             )}
 
-                                            {isReceiving && (
+                                            {(isReceiving || isSuperAdmin) && (
                                                 <button
                                                     onClick={(e) => {
                                                         e.stopPropagation();

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useParams, notFound } from "next/navigation";
 import { outgoingCategories } from "../data";
 import { useOutgoingCategoryDocuments } from "../_hooks/useOutgoingCategoryDocuments";
+import { useUser } from "@/hooks/useUser";
 import { DocumentsTable } from "../../_components/shared/DocumentsTable";
 import { DocumentsPagination } from "../../_components/shared/DocumentsPagination";
 import { AddOutgoingModal } from "../_components/AddOutgoingModal";
@@ -11,6 +12,7 @@ import { UnifiedSearchAndFilters } from "@/components/common/UnifiedSearchAndFil
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { Loader2 } from "lucide-react";
 import { Document } from "../../types";
+import { OutgoingDocument } from "../types";
 import { toast } from "sonner";
 import { DeleteConfirmationModal } from "../../_components/shared/DeleteConfirmationModal";
 
@@ -20,22 +22,10 @@ export default function OutgoingCategoryPage() {
     const categoryId = params.categoryId as string;
     const { accentColorValue } = useAccentColor();
 
+
     const category = outgoingCategories.find((cat) => cat.id === categoryId);
 
-    const [user, setUser] = useState<{ department: string; role: string } | null>(null);
-
-    useState(() => {
-        if (typeof window !== 'undefined') {
-            const userStr = localStorage.getItem('user');
-            const parsedUser = userStr ? JSON.parse(userStr) : null;
-            if (parsedUser) {
-                setUser({
-                    department: parsedUser.department || "",
-                    role: parsedUser.role || ""
-                });
-            }
-        }
-    });
+    const { userRole, userDepartment, isSuperAdmin } = useUser();
 
     if (!category) {
         notFound();
@@ -87,16 +77,10 @@ export default function OutgoingCategoryPage() {
         }
     };
 
-    // Cast OutgoingDocument to Document for compatibility with DocumentsTable
-    // Important: ensure id is handled correctly (string vs number)
-    const tableDocuments = documents.map((doc: any) => ({
+    const tableDocuments = documents.map((doc: OutgoingDocument) => ({
         ...doc,
-        status: doc.status || 'completed', // Default status if missing, or map from backend
-        // Add other required fields if missing in OutgoingDocument but required by Document
+        status: 'completed', // Default status if missing
     })) as unknown as Document[];
-
-    const userRole = user?.role || "";
-    const userDepartment = user?.department || "";
 
     return (
         <>
@@ -155,6 +139,7 @@ export default function OutgoingCategoryPage() {
                     onDelete={handleDeleteClick}
                     userDepartment={userDepartment}
                     userRole={userRole}
+                    isSuperAdmin={isSuperAdmin}
                 />
             </div>
 

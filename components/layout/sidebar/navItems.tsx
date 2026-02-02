@@ -59,12 +59,6 @@ export const defaultNavItems: NavItem[] = [
     ],
   },
   {
-    name: "Queue",
-    href: "/dashboard/queue",
-    category: "Department",
-    icon: <List size={20} />,
-  },
-  {
     name: "ORM",
     category: "Department",
     icon: <MessageSquare size={20} />,
@@ -73,6 +67,12 @@ export const defaultNavItems: NavItem[] = [
       { name: "Contact", href: "/dashboard/contact" },
       { name: "E-Concern", href: "/dashboard/econcern" },
     ],
+  },
+  {
+    name: "Queue", disabled: true,
+    href: "/dashboard/queue",
+    category: "Department",
+    icon: <List size={20} />,
   },
   { name: "Offices", category: "Cross Department", disabled: true, icon: <Building size={20} /> },
   {
