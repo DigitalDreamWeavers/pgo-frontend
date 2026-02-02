@@ -33,7 +33,6 @@ export default function OutgoingCategoryPage() {
         if (category) {
             setCustomBreadcrumbs([
                 { label: "Home", href: "/dashboard" },
-                { label: "Outgoing", href: "/dashboard/outgoing" },
                 { label: category.name },
             ]);
         }

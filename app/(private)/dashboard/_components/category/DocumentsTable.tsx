@@ -366,7 +366,7 @@ export function DocumentsTable({
                             documents.map((document, index) => (
                                 <tr
                                     key={document.id}
-                                    onClick={() => router.push(`${isOutgoing ? '/dashboard/outgoing' : '/dashboard'}/${categoryId}/${document.id}`)}
+                                    onClick={() => router.push(`${isOutgoing ? '/dashboard' : '/dashboard/outgoing'}/${categoryId}/${document.id}`)}
                                     className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors cursor-pointer group/row print:break-inside-avoid"
                                 >
                                     {columns.map((column) => (

@@ -49,7 +49,6 @@ export const defaultNavItems: NavItem[] = [
   },
   {
     name: "Outgoing",
-    href: "/dashboard/outgoing",
     category: "Department",
     icon: <Send size={20} />,
     submenu: [

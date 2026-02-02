@@ -38,7 +38,6 @@ export default function OutgoingDocumentDetailPage() {
         if (document) {
             setCustomBreadcrumbs([
                 { label: "Home", href: "/dashboard" },
-                { label: "Outgoing", href: "/dashboard/outgoing" },
                 { label: category?.name || "Details", href: `/dashboard/outgoing/${categoryId}` },
                 { label: documentId },
             ]);
