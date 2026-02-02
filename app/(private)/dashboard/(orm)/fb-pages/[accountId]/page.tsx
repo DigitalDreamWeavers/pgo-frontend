@@ -120,7 +120,11 @@ export default function AccountMessengerPage() {
           if (errorMsg.includes('permissions') || errorMsg.includes('OAuthException')) {
             setError('Messenger access not available. Your access token may need pages_messaging permission, or this page may not have Messenger enabled.');
           } else {
-            setError(errorMsg);
+            if (errorMsg.includes('Unexpected token') || errorMsg.includes('valid JSON')) {
+              setError('The server returned an unexpected response. This might be due to a configuration issue or the session expiring. Please try refreshing the page.');
+            } else {
+              setError(errorMsg);
+            }
           }
         } finally {
           setLoading(false);
