@@ -37,9 +37,9 @@ export function TimeLocation() {
         try {
           const { latitude, longitude } = position.coords;
 
-          // Reverse geocoding using Nominatim (OpenStreetMap)
+          // Reverse geocoding using our internal proxy to avoid CORS and 403 errors
           const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1`
+            `/api/location/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1`
           );
 
           if (response.ok) {
