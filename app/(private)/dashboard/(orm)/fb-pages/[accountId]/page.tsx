@@ -225,7 +225,8 @@ export default function AccountMessengerPage() {
     if (!messageInput.trim() || !selectedConversation || !account) return;
 
     try {
-      const response = await fetch(`/api/fb-pages/${account.id}/messages/${selectedConversation.id}`, {
+      const tokenParam = account.tokenIndex !== undefined ? `?tokenIndex=${account.tokenIndex}` : '';
+      const response = await fetch(`/api/fb-pages/${account.id}/messages/${selectedConversation.id}${tokenParam}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json; charset=utf-8',

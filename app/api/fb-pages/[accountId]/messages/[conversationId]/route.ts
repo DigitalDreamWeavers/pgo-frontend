@@ -30,6 +30,19 @@ export async function GET(
             (token): token is string => !!token
         );
 
+        // Check for specific token index
+        const url = new URL(request.url);
+        const tokenIndexParam = url.searchParams.get('tokenIndex');
+        let tokensToTry = tokens;
+
+        if (tokenIndexParam !== null) {
+            const tokenIndex = parseInt(tokenIndexParam, 10);
+            if (!isNaN(tokenIndex) && tokenIndex >= 0 && tokenIndex < tokens.length) {
+                console.log(`Using specific token at index ${tokenIndex} for GET messages`);
+                tokensToTry = [tokens[tokenIndex]];
+            }
+        }
+
         if (tokens.length === 0) {
             console.error('No Facebook access tokens configured');
             return NextResponse.json(
@@ -42,7 +55,7 @@ export async function GET(
         let lastError: any = null;
 
         // Try to fetch messages with each token until one succeeds
-        for (const token of tokens) {
+        for (const token of tokensToTry) {
             try {
                 const url = `https://graph.facebook.com/v18.0/${conversationId}?fields=messages{id,from,message,created_time}&access_token=${token}`;
                 const response = await fetch(url);
@@ -135,6 +148,19 @@ export async function POST(
             (token): token is string => !!token
         );
 
+        // Check for specific token index
+        const url = new URL(request.url);
+        const tokenIndexParam = url.searchParams.get('tokenIndex');
+        let tokensToTry = tokens;
+
+        if (tokenIndexParam !== null) {
+            const tokenIndex = parseInt(tokenIndexParam, 10);
+            if (!isNaN(tokenIndex) && tokenIndex >= 0 && tokenIndex < tokens.length) {
+                console.log(`Using specific token at index ${tokenIndex} for POST message`);
+                tokensToTry = [tokens[tokenIndex]];
+            }
+        }
+
         if (tokens.length === 0) {
             console.error('No Facebook access tokens configured');
             return NextResponse.json(
@@ -151,7 +177,7 @@ export async function POST(
         let recipientId = conversationId;
 
         // Try to fetch conversation details to get the actual participant PSID
-        for (const token of tokens) {
+        for (const token of tokensToTry) {
             try {
                 const convUrl = `https://graph.facebook.com/v18.0/${conversationId}?fields=participants&access_token=${token}`;
                 const convResponse = await fetch(convUrl);
@@ -172,7 +198,7 @@ export async function POST(
         }
 
         // Try to send message with each token until one succeeds
-        for (const token of tokens) {
+        for (const token of tokensToTry) {
             try {
                 const url = `https://graph.facebook.com/v18.0/${accountId}/messages`;
                 const payload = {
