@@ -53,6 +53,9 @@ export function Sidebar({ navItems = defaultNavItems }: SidebarProps) {
             ...item,
             submenu: item.submenu.filter((sub) => {
               const subNameLower = sub.name.toLowerCase();
+              if (subNameLower === "receiving") {
+                return roleLower === "super admin" || deptLower === "receiving";
+              }
               return (
                 subNameLower === deptLower ||
                 (deptLower === "barangay affairs" && (subNameLower === "barangay affairs" || subNameLower === "barangay-affairs")) ||
@@ -61,10 +64,13 @@ export function Sidebar({ navItems = defaultNavItems }: SidebarProps) {
                 (deptLower === "social services" &&
                   (subNameLower === "social services" || subNameLower === "social service" || subNameLower === "social-service")) ||
                 (deptLower === "financial assistance" &&
-                  (subNameLower === "financial assistance" || subNameLower === "financial-assistance")) ||
-                subNameLower === "receiving" ||
-                (item.name === "Outgoing" && deptLower === "receiving")
+                  (subNameLower === "financial assistance" || subNameLower === "financial-assistance"))
               );
+            }).map(sub => {
+              if (sub.name.toLowerCase() === "receiving" && (deptLower === "receiving" || roleLower === "super admin")) {
+                return { ...sub, name: "All Records" };
+              }
+              return sub;
             }),
           };
         }

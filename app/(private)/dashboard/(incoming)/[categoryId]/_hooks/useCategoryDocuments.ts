@@ -27,8 +27,8 @@ export function useCategoryDocuments({ category }: UseCategoryDocumentsProps) {
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
     const url = category
         ? category.id === 'receiving'
-            ? `${baseUrl}/receiving-records`
-            : `${baseUrl}/my-department/records?category=${encodeURIComponent(category.name)}`
+            ? `/receiving-records`
+            : `/my-department/records?category=${encodeURIComponent(category.name)}`
         : null;
 
     const { data, error, isLoading, mutate } = useSWR(url, fetcher);
