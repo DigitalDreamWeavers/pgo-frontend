@@ -47,31 +47,37 @@ export function Sidebar({ navItems = defaultNavItems }: SidebarProps) {
       .map((item) => {
         // 1. Handle "Incoming" and "Outgoing" submenus
         if ((item.name === "Incoming" || item.name === "Outgoing") && item.submenu) {
-          if (roleLower === "super admin") return item;
-
           return {
             ...item,
-            submenu: item.submenu.filter((sub) => {
-              const subNameLower = sub.name.toLowerCase();
-              if (subNameLower === "receiving") {
-                return roleLower === "super admin" || deptLower === "receiving";
-              }
-              return (
-                subNameLower === deptLower ||
-                (deptLower === "barangay affairs" && (subNameLower === "barangay affairs" || subNameLower === "barangay-affairs")) ||
-                (deptLower === "social service" &&
-                  (subNameLower === "social services" || subNameLower === "social service" || subNameLower === "social-service")) ||
-                (deptLower === "social services" &&
-                  (subNameLower === "social services" || subNameLower === "social service" || subNameLower === "social-service")) ||
-                (deptLower === "financial assistance" &&
-                  (subNameLower === "financial assistance" || subNameLower === "financial-assistance"))
-              );
-            }).map(sub => {
-              if (sub.name.toLowerCase() === "receiving" && (deptLower === "receiving" || roleLower === "super admin")) {
-                return { ...sub, name: "All Records" };
-              }
-              return sub;
-            }),
+            submenu: item.submenu
+              .filter((sub) => {
+                const subNameLower = sub.name.toLowerCase();
+
+                // Super Admin sees everything
+                if (roleLower === "super admin") return true;
+
+                // Receiving department sees everything
+                if (deptLower === "receiving") return true;
+
+                // Others only see their own department
+                const normalizedSubName = subNameLower.replace(/-/g, " ");
+                const normalizedDeptName = deptLower.replace(/-/g, " ");
+
+                return (
+                  normalizedSubName === normalizedDeptName ||
+                  (normalizedDeptName.includes("social service") && normalizedSubName.includes("social service"))
+                );
+              })
+              .map((sub) => {
+                // Rename "Receiving" to "All Records" for those who can see it all
+                if (
+                  sub.name.toLowerCase() === "receiving" &&
+                  (deptLower === "receiving" || roleLower === "super admin")
+                ) {
+                  return { ...sub, name: "All Records" };
+                }
+                return sub;
+              }),
           };
         }
 
@@ -95,10 +101,12 @@ export function Sidebar({ navItems = defaultNavItems }: SidebarProps) {
           const isDepartmentItem = knownDepartments.includes(itemNameLower);
 
           if (isDepartmentItem) {
+            const normalizedItemName = itemNameLower.replace(/-/g, " ");
+            const normalizedDeptName = deptLower.replace(/-/g, " ");
+
             const isMatch =
-              itemNameLower === deptLower ||
-              ((deptLower === "social service" || deptLower === "social services") &&
-                (itemNameLower === "social services" || itemNameLower === "social service"));
+              normalizedItemName === normalizedDeptName ||
+              (normalizedDeptName.includes("social service") && normalizedItemName.includes("social service"));
 
             if (!isMatch) return null;
           }
