@@ -233,6 +233,7 @@ export default function AccountMessengerPage() {
         },
         body: JSON.stringify({
           message: messageInput.trim(),
+          recipientId: selectedConversation.participantId
         }),
       });
 

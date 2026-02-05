@@ -11,6 +11,45 @@ interface FacebookMessage {
     created_time: string;
 }
 
+async function resolvePageInfoFromToken(token: string): Promise<{ pageId?: string; pageName?: string; source?: string }> {
+    try {
+        const debugUrl = `https://graph.facebook.com/v18.0/debug_token?input_token=${token}&access_token=${token}`;
+        const debugResponse = await fetch(debugUrl);
+        const debugData = await debugResponse.json();
+
+        if (debugResponse.ok && debugData?.data) {
+            const pageId = debugData.data.profile_id || debugData.data.page_id || debugData.data.id;
+            if (pageId) {
+                return {
+                    pageId,
+                    pageName: debugData.data.profile_name,
+                    source: 'debug_token'
+                };
+            }
+        }
+    } catch (error) {
+        console.error('Error resolving page via debug_token:', error);
+    }
+
+    try {
+        const meUrl = `https://graph.facebook.com/v18.0/me?fields=id,name&access_token=${token}`;
+        const meResponse = await fetch(meUrl);
+        const meData = await meResponse.json();
+
+        if (meResponse.ok && meData?.id) {
+            return {
+                pageId: meData.id,
+                pageName: meData.name,
+                source: 'me'
+            };
+        }
+    } catch (error) {
+        console.error('Error resolving page via /me:', error);
+    }
+
+    return {};
+}
+
 export async function GET(
     request: Request,
     context: { params: any }
@@ -18,87 +57,98 @@ export async function GET(
     try {
         const { accountId, conversationId } = await context.params;
 
-        // Get access tokens from server-side environment variables
-        const user1Token = process.env.FB_USER1_ACCESS_TOKEN;
+        // Get PAGE access tokens from server-side environment variables
         const user1Page1Token = process.env.FB_USER1_PAGE1_ACCESS_TOKEN;
         const user1Page2Token = process.env.FB_USER1_PAGE2_ACCESS_TOKEN;
-        const user2Token = process.env.FB_USER2_ACCESS_TOKEN;
         const user2Page1Token = process.env.FB_USER2_PAGE1_ACCESS_TOKEN;
 
-        // Collect all valid tokens
-        const tokens = [user1Token, user1Page1Token, user1Page2Token, user2Token, user2Page1Token].filter(
+        // Collect all valid PAGE tokens
+        const pageTokens = [user1Page1Token, user1Page2Token, user2Page1Token].filter(
             (token): token is string => !!token
         );
 
-        // Check for specific token index
-        const url = new URL(request.url);
-        const tokenIndexParam = url.searchParams.get('tokenIndex');
-        let tokensToTry = tokens;
+        if (pageTokens.length === 0) {
+            console.error('No Facebook PAGE access tokens configured');
+            return NextResponse.json(
+                { error: 'No Facebook PAGE access tokens configured. Please add FB_USER*_PAGE*_ACCESS_TOKEN to your .env file' },
+                { status: 500 }
+            );
+        }
 
-        if (tokenIndexParam !== null) {
-            const tokenIndex = parseInt(tokenIndexParam, 10);
-            if (!isNaN(tokenIndex) && tokenIndex >= 0 && tokenIndex < tokens.length) {
-                console.log(`Using specific token at index ${tokenIndex} for GET messages`);
-                tokensToTry = [tokens[tokenIndex]];
+        // Find the correct token for this specific page
+        let correctToken: string | null = null;
+
+        console.log(`Looking for token for page ${accountId}...`);
+        for (const token of pageTokens) {
+            try {
+                const resolved = await resolvePageInfoFromToken(token);
+                if (resolved.pageId) {
+                    console.log(`Checked token via ${resolved.source}, got page ID: ${resolved.pageId}, looking for: ${accountId}`);
+                }
+
+                if (resolved.pageId === accountId) {
+                    correctToken = token;
+                    console.log(`✓ Found correct PAGE token for page ${accountId} (${resolved.pageName || 'Unknown'})`);
+                    break;
+                }
+            } catch (err) {
+                console.error('Error checking token:', err);
+                continue;
             }
         }
 
-        if (tokens.length === 0) {
-            console.error('No Facebook access tokens configured');
+        if (!correctToken) {
+            console.error(`❌ No matching PAGE token found for page ${accountId}`);
             return NextResponse.json(
-                { error: 'No Facebook access tokens configured. Please update .env.local' },
-                { status: 500 }
+                { error: `No access token found for this page. Please ensure you have a Page Access Token configured for page ID ${accountId}` },
+                { status: 404 }
             );
         }
 
         console.log(`Fetching messages for conversation ${conversationId}`);
         let lastError: any = null;
 
-        // Try to fetch messages with each token until one succeeds
-        for (const token of tokensToTry) {
-            try {
-                const url = `https://graph.facebook.com/v18.0/${conversationId}?fields=messages{id,from,message,created_time}&access_token=${token}`;
-                const response = await fetch(url);
-                const data = await response.json();
+        try {
+            const url = `https://graph.facebook.com/v18.0/${conversationId}?fields=messages{id,from,message,created_time}&access_token=${correctToken}`;
+            const response = await fetch(url);
+            const data = await response.json();
 
-                if (data.error) {
-                    console.error('Facebook API error fetching messages:', {
-                        code: data.error.code,
-                        type: data.error.type,
-                        message: data.error.message
-                    });
-                    lastError = data.error;
-                    continue; // Try next token
-                }
-
-                if (response.ok) {
-                    if (!data.messages || !data.messages.data) {
-                        console.log('No messages found in conversation');
-                        return NextResponse.json([]);
-                    }
-
-                    // Transform Facebook API response to our format
-                    const messages = data.messages.data.map((msg: FacebookMessage) => ({
-                        id: msg.id,
-                        text: msg.message || '',
-                        senderId: msg.from.id,
-                        senderName: msg.from.name,
-                        timestamp: new Date(msg.created_time).toISOString(),
-                        isRead: true, // Assume all fetched messages are read
-                    })).reverse(); // Reverse to get chronological order
-
-                    console.log(`Successfully fetched ${messages.length} message(s)`);
-                    return NextResponse.json(messages);
-                }
-            } catch (error) {
-                console.error(`Error fetching messages:`, error);
-                lastError = error;
-                continue; // Try next token
+            if (data.error) {
+                console.error('Facebook API error fetching messages:', {
+                    code: data.error.code,
+                    type: data.error.type,
+                    message: data.error.message
+                });
+                lastError = data.error;
+                throw new Error(data.error.message || 'Facebook API error');
             }
+
+            if (response.ok) {
+                if (!data.messages || !data.messages.data) {
+                    console.log('No messages found in conversation');
+                    return NextResponse.json([]);
+                }
+
+                // Transform Facebook API response to our format
+                const messages = data.messages.data.map((msg: FacebookMessage) => ({
+                    id: msg.id,
+                    text: msg.message || '',
+                    senderId: msg.from.id,
+                    senderName: msg.from.name,
+                    timestamp: new Date(msg.created_time).toISOString(),
+                    isRead: true, // Assume all fetched messages are read
+                })).reverse(); // Reverse to get chronological order
+
+                console.log(`Successfully fetched ${messages.length} message(s)`);
+                return NextResponse.json(messages);
+            }
+        } catch (error) {
+            console.error(`Error fetching messages:`, error);
+            lastError = error;
         }
 
-        // If we get here, all tokens failed
-        console.error('All tokens failed to fetch messages. Last error:', lastError);
+        // Error handling
+        console.error('Failed to fetch messages. Last error:', lastError);
 
         let errorMessage = 'Failed to fetch messages from Facebook';
         if (lastError?.code === 190) {
@@ -127,7 +177,7 @@ export async function POST(
     try {
         const { accountId, conversationId } = await context.params;
         const body = await request.json();
-        const { message } = body;
+        const { message, recipientId: bodyRecipientId } = body;
 
         if (!message || typeof message !== 'string') {
             return NextResponse.json(
@@ -136,125 +186,215 @@ export async function POST(
             );
         }
 
-        // Get access tokens from server-side environment variables
-        const user1Token = process.env.FB_USER1_ACCESS_TOKEN;
+        // Get all page access tokens from environment variables
         const user1Page1Token = process.env.FB_USER1_PAGE1_ACCESS_TOKEN;
         const user1Page2Token = process.env.FB_USER1_PAGE2_ACCESS_TOKEN;
-        const user2Token = process.env.FB_USER2_ACCESS_TOKEN;
         const user2Page1Token = process.env.FB_USER2_PAGE1_ACCESS_TOKEN;
 
-        // Collect all valid tokens
-        const tokens = [user1Token, user1Page1Token, user1Page2Token, user2Token, user2Page1Token].filter(
+        const allPageTokens = [user1Page1Token, user1Page2Token, user2Page1Token].filter(
             (token): token is string => !!token
         );
 
-        // Check for specific token index
-        const url = new URL(request.url);
-        const tokenIndexParam = url.searchParams.get('tokenIndex');
-        let tokensToTry = tokens;
-
-        if (tokenIndexParam !== null) {
-            const tokenIndex = parseInt(tokenIndexParam, 10);
-            if (!isNaN(tokenIndex) && tokenIndex >= 0 && tokenIndex < tokens.length) {
-                console.log(`Using specific token at index ${tokenIndex} for POST message`);
-                tokensToTry = [tokens[tokenIndex]];
-            }
-        }
-
-        if (tokens.length === 0) {
-            console.error('No Facebook access tokens configured');
+        if (allPageTokens.length === 0) {
+            console.error('No Page Access Tokens configured');
             return NextResponse.json(
-                { error: 'No Facebook access tokens configured. Please update .env.local' },
+                { error: 'No Page Access Tokens configured in environment variables. Please add FB_USER*_PAGE*_ACCESS_TOKEN to your .env file' },
                 { status: 500 }
             );
         }
 
-        console.log(`Sending message to conversation ${conversationId} via page ${accountId}`);
-        let lastError: any = null;
+        // Find which token belongs to this specific page by checking each token
+        let pageAccessToken: string | null = null;
 
-        // First, we need to get the participant ID (PSID) from the conversation
-        // The conversationId is not the same as the recipient PSID
-        let recipientId = conversationId;
-
-        // Try to fetch conversation details to get the actual participant PSID
-        for (const token of tokensToTry) {
+        console.log(`Looking for token for page ${accountId}...`);
+        for (const token of allPageTokens) {
             try {
-                const convUrl = `https://graph.facebook.com/v18.0/${conversationId}?fields=participants&access_token=${token}`;
-                const convResponse = await fetch(convUrl);
-                const convData = await convResponse.json();
-
-                if (convResponse.ok && convData.participants?.data) {
-                    // Find the participant that is NOT the page
-                    const participant = convData.participants.data.find((p: any) => p.id !== accountId);
-                    if (participant) {
-                        recipientId = participant.id;
-                        console.log(`Found recipient PSID: ${recipientId}`);
-                        break;
-                    }
+                // Check if this token belongs to the page we're trying to message from
+                const resolved = await resolvePageInfoFromToken(token);
+                if (resolved.pageId) {
+                    console.log(`Checked token via ${resolved.source}, got page ID: ${resolved.pageId}, looking for: ${accountId}`);
                 }
-            } catch (error) {
-                console.error('Error fetching conversation participants:', error);
+
+                if (resolved.pageId === accountId) {
+                    pageAccessToken = token;
+                    console.log(`✓ Found correct PAGE token for page ${accountId} (${resolved.pageName || 'Unknown'})`);
+                    break;
+                }
+            } catch (err) {
+                console.error('Error checking token:', err);
+                continue;
             }
         }
 
-        // Try to send message with each token until one succeeds
+        if (!pageAccessToken) {
+            console.error(`❌ No access token found for page ${accountId}`);
+            console.error(`Available tokens checked: ${allPageTokens.length}`);
+            return NextResponse.json(
+                { error: `No access token found for this page. Please ensure you have a Page Access Token configured for page ID ${accountId}. Check that FB_USER*_PAGE*_ACCESS_TOKEN environment variables are correctly set.` },
+                { status: 404 }
+            );
+        }
+
+        const tokensToTry = [pageAccessToken];
+
+        console.log(`Sending message to conversation ${conversationId} via page ${accountId}`);
+        let lastError: any = null;
+
+        // Determine recipient ID (PSID):
+        // 1. Use bodyRecipientId if provided (most reliable as it comes from frontend)
+        // 2. Try to fetch from conversation participants
+        // 3. Try to fetch from latest message sender
+        // 4. Fallback to conversationId (unlikely to work for Messenger threads)
+        let recipientId = bodyRecipientId;
+
+        if (!recipientId) {
+            console.log(`No recipientId in body, attempting resolution for thread ${conversationId}`);
+            for (const token of tokensToTry) {
+                try {
+                    const convUrl = `https://graph.facebook.com/v18.0/${conversationId}?fields=participants,messages{from}&access_token=${token}`;
+                    const convResponse = await fetch(convUrl);
+                    const convData = await convResponse.json();
+
+                    if (convResponse.ok) {
+                        // Priority 1: Check participants list
+                        if (convData.participants?.data) {
+                            const participant = convData.participants.data.find((p: any) => p.id !== accountId);
+                            if (participant) {
+                                recipientId = participant.id;
+                                console.log(`Resolved recipient PSID from participants: ${recipientId}`);
+                                break;
+                            }
+                        }
+
+                        // Priority 2: Check latest message sender
+                        if (convData.messages?.data?.[0]?.from) {
+                            const sender = convData.messages.data[0].from;
+                            if (sender.id !== accountId) {
+                                recipientId = sender.id;
+                                console.log(`Resolved recipient PSID from latest message: ${recipientId}`);
+                                break;
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error in participant resolution:', error);
+                }
+            }
+        }
+
+        if (!recipientId) {
+            console.warn(`Could not resolve PSID for ${conversationId}, using conversation ID as last resort`);
+            recipientId = conversationId;
+        }
+
+        // Send message using the Send API (/{page_id}/messages)
         for (const token of tokensToTry) {
             try {
-                const url = `https://graph.facebook.com/v18.0/${accountId}/messages`;
-                const payload = {
+                // First, validate the token type by checking token info
+                const debugUrl = `https://graph.facebook.com/v18.0/debug_token?input_token=${token}&access_token=${token}`;
+                const debugResponse = await fetch(debugUrl);
+                const debugData = await debugResponse.json();
+
+                if (debugData.data) {
+                    console.log('Token validation:', {
+                        type: debugData.data.type,
+                        app_id: debugData.data.app_id,
+                        valid: debugData.data.is_valid,
+                        scopes: debugData.data.scopes,
+                        expires_at: debugData.data.expires_at
+                    });
+
+                    // Check if it's a PAGE token (required for sending messages)
+                    if (debugData.data.type !== 'PAGE') {
+                        console.error(`Token is type "${debugData.data.type}" but must be type "PAGE" to send messages`);
+                        lastError = {
+                            code: 1,
+                            type: 'OAuthException',
+                            message: `Invalid token type. Expected PAGE token but got ${debugData.data.type} token. Please use a Page Access Token with pages_messaging permission.`
+                        };
+                        continue; // Try next token
+                    }
+
+                    // Check for required scopes
+                    const hasMessagingPermission = debugData.data.scopes?.includes('pages_messaging');
+                    if (!hasMessagingPermission) {
+                        console.error('Token missing pages_messaging permission. Scopes:', debugData.data.scopes);
+                        lastError = {
+                            code: 1,
+                            type: 'OAuthException',
+                            message: 'Token is missing pages_messaging permission. Please regenerate your Page Access Token with the required permission.'
+                        };
+                        continue; // Try next token
+                    }
+                }
+
+                // Access token must be in the URL as per Facebook Graph API documentation
+                const url = `https://graph.facebook.com/v18.0/${accountId}/messages?access_token=${token}`;
+
+                const requestBody = {
+                    messaging_type: 'RESPONSE',
                     recipient: { id: recipientId },
-                    message: { text: message },
-                    access_token: token,
+                    message: { text: message }
                 };
 
-                console.log('Sending message with payload:', { recipient: recipientId, messageLength: message.length });
+                console.log(`Sending message via Send API:`, {
+                    url: `https://graph.facebook.com/v18.0/${accountId}/messages`,
+                    recipientId,
+                    messageLength: message.length,
+                    body: requestBody
+                });
 
                 const response = await fetch(url, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify(payload),
+                    body: JSON.stringify(requestBody),
                 });
 
                 const data = await response.json();
 
+                // Log full response for debugging
+                console.log('Facebook Send API Response:', {
+                    status: response.status,
+                    statusText: response.statusText,
+                    data: JSON.stringify(data, null, 2)
+                });
+
                 if (data.error) {
-                    console.error('Facebook API error sending message:', {
+                    console.error('Facebook API error in Send API:', {
                         code: data.error.code,
                         type: data.error.type,
                         message: data.error.message,
-                        fbtrace_id: data.error.fbtrace_id
+                        error_subcode: data.error.error_subcode,
+                        fbtrace_id: data.error.fbtrace_id,
+                        recipientId: recipientId,
+                        accountId: accountId
                     });
                     lastError = data.error;
-
-                    if (data.error.code === 190) {
-                        console.error('OAuth Error: Token must be a Page Access Token with pages_messaging permission');
-                    }
-
                     continue; // Try next token
                 }
 
                 if (response.ok) {
-                    console.log('Message sent successfully:', data);
+                    console.log('Message sent successfully via Send API:', data);
 
                     // Log to backend for ORM Analytics
                     try {
                         const cookieStore = await cookies();
-                        const token = cookieStore.get('token')?.value;
+                        const authToken = cookieStore.get('token')?.value;
 
                         await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'}/sms/fb-logs`, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${token}`
+                                'Authorization': `Bearer ${authToken}`
                             },
                             body: JSON.stringify({
                                 fb_account_id: accountId,
                                 fb_conversation_id: conversationId,
                                 message: message,
                                 recipient_id: recipientId,
-                                recipient_name: 'Contact' // We don't have the name here easily, so we use a placeholder
+                                recipient_name: 'Contact'
                             })
                         });
                     } catch (logError) {
@@ -272,7 +412,7 @@ export async function POST(
                     });
                 }
             } catch (error) {
-                console.error(`Error sending message:`, error);
+                console.error(`Error in Send API request:`, error);
                 lastError = error;
                 continue; // Try next token
             }
@@ -282,16 +422,31 @@ export async function POST(
         console.error('All tokens failed to send message. Last error:', lastError);
 
         let errorMessage = 'Failed to send message to Facebook';
-        if (lastError?.code === 190) {
+        let errorDetails = {};
+
+        if (lastError?.code === 1) {
+            errorMessage = lastError.message || 'OAuthException: You are likely using a User Access Token instead of a Page Access Token. To send messages, you MUST use a Page Access Token with pages_messaging permission. Visit https://developers.facebook.com/tools/explorer to generate a proper Page Access Token.';
+        } else if (lastError?.code === 190) {
             errorMessage = 'Invalid Page Access Token. Your token must have pages_messaging permission to send messages.';
         } else if (lastError?.code === 551) {
             errorMessage = 'This user cannot receive messages at this time.';
+        } else if (lastError?.code === 10) {
+            errorMessage = 'Permission denied. Your access token does not have the required permissions (pages_messaging, pages_manage_metadata).';
+        } else if (lastError?.code === 200) {
+            errorMessage = 'Permission error. Ensure your Page access token has pages_messaging permission.';
+        } else if (lastError?.code === 100) {
+            errorMessage = 'Invalid parameter. Check that the recipient ID and message format are correct.';
+            errorDetails = { recipientId, accountId };
         } else if (lastError?.message) {
             errorMessage = lastError.message;
         }
 
         return NextResponse.json(
-            { error: errorMessage },
+            {
+                error: errorMessage,
+                details: errorDetails,
+                facebook_error: lastError
+            },
             { status: 500 }
         );
     } catch (error) {

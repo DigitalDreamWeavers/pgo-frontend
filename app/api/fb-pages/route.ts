@@ -156,7 +156,10 @@ export async function GET() {
 
         const uniquePages = Array.from(uniquePagesMap.values());
 
-        if (uniquePages.length === 0) {
+        // TEMP: Only show Sep-dev page while other pages are being fixed
+        const filteredPages = uniquePages.filter(page => page.id === '1007107205809855');
+
+        if (filteredPages.length === 0) {
             return NextResponse.json(
                 {
                     error: 'No Facebook pages found. Please check your tokens.',
@@ -166,7 +169,7 @@ export async function GET() {
             );
         }
 
-        return NextResponse.json(uniquePages);
+        return NextResponse.json(filteredPages);
     } catch (error) {
         console.error('Error in fb-pages API route:', error);
         return NextResponse.json(
