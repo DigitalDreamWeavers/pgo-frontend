@@ -11,6 +11,16 @@ import { EmailsMenu } from "./EmailsMenu";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { UserMenu } from "./UserMenu";
 import { SmsCreditMenu } from "./SmsCreditMenu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../ui/dialog";
+import { Button } from "../../ui/button";
+import { LogOut, AlertTriangle } from "lucide-react";
 
 export function Header() {
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -19,12 +29,14 @@ export function Header() {
   const [showEmails, setShowEmails] = useState(false);
   const [emailCount, setEmailCount] = useState(5);
   const [user, setUser] = useState<User | null>(null);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const router = useRouter();
   const { isMinimized, toggleMinimize } = useSidebar();
   const { accentColorValue, setAccentColor } = useAccentColor();
 
   useEffect(() => {
+    // 1. Check local storage first for immediate UI feedback
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
       try {
@@ -33,6 +45,30 @@ export function Header() {
         console.error("Failed to parse user data", e);
       }
     }
+
+    // 2. Fetch latest user data from backend to ensure synchronization
+    async function fetchUser() {
+      try {
+        const res = await fetch("/api/me", {
+          credentials: "include",
+          headers: {
+            "Accept": "application/json",
+          },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const userData = data.user || data;
+          if (userData && userData.email) {
+            setUser(userData);
+            localStorage.setItem("user", JSON.stringify(userData));
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch current user", err);
+      }
+    }
+
+    fetchUser();
   }, []);
 
 
@@ -43,18 +79,18 @@ export function Header() {
 
   async function handleLogout() {
     try {
-      await fetch(`/api/logout`, {
-        method: "POST",
-        credentials: "include", // Ensure cookie is sent for invalidation
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/json",
-        },
-      });
-    } catch (err) {
-      console.error("Logout API call failed", err);
-    } finally {
+      // Clear local state first
       localStorage.removeItem("user");
+
+      // Redirect to Global Sign-in logout (which clears both session and cookie)
+      const signinLogoutUrl = new URL(process.env.NEXT_PUBLIC_SIGNIN_URL || 'http://localhost:8001/login');
+      signinLogoutUrl.pathname = '/logout';
+
+      // Navigate to the logout endpoint on the sign-in domain
+      window.location.href = signinLogoutUrl.toString();
+    } catch (err) {
+      console.error("Logout redirection failed", err);
+      // Fallback
       router.push("/");
     }
   }
@@ -97,11 +133,40 @@ export function Header() {
               userInitial={userInitial}
               accentColor={accentColorValue}
               setAccentColor={setAccentColor}
-              onLogout={handleLogout}
+              onLogout={() => {
+                setShowUserMenu(false);
+                setShowLogoutConfirm(true);
+              }}
             />
           </div>
         </div>
       </div>
+
+      <Dialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle className="text-xl">Confirm logout</DialogTitle>
+            <DialogDescription className="text-zinc-600 dark:text-zinc-400">
+              Are you sure you want to log out? You will need to sign in again to access protected features.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-6 flex gap-3 sm:justify-end">
+            <Button
+              variant="outline"
+              onClick={() => setShowLogoutConfirm(false)}
+              className="px-6 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleLogout}
+              className="px-6 bg-[#057a1b] hover:bg-[#046316] text-white border-none rounded-lg font-medium"
+            >
+              Yes, log me out
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </header>
   );
 }

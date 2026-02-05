@@ -1,6 +1,8 @@
-import * as React from "react"
-import { X } from "lucide-react"
+"use client";
 
+import * as React from "react"
+import { createPortal } from "react-dom"
+import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const DialogContext = React.createContext<{
@@ -62,22 +64,27 @@ const DialogContent = React.forwardRef<
     React.HTMLAttributes<HTMLDivElement>
 >(({ className, children, ...props }, ref) => {
     const { open, onOpenChange } = React.useContext(DialogContext)
+    const [mounted, setMounted] = React.useState(false)
 
-    if (!open) return null
+    React.useEffect(() => {
+        setMounted(true)
+    }, [])
 
-    return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center">
-            {/* Overlay */}
+    if (!open || !mounted) return null
+
+    return createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto">
+            {/* Overlay - Guaranteed full screen coverage and depth */}
             <div
-                className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm transition-all duration-100 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:fade-in"
+                className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
                 onClick={() => onOpenChange(false)}
             />
 
-            {/* Content */}
+            {/* Content - Guaranteed Center regardless of parent context */}
             <div
                 ref={ref}
                 className={cn(
-                    "fixed z-[100] grid w-full max-w-lg scale-100 gap-4 border bg-white p-6 opacity-100 shadow-lg duration-200 sm:rounded-lg md:w-full dark:bg-zinc-950 dark:border-zinc-800",
+                    "relative z-[10000] w-full max-w-lg m-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl rounded-2xl animate-in fade-in zoom-in-95 duration-200",
                     className
                 )}
                 {...props}
@@ -85,13 +92,14 @@ const DialogContent = React.forwardRef<
                 {children}
                 <button
                     onClick={() => onOpenChange(false)}
-                    className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground"
+                    className="absolute right-4 top-4 rounded-full p-1 opacity-70 transition-all hover:opacity-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 focus:outline-none"
                 >
                     <X className="h-4 w-4" />
                     <span className="sr-only">Close</span>
                 </button>
             </div>
-        </div>
+        </div>,
+        document.body
     )
 })
 DialogContent.displayName = "DialogContent"

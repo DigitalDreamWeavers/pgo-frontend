@@ -29,7 +29,7 @@ export function UserMenu({ isOpen, onToggle, userEmail, userName, roleLabel, use
         <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: accentColor }}>
           <span className="text-white font-medium text-sm">{userInitial}</span>
         </div>
-        <span className="hidden sm:block text-sm font-medium text-zinc-900 dark:text-zinc-100">{userEmail || userName}</span>
+        <span className="hidden sm:block text-sm font-medium text-zinc-900 dark:text-zinc-100">{userName || userEmail}</span>
         <ChevronDown size={16} className={`text-zinc-600 dark:text-zinc-400 transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
@@ -38,8 +38,9 @@ export function UserMenu({ isOpen, onToggle, userEmail, userName, roleLabel, use
           <div className="fixed inset-0 z-40" onClick={onToggle} />
           <div className="absolute right-0 mt-2 w-56 bg-[#f8f8f8] dark:bg-zinc-800 rounded-xl shadow-lg border border-zinc-200 dark:border-zinc-700 py-2 z-50">
             <div className="px-4 py-2 border-b border-zinc-200 dark:border-zinc-700">
-              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{userEmail || userName}</p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">{roleLabel}</p>
+              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{userName || userEmail}</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">{userEmail}</p>
+              <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-tight mt-1">{roleLabel}</p>
             </div>
 
             <div className="border-b border-zinc-200 dark:border-zinc-700">

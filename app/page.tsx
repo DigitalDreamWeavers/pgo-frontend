@@ -1,9 +1,5 @@
-import SignIn from "./(auth)/(signin)/page";
-
+import { redirect } from "next/navigation";
 
 export default async function Home() {
-
-  return (
-    <SignIn />
-  )
+  redirect("/dashboard");
 }

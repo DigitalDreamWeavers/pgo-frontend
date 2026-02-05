@@ -6,23 +6,27 @@ import type { NextRequest } from 'next/server';
  * It checks for the 'token' cookie to determine if a user is authenticated.
  */
 export function middleware(request: NextRequest) {
-    const token = request.cookies.get('token')?.value;
+    const token = request.cookies.get('auth_token')?.value;
     const { pathname } = request.nextUrl;
 
     // 1. Define sets of routes
-    const isAuthPage = pathname === '/' || pathname.startsWith('/signup');
+    const isAuthPage = pathname === '/' || pathname.startsWith('/signin') || pathname.startsWith('/signup');
     const isProtectedPage = pathname.startsWith('/dashboard') || pathname.startsWith('/profile'); // Add other private routes as needed
 
-    // 3. If the user is on an auth page (/signin or /signup) but is already authenticated
+    // 3. If the user is on an auth page but is already authenticated
     if (isAuthPage && token) {
         return NextResponse.redirect(new URL('/dashboard', request.url));
     }
 
-    // 4. If the user is trying to access a protected page but is NOT authenticated
-    if (isProtectedPage && !token) {
-        // We can also store the intended destination in searchParams if we want to redirect back after login
-        const signinUrl = new URL('/', request.url);
-        // signinUrl.searchParams.set('callbackUrl', pathname); 
+    // 4. If the user is trying to access a protected page or the root but is NOT authenticated
+    if ((isProtectedPage || pathname === '/') && !token) {
+        const signinUrl = new URL(process.env.NEXT_PUBLIC_SIGNIN_URL || 'https://signin.tarlac.ph/login');
+
+        // Pass the current URL as the redirect_uri (default to dashboard)
+        const finalPath = pathname === '/' ? '/dashboard' : pathname;
+        const redirectUri = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + finalPath;
+        signinUrl.searchParams.set('redirect_uri', redirectUri);
+
         return NextResponse.redirect(signinUrl);
     }
 
